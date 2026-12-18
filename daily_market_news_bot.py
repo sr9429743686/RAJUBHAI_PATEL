@@ -183,6 +183,24 @@ PIB_MARKET_ECONOMY_RE = re.compile(
     flags=re.I,
 )
 
+NEGATIVE_SIGNAL_RE = re.compile(
+    r"\b("
+    r"penalty|fine\s+imposed|imposition\s+of\s+(?:fine|penalty)|levy\s+of\s+(?:fine|penalty)|"
+    r"show\s+cause|adjudication\s+order|sebi\s+(?:order|bar|ban|restrain|warning|penalty)|"
+    r"gst\s+(?:demand|order|notice|penalty)|tax\s+(?:demand|notice|penalty|order)|income\s+tax\s+(?:demand|notice|order)|"
+    r"customs\s+(?:demand|order|penalty)|excise\s+(?:demand|order)|demand\s+order|demand\s+notice|"
+    r"court\s+order|nclt|nclat|insolvency|cirp|default|downgrade|credit\s+rating\s+downgrade|"
+    r"net\s+loss|loss\s+widened|profit\s+(?:falls?|drops?|slips?|declines?|plunges?|tumbles?)|"
+    r"revenue\s+(?:falls?|drops?|declines?)|margin\s+(?:contracts?|falls?|pressure)|"
+    r"cancellation\s+of\s+(?:order|contract)|termination\s+of\s+(?:order|contract)|foreclosure|"
+    r"usfda\s+(?:warning|observation|form\s*483|import\s+alert|oai)|recall|plant\s+(?:shutdown|closure|fire|strike)|"
+    r"promoter\s+(?:sells?|sold|offload|pledge|dispos)|stake\s+sale|delisting|asm\b|gsm\b|"
+    r"ban\s+period|restriction|prohibit|suspend|suspension|resignation\s+of\s+(?:md|ceo|cfo|auditor)|"
+    r"export\s+(?:ban|duty\s+hike)|tariff\s+hike|anti-?dumping|windfall\s+tax|rate\s+hike|inflation\s+rises"
+    r")\b",
+    flags=re.I,
+)
+
 BANNED_AI_AND_SEBI_PHRASES = [
     "delve into", "tapestry", "in conclusion", "in summary", "game-changer",
     "testament to", "ever-evolving", "pivotal moment", "in a significant development",
@@ -242,6 +260,14 @@ AUTO_CLEAN_PATTERNS = [
 
 LANG_UI = {
     "en": {
+        "pos_sec_title": "Positive News & Key Triggers",
+        "neg_sec_title": "Negative & Cautionary News",
+        "pos_badge": "Positive",
+        "neg_badge": "Negative",
+        "th_impact": "Impact",
+        "lbl_impact": "News Tone",
+        "jump_pos": "Positive News",
+        "jump_neg": "Negative News",
         "name": "English", "btn": "English", "in_lang": "en-IN",
         "font_css": "'Inter', 'Segoe UI', Roboto, Arial, sans-serif",
         "kicker": "Indian Stock Market Desk • Official NSE, BSE, SEBI, RBI & PIB Filings",
@@ -261,6 +287,14 @@ LANG_UI = {
         "disclaimer_txt": "This daily news round-up compiles verified official disclosures from NSE, BSE, SEBI, RBI, and PIB purely for informational and educational purposes. It is not SEBI-registered investment advice or a buy/sell call.",
     },
     "gu": {
+        "pos_sec_title": "પોઝિટિવ ન્યૂઝ (સારા અને મજબૂત અપડેટ્સ)",
+        "neg_sec_title": "નેગેટિવ અને સાવચેતીના ન્યૂઝ",
+        "pos_badge": "પોઝિટિવ",
+        "neg_badge": "નેગેટિવ",
+        "th_impact": "અસર",
+        "lbl_impact": "ન્યૂઝ પ્રકાર",
+        "jump_pos": "પોઝિટિવ ન્યૂઝ",
+        "jump_neg": "નેગેટિવ ન્યૂઝ",
         "name": "Gujarati", "btn": "ગુજરાતી", "in_lang": "gu-IN",
         "font_css": "'Noto Sans Gujarati', 'Inter', 'Segoe UI', Roboto, Arial, sans-serif",
         "kicker": "ભારતીય શેરબજાર ડેસ્ક • સત્તાવાર NSE, BSE, SEBI, RBI અને PIB અપડેટ્સ",
@@ -280,6 +314,14 @@ LANG_UI = {
         "disclaimer_txt": "આ દૈનિક ન્યૂઝ બ્રીફ માત્ર માહિતી અને શૈક્ષણિક હેતુ માટે NSE, BSE, SEBI, RBI અને PIB ના સત્તાવાર દસ્તાવેજો પર આધારિત છે. આ કોઈ SEBI-રજિસ્ટર્ડ રોકાણ કે ખરીદ-વેચાણની સલાહ નથી.",
     },
     "hi": {
+        "pos_sec_title": "पॉजिटिव खबरें (मजबूत और सकारात्मक अपडेट्स)",
+        "neg_sec_title": "नेगेटिव और सतर्कता वाली खबरें",
+        "pos_badge": "पॉजिटिव",
+        "neg_badge": "नेगेटिव",
+        "th_impact": "असर",
+        "lbl_impact": "खबर का रुख",
+        "jump_pos": "पॉजिटिव खबरें",
+        "jump_neg": "नेगेटिव खबरें",
         "name": "Hindi", "btn": "हिन्दी", "in_lang": "hi-IN",
         "font_css": "'Noto Sans Devanagari', 'Inter', 'Segoe UI', Roboto, Arial, sans-serif",
         "kicker": "भारतीय शेयर बाजार डेस्क • आधिकारिक NSE, BSE, SEBI, RBI व PIB अपडेट्स",
@@ -299,6 +341,14 @@ LANG_UI = {
         "disclaimer_txt": "यह दैनिक समाचार संकलन केवल जानकारी और शैक्षणिक उद्देश्य के लिए NSE, BSE, SEBI, RBI और PIB की आधिकारिक घोषणाओं पर आधारित है। यह कोई SEBI-रजिस्टर्ड निवेश सलाह नहीं है।",
     },
     "ta": {
+        "pos_sec_title": "நேர்மறை செய்திகள் (Positive News)",
+        "neg_sec_title": "எதிர்மறை & கவனிக்க வேண்டிய செய்திகள் (Negative News)",
+        "pos_badge": "நேர்மறை",
+        "neg_badge": "எதிர்மறை",
+        "th_impact": "தாக்கம்",
+        "lbl_impact": "செய்தி வகை",
+        "jump_pos": "நேர்மறை செய்திகள்",
+        "jump_neg": "எதிர்மறை செய்திகள்",
         "name": "Tamil", "btn": "தமிழ்", "in_lang": "ta-IN",
         "font_css": "'Noto Sans Tamil', 'Inter', 'Segoe UI', Roboto, Arial, sans-serif",
         "kicker": "இந்திய பங்குச்சந்தை பிரிவு • அதிகாரப்பூர்வ NSE, BSE, SEBI, RBI & PIB",
@@ -318,6 +368,14 @@ LANG_UI = {
         "disclaimer_txt": "இந்த தினசரி தொகுப்பு அதிகாரப்பூர்வ NSE, BSE, SEBI, RBI மற்றும் PIB அறிவிப்புகளின் அடிப்படையில் தகவல் நோக்கத்திற்காக மட்டுமே. இது முதலீட்டு ஆலோசனை அல்ல.",
     },
     "te": {
+        "pos_sec_title": "పాజిటివ్ వార్తలు (Positive News)",
+        "neg_sec_title": "నెగటివ్ & జాగ్రత్త వహించాల్సిన వార్తలు (Negative News)",
+        "pos_badge": "పాజిటివ్",
+        "neg_badge": "నెగటివ్",
+        "th_impact": "ప్రభావం",
+        "lbl_impact": "వార్త రకం",
+        "jump_pos": "పాజిటివ్ వార్తలు",
+        "jump_neg": "నెగటివ్ వార్తలు",
         "name": "Telugu", "btn": "తెలుగు", "in_lang": "te-IN",
         "font_css": "'Noto Sans Telugu', 'Inter', 'Segoe UI', Roboto, Arial, sans-serif",
         "kicker": "భారతీయ స్టాక్ మార్కెట్ డెస్క్ • అధికారిక NSE, BSE, SEBI, RBI & PIB",
@@ -486,29 +544,138 @@ def get_daily_slug(now_ist=None) -> str:
     return f"today-stock-market-news-{dt.strftime('%d-%b-%Y').lower()}"
 
 
+def normalize_link_key(url: str) -> str:
+    """Builds a stable, date-independent key from official filing URL or attachment filename."""
+    s = str(url or "").strip()
+    if not s:
+        return ""
+    try:
+        parsed = urllib.parse.urlparse(s)
+        path = parsed.path.strip().lower()
+        fname = path.rsplit("/", 1)[-1]
+        if fname.endswith((".pdf", ".xml", ".xbrl", ".zip")) and len(fname) >= 8:
+            return f"file:{fname}"
+        host = parsed.netloc.lower().replace("www.", "")
+        qs = urllib.parse.parse_qs(parsed.query)
+        keep_q = "&".join(
+            f"{k}={qs[k][0]}"
+            for k in sorted(qs)
+            if k.lower() in ("prid", "id", "newsid", "relid", "docid", "file", "guid") and qs[k]
+        )
+        return f"{host}{path}" + (f"?{keep_q}" if keep_q else "")
+    except Exception:
+        return s.lower()[:160]
+
+
+def make_title_fingerprint(title: str) -> str:
+    """Stable date-independent fingerprint of a news headline so old news never repeats on a new date."""
+    s = strip_html(title).lower()
+    s = re.sub(r"\b\d{1,2}[-/\s](?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[-/\s]\d{2,4}\b", " ", s)
+    s = re.sub(r"\b\d{1,2}[-/]\d{1,2}[-/]\d{2,4}\b", " ", s)
+    s = re.sub(r"\b20\d{2}[-/]\d{2}[-/]\d{2}\b", " ", s)
+    return re.sub(r"[^a-z0-9]", "", s)[:72]
+
+
+def make_permanent_item_uid(title: str, link: str = "") -> tuple[str, str, str]:
+    """Computes a PERMANENT (date-independent) item_uid, link_key, and title_fp."""
+    link_key = normalize_link_key(link)
+    title_fp = make_title_fingerprint(title)
+    basis = link_key if link_key else title_fp
+    uid = hashlib.md5(f"{basis}|{title_fp[:48]}".encode("utf-8")).hexdigest()
+    return uid, link_key, title_fp
+
+
+def has_older_date_in_url(url: str, today_date) -> bool:
+    """Detects NSE/BSE corporate filing URLs that explicitly carry a past filing date (e.g. _17122026113553_ or _20261217_)."""
+    s = str(url or "")
+    if not s:
+        return False
+    # Pattern 1: NSE _DDMMYYYYHHMMSS_ (e.g. OMPOWER_17122026113553_...)
+    m_nse = re.search(r"_(0[1-9]|[12]\d|3[01])(0[1-9]|1[0-2])(202\d)\d{6}_", s)
+    if m_nse:
+        try:
+            f_dt = datetime(int(m_nse.group(3)), int(m_nse.group(2)), int(m_nse.group(1))).date()
+            if f_dt < today_date and (today_date - f_dt).days <= 365:
+                return True
+        except Exception:
+            pass
+    # Pattern 2: _YYYYMMDD_ (e.g. REG30_PARA_B_22605_WebXMLFile_20261217_142124207.xml)
+    m_ymd = re.search(r"_(202\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?:_|\.)", s)
+    if m_ymd:
+        try:
+            f_dt = datetime(int(m_ymd.group(1)), int(m_ymd.group(2)), int(m_ymd.group(3))).date()
+            if f_dt < today_date and (today_date - f_dt).days <= 365:
+                return True
+        except Exception:
+            pass
+    return False
+
+
 def init_seen_db():
     conn = sqlite3.connect(SEEN_DB_FILE)
     conn.execute(
-        "CREATE TABLE IF NOT EXISTS seen_items (item_uid TEXT PRIMARY KEY, day_key TEXT, title TEXT, created_at TEXT)"
+        """
+        CREATE TABLE IF NOT EXISTS seen_items (
+            item_uid TEXT PRIMARY KEY,
+            link_key TEXT DEFAULT '',
+            title_fp TEXT DEFAULT '',
+            day_key TEXT,
+            title TEXT,
+            created_at TEXT
+        )
+        """
     )
+    # Safe migration for existing SQLite databases created before this update
+    for col in ("link_key", "title_fp"):
+        try:
+            conn.execute(f"ALTER TABLE seen_items ADD COLUMN {col} TEXT DEFAULT ''")
+        except sqlite3.OperationalError:
+            pass
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_seen_link_key ON seen_items (link_key)")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_seen_title_fp ON seen_items (title_fp)")
+    # Backfill title_fp for any legacy rows so older-date titles are permanently blocked
+    legacy_rows = conn.execute(
+        "SELECT item_uid, title FROM seen_items WHERE (title_fp IS NULL OR title_fp = '') AND title IS NOT NULL AND title != ''"
+    ).fetchall()
+    if legacy_rows:
+        for old_uid, old_title in legacy_rows:
+            conn.execute(
+                "UPDATE seen_items SET title_fp = ? WHERE item_uid = ?",
+                (make_title_fingerprint(old_title), old_uid),
+            )
     conn.commit()
     return conn
 
 
-def is_item_seen(conn, item_uid: str) -> bool:
-    cur = conn.execute("SELECT 1 FROM seen_items WHERE item_uid = ?", (item_uid,))
+def is_item_seen(conn, item_uid: str, link_key: str = "", title_fp: str = "") -> bool:
+    """Checks across ALL previous dates so an older date's news can NEVER reappear on a new date."""
+    cur = conn.execute(
+        """
+        SELECT 1 FROM seen_items
+        WHERE item_uid = ?
+           OR (? != '' AND link_key = ?)
+           OR (? != '' AND title_fp = ?)
+        LIMIT 1
+        """,
+        (item_uid, link_key, link_key, title_fp, title_fp),
+    )
     return cur.fetchone() is not None
 
 
-def mark_item_seen(conn, item_uid: str, day_key: str, title: str):
+def mark_item_seen(conn, item_uid: str, day_key: str, title: str, link_key: str = "", title_fp: str = ""):
+    if not title_fp:
+        title_fp = make_title_fingerprint(title)
     conn.execute(
-        "INSERT OR IGNORE INTO seen_items (item_uid, day_key, title, created_at) VALUES (?, ?, ?, ?)",
-        (item_uid, day_key, title[:180], get_ist_now().isoformat(timespec="seconds")),
+        """
+        INSERT OR IGNORE INTO seen_items (item_uid, link_key, title_fp, day_key, title, created_at)
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        (item_uid, link_key or "", title_fp, day_key, title[:180], get_ist_now().isoformat(timespec="seconds")),
     )
     conn.commit()
 
 
-def load_daily_state() -> dict:
+def load_daily_state(conn=None) -> dict:
     now_ist = get_ist_now()
     today_str = now_ist.strftime("%Y-%m-%d")
     slug = get_daily_slug(now_ist)
@@ -524,13 +691,34 @@ def load_daily_state() -> dict:
         try:
             with open(DAILY_STATE_FILE, "r", encoding="utf-8") as f:
                 saved = json.load(f)
-            if isinstance(saved, dict) and saved.get("date") == today_str:
-                state.update(saved)
+            if isinstance(saved, dict):
+                if saved.get("date") == today_str:
+                    state.update(saved)
+                elif conn is not None and isinstance(saved.get("items"), list):
+                    # New date started: permanently archive all previous-date items into SQLite so they never repeat
+                    prev_day = str(saved.get("date") or "prev")
+                    archived = 0
+                    for prev_it in saved["items"]:
+                        if not isinstance(prev_it, dict):
+                            continue
+                        p_title = str(prev_it.get("raw_title") or prev_it.get("entity") or "").strip()
+                        p_link = str(prev_it.get("link") or "").strip()
+                        if p_title or p_link:
+                            p_uid, p_lk, p_tfp = make_permanent_item_uid(p_title, p_link)
+                            mark_item_seen(conn, p_uid, prev_day, p_title, link_key=p_lk, title_fp=p_tfp)
+                            archived += 1
+                    if archived:
+                        print(f"🔒 Archived {archived} previous-date ({prev_day}) news items into SQLite — blocked from appearing today.")
         except Exception as exc:
             print(f"ℹ️ Daily state read warning: {exc}")
     for it in state["items"]:
         if isinstance(it, dict) and it.get("entity"):
             it["entity"] = clean_short_name(it["entity"], max_len=30)
+            if it.get("sentiment") not in ("positive", "negative"):
+                it["sentiment"] = detect_news_sentiment(
+                    it.get("category", ""),
+                    f"{it.get('raw_title', '')} {it.get('raw_summary', '')}",
+                )
     state["slug"] = slug
     return state
 
@@ -673,6 +861,8 @@ def fetch_single_rss_feed(feed_cfg: dict) -> list[dict]:
             dt = parse_rss_datetime(pub_raw)
             if dt is not None and dt.date() != today_date:
                 continue
+            if has_older_date_in_url(link, today_date):
+                continue
             if not title:
                 continue
             entries.append({
@@ -715,6 +905,10 @@ def fetch_bse_api_today_backup() -> list[dict]:
                 attach = str(row.get("ATTACHMENTNAME") or "").strip()
                 scrip = str(row.get("SCRIP_CD") or "").strip()
                 if not comp or not subj:
+                    continue
+                dt_raw = str(row.get("NEWS_DT") or row.get("DT_TM") or "").strip()
+                row_dt = parse_rss_datetime(dt_raw) if dt_raw else None
+                if row_dt is not None and row_dt.date() != get_ist_now().date():
                     continue
                 link = f"https://www.bseindia.com/xml-data/corpfiling/AttachLive/{attach}" if attach else ""
                 items.append({
@@ -845,6 +1039,19 @@ def classify_news_category(scope: str, feed_name: str, blob: str) -> str:
     return "Corporate Update"
 
 
+def detect_news_sentiment(category: str, blob: str) -> str:
+    """Factual pre-classification into 'positive' or 'negative' based on verified filing event."""
+    if NEGATIVE_SIGNAL_RE.search(str(blob or "")):
+        return "negative"
+    if category == "Regulator / Exchange Notice" and re.search(
+        r"\b(penalty|fine|notice|order|demand|ban|suspend|default|downgrade|caution|warning|asm|gsm)\b",
+        str(blob or ""),
+        flags=re.I,
+    ):
+        return "negative"
+    return "positive"
+
+
 def extract_entity_from_entry(entry: dict) -> str:
     scope, feed_name, title = entry["scope"], entry["feed_name"], entry["title"]
     if scope == "macro":
@@ -864,7 +1071,9 @@ def extract_entity_from_entry(entry: dict) -> str:
 
 def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: list[dict]) -> list[dict]:
     today_str = get_ist_now().strftime("%Y-%m-%d")
-    existing_fps = {re.sub(r"[^a-z0-9]", "", str(ex.get("raw_title") or "").lower())[:36] for ex in existing_items if ex.get("raw_title")}
+    today_date = get_ist_now().date()
+    existing_fps = {make_title_fingerprint(str(ex.get("raw_title") or "")) for ex in existing_items if ex.get("raw_title")}
+    existing_links = {normalize_link_key(str(ex.get("link") or "")) for ex in existing_items if ex.get("link")}
     seen_entity_cat_today = {(str(ex.get("entity") or "").lower(), str(ex.get("category") or "").lower()) for ex in existing_items}
 
     raw_entries.sort(key=lambda x: (x.get("priority", 0), x.get("dt", get_ist_now())), reverse=True)
@@ -874,11 +1083,24 @@ def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: l
         if len(selected) >= MAX_NEW_ITEMS_PER_RUN:
             break
         title, summary, scope = entry["title"], entry["summary"], entry["scope"]
+        link = str(entry.get("link") or "").strip()
         blob = f"{title} {summary}"
-        uid = hashlib.md5(f"{today_str}|{title.lower()[:90]}|{entry.get('link', '')}".encode()).hexdigest()
-        norm_t = re.sub(r"[^a-z0-9]", "", title.lower())[:36]
 
-        if is_item_seen(conn, uid) or norm_t in existing_fps:
+        # Block any entry whose filing date or URL timestamp belongs to a previous date
+        entry_dt = entry.get("dt")
+        if entry_dt is not None and entry_dt.date() != today_date:
+            continue
+        if has_older_date_in_url(link, today_date):
+            continue
+
+        uid, link_key, title_fp = make_permanent_item_uid(title, link)
+
+        # Permanent cross-date deduplication: NEVER repeat news posted on an older date
+        if (
+            is_item_seen(conn, uid, link_key=link_key, title_fp=title_fp)
+            or (title_fp and title_fp in existing_fps)
+            or (link_key and link_key in existing_links)
+        ):
             continue
 
         if scope == "macro":
@@ -902,7 +1124,7 @@ def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: l
             scrip = entry.get("scrip_code") or (scrip_m.group(1) if scrip_m else "")
             m_info = get_market_cap_info(entity, scrip_code=scrip)
             if not m_info["found"] or (m_info["mcap_cr"] or 0) < MIN_MARKET_CAP_CR or m_info["category"] not in ("Large Cap", "Mid Cap", "Small Cap"):
-                mark_item_seen(conn, uid, today_str, title)
+                mark_item_seen(conn, uid, today_str, title, link_key=link_key, title_fp=title_fp)
                 continue
             entity = clean_short_name(m_info["screener_name"] or entity, max_len=30)
             cap_label = m_info["category"]
@@ -910,17 +1132,22 @@ def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: l
 
         dedup_key = (entity.lower(), category.lower())
         if scope == "stock" and dedup_key in seen_entity_cat_today:
-            mark_item_seen(conn, uid, today_str, title)
+            mark_item_seen(conn, uid, today_str, title, link_key=link_key, title_fp=title_fp)
             continue
 
         seen_entity_cat_today.add(dedup_key)
-        existing_fps.add(norm_t)
-        mark_item_seen(conn, uid, today_str, title)
+        if title_fp:
+            existing_fps.add(title_fp)
+        if link_key:
+            existing_links.add(link_key)
+        mark_item_seen(conn, uid, today_str, title, link_key=link_key, title_fp=title_fp)
 
+        sentiment = detect_news_sentiment(category, blob)
         selected.append({
             "id": f"mkt_{uid[:10]}",
             "entity": entity,
             "category": category,
+            "sentiment": sentiment,
             "cap_label": cap_label,
             "market_cap_cr": mcap_cr,
             "source": entry["feed_name"],
@@ -1064,6 +1291,7 @@ def generate_market_digest_lang(items: list[dict], lang_code: str, date_display:
             "id": it["id"],
             "entity": it["entity"],
             "category": it["category"],
+            "prelim_sentiment": it.get("sentiment", "positive"),
             "cap_label": it["cap_label"],
             "source": it["source"],
             "raw_title": it["raw_title"],
@@ -1100,6 +1328,7 @@ REQUIREMENTS:
 4. `key_highlights`: 3 to 4 crisp 1-line bullet takeaways covering the biggest updates today (helps mobile/Discover readers scan fast).
 5. `news_briefs`: EXACTLY {len(items)} items in the SAME order, matching each `id`:
    - `id`: exact `id` from input
+   - `sentiment`: strictly `"positive"` (order wins, profit rise, approvals, IPO/new launches, dividend/buyback/bonus, cap upgrade, trade deals, constructive policy) OR `"negative"` (SEBI/tax/GST penalties or notices, profit drop/loss, order cancellation, promoter selling/pledge, rating downgrade, plant/USFDA issues, adverse court/NCLT orders, cautionary curbs). Keep strictly factual — NO buy/sell tips.
    - `cat_disp`: Natural {lname} label for the category
    - `short_headline`: Crisp 6-10 word {lname} headline for the summary table
    - `heading`: Natural {lname} card heading with company/authority name & core update
@@ -1116,6 +1345,7 @@ Return ONLY valid JSON:
   "news_briefs": [
     {{
       "id": "mkt_...",
+      "sentiment": "positive or negative",
       "cat_disp": "...",
       "short_headline": "...",
       "heading": "...",
@@ -1256,58 +1486,121 @@ def build_daily_news_html(
     <ul style="margin:0; padding-left:20px; font-size:14.5px; color:#1e293b; line-height:1.72;">{hl_li}</ul>
   </div>"""
 
-    table_rows, cards = [], []
-    for idx, it in enumerate(items, 1):
-        b = brief_map.get(it["id"]) or (draft.get("news_briefs")[idx - 1] if idx - 1 < len(draft.get("news_briefs") or []) else {})
+    # Separate strictly into Positive FIRST, Negative SECOND
+    pos_entries, neg_entries = [], []
+    briefs_list = draft.get("news_briefs") or []
+    for raw_idx, it in enumerate(items):
+        b = brief_map.get(it["id"]) or (briefs_list[raw_idx] if raw_idx < len(briefs_list) and isinstance(briefs_list[raw_idx], dict) else {})
+        ai_sent = str(b.get("sentiment") or "").strip().lower()
+        if ai_sent in ("positive", "negative"):
+            sent = ai_sent
+        else:
+            sent = it.get("sentiment") if it.get("sentiment") in ("positive", "negative") else detect_news_sentiment(it.get("category", ""), f"{it.get('raw_title', '')} {it.get('raw_summary', '')}")
+        pair = (it, b, sent)
+        if sent == "negative":
+            neg_entries.append(pair)
+        else:
+            pos_entries.append(pair)
+
+    ordered_all = pos_entries + neg_entries
+
+    # Quick Positive / Negative Jump Pills Bar
+    jump_pills = []
+    if pos_entries:
+        jump_pills.append(
+            f"<a href='#mm-pos-news-{uid_short}' style='display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:8px; background:#ecfdf5; border:1.5px solid #86efac; color:#166534; font-weight:800; font-size:13.5px; text-decoration:none;'>"
+            f"&#9650; {len(pos_entries)} {html.escape(ui['jump_pos'])}</a>"
+        )
+    if neg_entries:
+        jump_pills.append(
+            f"<a href='#mm-neg-news-{uid_short}' style='display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:8px; background:#fef2f2; border:1.5px solid #fca5a5; color:#991b1b; font-weight:800; font-size:13.5px; text-decoration:none;'>"
+            f"&#9660; {len(neg_entries)} {html.escape(ui['jump_neg'])}</a>"
+        )
+    sentiment_bar_html = (
+        f"<div style='display:flex; flex-wrap:wrap; gap:10px; margin:0 0 18px 0;'>{''.join(jump_pills)}</div>"
+        if jump_pills else ""
+    )
+
+    # Summary Table: Positive Rows FIRST, then Negative Rows
+    table_rows = []
+    for t_idx, (it, b, sent) in enumerate(ordered_all, 1):
         cat_disp = str(b.get("cat_disp") or it["category"]).strip()
         short_hl = str(b.get("short_headline") or it["raw_title"][:75]).strip()
-        heading = str(b.get("heading") or f"{it['entity']} — {cat_disp}").strip()
-        summary_p = str(b.get("summary") or it["raw_summary"]).strip()
-        cap_disp = it["cap_label"]
-        if float(it.get("market_cap_cr") or 0) > 0:
-            cap_disp = f"{it['cap_label']} (₹{it['market_cap_cr']:,.0f} Cr)"
-
+        is_neg = (sent == "negative")
+        pill_bg = "#fee2e2" if is_neg else "#dcfce7"
+        pill_fg = "#991b1b" if is_neg else "#166534"
+        pill_txt = f"&#9660; {html.escape(ui['neg_badge'])}" if is_neg else f"&#9650; {html.escape(ui['pos_badge'])}"
         table_rows.append(
             f"<tr>"
-            f"<td><strong>{idx}</strong></td>"
+            f"<td><strong>{t_idx}</strong></td>"
             f"<td><a href='#{html.escape(it['id'])}' style='color:#0f172a; font-weight:700; text-decoration:none;'>{html.escape(it['entity'])}</a></td>"
-            f"<td><span style='font-weight:700; color:#b91c1c;'>{html.escape(cat_disp)}</span></td>"
+            f"<td><span style='display:inline-block; padding:2px 8px; border-radius:5px; background:{pill_bg}; color:{pill_fg}; font-weight:800; font-size:12px; white-space:nowrap;'>{pill_txt}</span></td>"
             f"<td>{html.escape(short_hl)}</td>"
             f"<td>{html.escape(it['source'])}</td>"
             f"</tr>"
         )
 
-        meta_items = [
-            (ui["lbl_cat"], cat_disp),
-            (ui["lbl_cap"], cap_disp),
-            (ui["lbl_source"], it["source"]),
-            (ui["lbl_time"], it.get("time_ist") or "-"),
-        ]
-        grid_cells = "".join(
-            f"<div style='background:#f8fafc; border:1px solid #e2e8f0; border-radius:7px; padding:8px 10px;'>"
-            f"<div style='font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:2px;'>{html.escape(lbl)}</div>"
-            f"<div style='font-size:13.5px; font-weight:700; color:#0f172a; line-height:1.35; word-break:break-word;'>{html.escape(val)}</div>"
-            f"</div>"
-            for lbl, val in meta_items
-        )
-
-        link_btn = ""
-        if it.get("link"):
-            link_btn = (
-                f"<div style='margin-top:11px; font-size:13px;'>"
-                f"<a href='{html.escape(it['link'], quote=True)}' target='_blank' rel='nofollow noopener' style='color:#b91c1c; font-weight:700; text-decoration:none;'>"
-                f"{html.escape(ui['lbl_link'])} &#8599;</a></div>"
+    def _render_cards_group(entries_group, is_neg_group):
+        accent_border = "#b91c1c" if is_neg_group else "#15803d"
+        badge_bg = "#fee2e2" if is_neg_group else "#dcfce7"
+        badge_fg = "#991b1b" if is_neg_group else "#166534"
+        badge_txt = f"&#9660; {html.escape(ui['neg_badge'])}" if is_neg_group else f"&#9650; {html.escape(ui['pos_badge'])}"
+        card_blocks = []
+        for idx, (it, b, _) in enumerate(entries_group, 1):
+            cat_disp = str(b.get("cat_disp") or it["category"]).strip()
+            heading = str(b.get("heading") or f"{it['entity']} — {cat_disp}").strip()
+            summary_p = str(b.get("summary") or it["raw_summary"]).strip()
+            cap_disp = it["cap_label"]
+            if float(it.get("market_cap_cr") or 0) > 0:
+                cap_disp = f"{it['cap_label']} (₹{it['market_cap_cr']:,.0f} Cr)"
+            meta_items = [
+                (ui["lbl_cat"], cat_disp),
+                (ui["lbl_cap"], cap_disp),
+                (ui["lbl_source"], it["source"]),
+                (ui["lbl_time"], it.get("time_ist") or "-"),
+            ]
+            grid_cells = "".join(
+                f"<div style='background:#f8fafc; border:1px solid #e2e8f0; border-radius:7px; padding:8px 10px;'>"
+                f"<div style='font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:2px;'>{html.escape(lbl)}</div>"
+                f"<div style='font-size:13.5px; font-weight:700; color:#0f172a; line-height:1.35; word-break:break-word;'>{html.escape(val)}</div>"
+                f"</div>"
+                for lbl, val in meta_items
             )
-
-        cards.append(f"""
-  <section id="{html.escape(it['id'])}" style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #b91c1c; border-radius:10px; padding:16px 18px; margin-bottom:16px; box-shadow:0 2px 6px rgba(15,23,42,0.03);">
-    <h2 style="margin:0 0 8px 0; padding:0; border:none !important; font-size:18.5px; color:#0f172a; line-height:1.38;">{idx}. {html.escape(heading)}</h2>
+            link_btn = ""
+            if it.get("link"):
+                link_btn = (
+                    f"<div style='margin-top:11px; font-size:13px;'>"
+                    f"<a href='{html.escape(it['link'], quote=True)}' target='_blank' rel='nofollow noopener' style='color:{accent_border}; font-weight:700; text-decoration:none;'>"
+                    f"{html.escape(ui['lbl_link'])} &#8599;</a></div>"
+                )
+            card_blocks.append(f"""
+  <section id="{html.escape(it['id'])}" style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid {accent_border}; border-radius:10px; padding:16px 18px; margin-bottom:16px; box-shadow:0 2px 6px rgba(15,23,42,0.03);">
+    <div style="margin-bottom:7px;">
+      <span style="display:inline-block; padding:3px 9px; border-radius:5px; background:{badge_bg}; color:{badge_fg}; font-size:11.5px; font-weight:800;">{badge_txt}</span>
+    </div>
+    <h3 style="margin:0 0 8px 0; padding:0; border:none !important; font-size:18.5px; color:#0f172a; line-height:1.38;">{idx}. {html.escape(heading)}</h3>
     <p style="margin:0 0 12px 0; font-size:15px; color:#1e293b; line-height:1.75;">{html.escape(summary_p)}</p>
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:8px;">
       {grid_cells}
     </div>
     {link_btn}
   </section>""")
+        return "".join(card_blocks)
+
+    sections_html_parts = []
+    if pos_entries:
+        sections_html_parts.append(f"""
+  <div id="mm-pos-news-{uid_short}" style="margin:26px 0 14px 0; padding:11px 14px; background:#ecfdf5; border:1px solid #86efac; border-left:5px solid #15803d; border-radius:8px;">
+    <h2 style="margin:0; padding:0; border:none !important; font-size:19.5px; color:#14532d; line-height:1.35;">&#9650; {html.escape(ui['pos_sec_title'])} ({len(pos_entries)})</h2>
+  </div>
+  {_render_cards_group(pos_entries, False)}""")
+    if neg_entries:
+        sections_html_parts.append(f"""
+  <div id="mm-neg-news-{uid_short}" style="margin:28px 0 14px 0; padding:11px 14px; background:#fef2f2; border:1px solid #fca5a5; border-left:5px solid #b91c1c; border-radius:8px;">
+    <h2 style="margin:0; padding:0; border:none !important; font-size:19.5px; color:#7f1d1d; line-height:1.35;">&#9660; {html.escape(ui['neg_sec_title'])} ({len(neg_entries)})</h2>
+  </div>
+  {_render_cards_group(neg_entries, True)}""")
+    grouped_sections_html = "".join(sections_html_parts)
 
     faq_cards_list = []
     for f in faqs:
@@ -1349,6 +1642,7 @@ def build_daily_news_html(
     {"".join(lang_links)}
   </nav>
   <p style="font-size:16px; color:#0f172a; line-height:1.8; margin-bottom:18px;">{html.escape(intro)}</p>
+  {sentiment_bar_html}
   {highlights_html}
   <h2 style="color:#0f172a; font-size:20px; margin:22px 0 10px 0; border-left:4px solid #b91c1c; padding-left:10px;">{html.escape(ui['table_title'])}</h2>
   <div class="mm-table-wrap">
@@ -1357,7 +1651,7 @@ def build_daily_news_html(
         <tr>
           <th>#</th>
           <th>{html.escape(ui['th_entity'])}</th>
-          <th>{html.escape(ui['th_cat'])}</th>
+          <th>{html.escape(ui['th_impact'])}</th>
           <th>{html.escape(ui['th_headline'])}</th>
           <th>{html.escape(ui['th_source'])}</th>
         </tr>
@@ -1367,8 +1661,7 @@ def build_daily_news_html(
       </tbody>
     </table>
   </div>
-  <h2 style="color:#0f172a; font-size:20px; margin:26px 0 14px 0; border-left:4px solid #b91c1c; padding-left:10px;">{html.escape(ui['briefs_title'])}</h2>
-  {"".join(cards)}
+  {grouped_sections_html}
   <div style="margin:26px 0 18px 0;">
     <h2 style="color:#0f172a; font-size:20px; margin:0 0 12px 0; border-left:4px solid #b91c1c; padding-left:10px;">{html.escape(ui['faq_title'])}</h2>
     {faq_cards}
@@ -1399,7 +1692,7 @@ def main():
     date_display = now_ist.strftime("%d %b %Y")
 
     conn = init_seen_db()
-    daily_state = load_daily_state()
+    daily_state = load_daily_state(conn)
     daily_slug = daily_state["slug"]
     recent_posts = fetch_existing_posts(limit=60)
 
