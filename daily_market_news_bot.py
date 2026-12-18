@@ -1076,7 +1076,7 @@ def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: l
     existing_links = {normalize_link_key(str(ex.get("link") or "")) for ex in existing_items if ex.get("link")}
     seen_entity_cat_today = {(str(ex.get("entity") or "").lower(), str(ex.get("category") or "").lower()) for ex in existing_items}
 
-    raw_entries.sort(key=lambda x: (x.get("priority", 0), x.get("dt", get_ist_now())), reverse=True)
+    raw_entries.sort(key=lambda x: (x.get("dt", get_ist_now()), x.get("priority", 0)), reverse=True)
     selected = []
 
     for entry in raw_entries:
@@ -1143,6 +1143,7 @@ def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: l
         mark_item_seen(conn, uid, today_str, title, link_key=link_key, title_fp=title_fp)
 
         sentiment = detect_news_sentiment(category, blob)
+        ev_dt = entry.get("dt") or get_ist_now()
         selected.append({
             "id": f"mkt_{uid[:10]}",
             "entity": entity,
@@ -1154,7 +1155,9 @@ def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: l
             "raw_title": title,
             "raw_summary": summary,
             "link": entry.get("link") or "",
-            "time_ist": entry["dt"].strftime("%I:%M %p IST"),
+            "time_ist": ev_dt.strftime("%I:%M %p IST"),
+            "event_ts": ev_dt.timestamp(),
+            "added_ts": time.time(),
             "priority": entry["priority"] + (10 if cap_label == "Large Cap" else (6 if cap_label == "Mid Cap" else 0)),
         })
 
@@ -1716,12 +1719,12 @@ def main():
     # 2. Filter strictly to High-Impact News + Large/Mid/Small Cap (>= ₹500 Cr)
     new_items = filter_and_select_new_items(raw_entries, conn, daily_state["items"])
     if new_items:
-        print(f"✅ Added {len(new_items)} new verified updates:")
+        print(f"✅ Added {len(new_items)} new verified updates (newest placed at TOP):")
         for ni in new_items:
             print(f"   • [{ni['category']}] {ni['entity']} ({ni['cap_label']}) — {ni['source']}")
-        daily_state["items"].extend(new_items)
-        daily_state["items"].sort(key=lambda x: (x.get("priority", 0), x.get("market_cap_cr", 0)), reverse=True)
-        daily_state["items"] = daily_state["items"][:MAX_ITEMS_IN_DAILY_POST]
+        # Sort newly arrived items newest-first by filing time, then PREPEND ahead of older items
+        new_items.sort(key=lambda x: (float(x.get("event_ts") or 0), float(x.get("priority") or 0)), reverse=True)
+        daily_state["items"] = (new_items + daily_state["items"])[:MAX_ITEMS_IN_DAILY_POST]
         save_daily_state(daily_state)
 
     all_items = daily_state["items"]
