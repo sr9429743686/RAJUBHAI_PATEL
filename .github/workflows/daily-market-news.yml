@@ -1,0 +1,84 @@
+name: Daily All-in-One Stock Market News Bot (5 Languages)
+
+on:
+  schedule:
+    # Mon-Fri (IST): 9:20 AM, 1:00 PM, 4:30 PM, 7:45 PM
+    - cron: '50 3 * * 1-5'
+    - cron: '30 7 * * 1-5'
+    - cron: '0 11 * * 1-5'
+    - cron: '15 14 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-market-news-bot
+  cancel-in-progress: false
+
+jobs:
+  run-daily-market-news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests google-genai pillow
+
+      - name: Run Daily Market News Bot
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_MODEL: "gemini-3.5-flash-lite"
+          WEB_GH_TOKEN: ${{ secrets.WEB_GH_TOKEN }}
+          WEB_REPO: "sr9429743686/marketmunafa-web"
+          WEB_BRANCH: "main"
+          SITE_BASE_URL: "https://marketmunafa.com"
+          AUTHOR_NAME: "Sachin Patel"
+          PUBLISH_LANGS: "en,gu,hi,ta,te"
+          MIN_MARKET_CAP_CR: "500"
+          MAX_NEW_ITEMS_PER_RUN: "18"
+          MAX_ITEMS_IN_DAILY_POST: "24"
+          POST_TO_WEBSITE: "true"
+        run: |
+          if [ -f "daily_market_news_bot.py" ]; then
+            SCRIPT_FILE="daily_market_news_bot.py"
+          elif [ -f "daily_market_news_bot-v2.py" ]; then
+            SCRIPT_FILE="daily_market_news_bot-v2.py"
+          else
+            echo "❌ daily_market_news_bot.py not found in repository root!"
+            exit 1
+          fi
+          echo "✅ Running $SCRIPT_FILE"
+          python "$SCRIPT_FILE"
+
+      - name: Save Daily News State, Seen DB & Quota Cache
+        if: always()
+        run: |
+          git config user.name "Market Munafa Bot"
+          git config user.email "bot@marketmunafa.com"
+          for f in market_news_seen.sqlite3 .daily_market_news_state.json .gemini_quota_state.json; do
+            if [ -f "$f" ]; then
+              git add "$f"
+            fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "Update daily market news state [skip ci]"
+            git pull --rebase origin main || true
+            git push origin HEAD:main || true
+          else
+            echo "ℹ️ No state changes to commit."
+          fi
