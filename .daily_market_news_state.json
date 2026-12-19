@@ -3,6 +3,54 @@
   "slug": "today-stock-market-news-19-dec-2026",
   "items": [
     {
+      "id": "mkt_9956007a45",
+      "entity": "Interarch Building Solutions",
+      "category": "Regulator / Exchange Notice",
+      "sentiment": "negative",
+      "cap_label": "Small Cap",
+      "market_cap_cr": 2681.0,
+      "source": "BSE Announcements",
+      "raw_title": "Interarch Building Solutions Ltd - Interarch Building Solutions Ltd - 544232 - Announcement Under Regulation 30 Of SEBI(Listing Obligations And Disclosure Requirements) Regulations, 2015 - Receipt Of Show Cause Notice In Connection With Block Assessment Procee",
+      "raw_summary": "General | Interarch Building Solutions Ltd - 544232 - Announcement Under Regulation 30 Of SEBI(Listing Obligations And Disclosure Requirements) Regulations, 2015 - Receipt Of Show Cause Notice In Connection With Block Assessment Proceedings Under The Income-Tax Act, 1961 For The Block Period From April 1, 2019 To October 17, 2025",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/bfb7a2ca-feec-43e7-b692-956f6af5cec2.pdf",
+      "time_ist": "12:35 PM IST",
+      "event_ts": 1797663936.443903,
+      "added_ts": 1797663938.5878623,
+      "priority": 90
+    },
+    {
+      "id": "mkt_6f9ac9ca46",
+      "entity": "Technocraft Ventures Ltd",
+      "category": "Order / Contract",
+      "sentiment": "positive",
+      "cap_label": "Small Cap",
+      "market_cap_cr": 2316.0,
+      "source": "BSE Announcements",
+      "raw_title": "Technocraft Ventures Ltd - Technocraft Ventures Ltd - 544864 - Announcement Under Regulation 30 (LODR)-Intimation Of Receipt Of Lowest Bidder (L-1) Status From Jabalpur Municipal Corporation",
+      "raw_summary": "General | Intimation of receipt of lowest bidder(L-1) from Jabalpur Municipal Corporation for Construction of Sewerage in left over area of Jabalpur. The estimated value of work order is approximately Rs. 210.50 Crore.",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/6711b0b8-36db-400d-9c4e-ec9152d1576e.pdf",
+      "time_ist": "12:35 PM IST",
+      "event_ts": 1797663936.140895,
+      "added_ts": 1797663941.969977,
+      "priority": 90
+    },
+    {
+      "id": "mkt_3f6c515ffd",
+      "entity": "TCI Express Ltd",
+      "category": "M&A / New Launch",
+      "sentiment": "positive",
+      "cap_label": "Small Cap",
+      "market_cap_cr": 1350.0,
+      "source": "BSE Announcements",
+      "raw_title": "TCI Express Ltd - TCI Express Ltd - 540212 - Disclosure Under Regulation 29(2) Of SEBI (Substantial Acquisition Of Shares And Takeover) Regulations, 2011",
+      "raw_summary": "General | The Company has received a disclosures from TCI Trading (Dharmpal Agarwal) and TCI Express Consolidated Limited forming part of the promoter group of the company in relation to inter-se transfer of equity shares of the company through open market",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/1755cd47-300d-4c95-9b93-ff6f2afdbd44.pdf",
+      "time_ist": "12:35 PM IST",
+      "event_ts": 1797663936.140854,
+      "added_ts": 1797663943.6585336,
+      "priority": 90
+    },
+    {
       "id": "mkt_3bba6d2873",
       "entity": "Gland Pharma Ltd",
       "category": "Corporate Update",
@@ -58,6 +106,6 @@
     "ta",
     "te"
   ],
-  "last_published_count": 3,
+  "last_published_count": 6,
   "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/today-stock-market-news-19-dec-2026.jpg"
 }
