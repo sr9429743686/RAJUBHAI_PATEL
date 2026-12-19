@@ -3,6 +3,54 @@
   "slug": "today-stock-market-news-19-dec-2026",
   "items": [
     {
+      "id": "mkt_faf5eb3996",
+      "entity": "Belrise Industries Ltd",
+      "category": "Quarterly Results",
+      "sentiment": "positive",
+      "cap_label": "Large Cap",
+      "market_cap_cr": 23427.0,
+      "source": "NSE Announcements",
+      "raw_title": "Belrise Industries Limited",
+      "raw_summary": "Board comments on fine levied by the Exchange |SUBJECT: Reasons for Delayed/Non-submission of Financial Results",
+      "link": "https://nsearchives.nseindia.in/corporate/BELRISE_19122026165833_BELRISE_NSE_Intimation_of_Board_Comments_on_Fine_19122026_.pdf",
+      "time_ist": "04:59 PM IST",
+      "event_ts": 1797679743.0,
+      "added_ts": 1797680280.0301483,
+      "priority": 100
+    },
+    {
+      "id": "mkt_37ad792e3b",
+      "entity": "D.P. Abhushan Ltd",
+      "category": "Corporate Action / Share Issue",
+      "sentiment": "positive",
+      "cap_label": "Small Cap",
+      "market_cap_cr": 4618.0,
+      "source": "NSE Announcements",
+      "raw_title": "D. P. Abhushan Limited",
+      "raw_summary": "D. P. Abhushan Limited has informed the Exchange regarding a press release dated December 19, 2026, titled \"D. P. Abhushan Limited Successfully Raises ₹232.43 Crore in First Tranche of ₹558.01 Crore Preferential Issue\". |SUBJECT: Press Release",
+      "link": "https://nsearchives.nseindia.in/corporate/DPABHUSHAN_19122026165750_D_P_Abhushan_Limited_PR_Preferential_Issue.pdf",
+      "time_ist": "04:57 PM IST",
+      "event_ts": 1797679678.0,
+      "added_ts": 1797680281.5591063,
+      "priority": 90
+    },
+    {
+      "id": "mkt_66acc6c584",
+      "entity": "AvenuesAI Ltd",
+      "category": "M&A / New Launch",
+      "sentiment": "negative",
+      "cap_label": "Small Cap",
+      "market_cap_cr": 4222.0,
+      "source": "NSE Announcements",
+      "raw_title": "AvenuesAI Limited",
+      "raw_summary": "AvenuesAI Limited has informed the Exchange about First motion order passed by Hon'ble NCLT, Ahmedabad Bench in relation to the Scheme of Amalgamation. |SUBJECT: Amalgamation/Merger",
+      "link": "https://nsearchives.nseindia.in/corporate/INFIBEAM_19122026150716_IntimationFirstMotionOrder.pdf",
+      "time_ist": "03:08 PM IST",
+      "event_ts": 1797673129.0,
+      "added_ts": 1797680289.3482533,
+      "priority": 90
+    },
+    {
       "id": "mkt_9956007a45",
       "entity": "Interarch Building Solutions",
       "category": "Regulator / Exchange Notice",
@@ -106,6 +154,6 @@
     "ta",
     "te"
   ],
-  "last_published_count": 6,
+  "last_published_count": 9,
   "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/today-stock-market-news-19-dec-2026.jpg"
 }
