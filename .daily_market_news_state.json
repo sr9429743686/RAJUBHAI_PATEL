@@ -3,6 +3,22 @@
   "slug": "today-stock-market-news-20-dec-2026",
   "items": [
     {
+      "id": "mkt_a7117746b6",
+      "entity": "Affle 3i Ltd",
+      "category": "M&A / New Launch",
+      "sentiment": "positive",
+      "cap_label": "Large Cap",
+      "market_cap_cr": 20792.0,
+      "source": "BSE Announcements",
+      "raw_title": "Affle 3I Ltd - Affle 3I Ltd - 542752 - Intimation Under Regulation 30 Of SEBI (Listing Obligations And Disclosure Requirements) Regulations, 2015 - Update On Acquisition Of Perion Network Ltd.",
+      "raw_summary": "General | Affle 3I Ltd - 542752 - Intimation Under Regulation 30 Of SEBI (Listing Obligations And Disclosure Requirements) Regulations, 2015 - Update On Acquisition Of Perion Network Ltd.",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/8e14658a-0146-4cba-9627-5763a60544fe.pdf",
+      "time_ist": "07:57 PM IST",
+      "event_ts": 1797776867.940846,
+      "added_ts": 1797776871.8083565,
+      "priority": 100
+    },
+    {
       "id": "mkt_bb94f04597",
       "entity": "Milestone Gears Ltd",
       "category": "Quarterly Results",
@@ -26,6 +42,6 @@
     "ta",
     "te"
   ],
-  "last_published_count": 1,
+  "last_published_count": 2,
   "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/today-stock-market-news-20-dec-2026.jpg"
 }
