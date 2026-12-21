@@ -3,6 +3,22 @@
   "slug": "today-stock-market-news-21-dec-2026",
   "items": [
     {
+      "id": "mkt_9c1b00c006",
+      "entity": "Patanjali Foods Ltd",
+      "category": "Corporate Action / Share Issue",
+      "sentiment": "positive",
+      "cap_label": "Large Cap",
+      "market_cap_cr": 33269.0,
+      "source": "NSE Announcements",
+      "raw_title": "Patanjali Foods Limited",
+      "raw_summary": "Patanjali Foods Limited has informed the Exchange about Board Meeting to be held on 04-Jan-2027 to consider Buyback. |SUBJECT: Board Meeting Intimation",
+      "link": "https://nsearchives.nseindia.in/corporate/xbrl/PRIOR_INTIMATION_17681_WebXMLFile_20261221_105401394.xml",
+      "time_ist": "10:54 AM IST",
+      "event_ts": 1797830642.0,
+      "added_ts": 1797831753.2064881,
+      "priority": 100
+    },
+    {
       "id": "mkt_c4c22bee58",
       "entity": "TCI Express Ltd",
       "category": "M&A / New Launch",
@@ -74,6 +90,6 @@
     "ta",
     "te"
   ],
-  "last_published_count": 4,
+  "last_published_count": 5,
   "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/today-stock-market-news-21-dec-2026.jpg"
 }
