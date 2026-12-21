@@ -198,9 +198,71 @@ class WebPublisher:
     @staticmethod
     def _normalize_url_key(url: str) -> str:
         u = str(url or "").strip().lower().rstrip("/")
+        u = re.sub(r"^https?://www\.", "https://", u)
         if u.endswith(".html"):
             u = u[:-5]
         return u
+
+    def _canonicalize_public_url(self, url: str) -> str:
+        """Forces non-www canonical host and strips `.html` when CLEAN_POST_URLS is enabled."""
+        u = str(url or "").strip()
+        if not u:
+            return ""
+        u = re.sub(r"https?://[a-zA-Z0-9.-]*workers\.dev", self.site_base_url, u, flags=re.IGNORECASE)
+        base_host = re.sub(r"^https?://", "", self.site_base_url, flags=re.IGNORECASE).rstrip("/")
+        u = re.sub(rf"^https?://www\.{re.escape(base_host)}", self.site_base_url, u, flags=re.IGNORECASE)
+        u = re.sub(rf"^http://{re.escape(base_host)}", self.site_base_url, u, flags=re.IGNORECASE)
+        if not u.startswith("http"):
+            u = urljoin(self.site_base_url + "/", u.lstrip("/"))
+        if self.use_clean_urls:
+            u = re.sub(r"\.html(?=$|[?#])", "", u, flags=re.IGNORECASE)
+        if u == self.site_base_url:
+            return f"{self.site_base_url}/"
+        return u
+
+    @staticmethod
+    def _is_pending_placeholder_html(body_html: str) -> bool:
+        """Detects incomplete 'Please wait...' translation placeholders so they are NEVER indexed or added to sitemaps."""
+        txt = str(body_html or "")
+        if len(re.sub(r"<[^>]+>", " ", txt).strip()) < 160 and any(
+            marker in txt
+            for marker in (
+                "⏳",
+                "is being verified and will appear here shortly",
+                "હાલ લખાઈ રહ્યો છે",
+                "अभी लिखी जा रही है",
+                "தற்போது எழுதப்பட்டு வருகிறது",
+                "ప్రస్తుతం సిద్ధమవుతోంది",
+            )
+        ):
+            return True
+        return False
+
+    @staticmethod
+    def _is_junk_or_expired_sitemap_url(url: str, lastmod_str: str = "", today_date: datetime.date | None = None) -> bool:
+        """Filters out junk query/JSON/admin URLs and expired intraday pivot URLs (>2 days old) from sitemap.xml."""
+        low = str(url or "").strip().lower()
+        if not low:
+            return True
+        if any(bad in low for bad in ("?cat=", "?search=", "?q=", "index.json", "/ipo-upload", "/page-")):
+            return True
+        if re.search(r"(intraday-levels|intraday-pivot|pivot-zones|technical-data|active-stocks-intraday)", low):
+            ref_today = today_date or datetime.datetime.now(IST_TZ).date()
+            dt_parsed = None
+            m_iso = re.search(r"(202\d)-(\d{2})-(\d{2})", low)
+            if m_iso:
+                try:
+                    dt_parsed = datetime.date(int(m_iso.group(1)), int(m_iso.group(2)), int(m_iso.group(3)))
+                except Exception:
+                    dt_parsed = None
+            if dt_parsed is None and lastmod_str:
+                try:
+                    dt_parsed = datetime.date.fromisoformat(str(lastmod_str).strip()[:10])
+                except Exception:
+                    dt_parsed = None
+            if dt_parsed is None or (ref_today - dt_parsed).days > 2:
+                return True
+        return False
 
     @staticmethod
     def _extract_writing_style(body_html: str) -> str:
@@ -265,13 +327,27 @@ class WebPublisher:
         )
         if not self.use_clean_urls:
             return body_html
+        base_host = re.sub(r"^https?://", "", self.site_base_url, flags=re.IGNORECASE).rstrip("/")
+        body_html = re.sub(
+            rf"https?://www\.{re.escape(base_host)}",
+            self.site_base_url,
+            body_html,
+            flags=re.IGNORECASE,
+        )
         base_esc = re.escape(self.site_base_url)
-        return re.sub(
-            rf"({base_esc}/(?:results|orders|tools|about|contact|privacy|disclaimer))\.html(?=[\"'#?])",
+        body_html = re.sub(
+            rf"({base_esc}/(?:results|orders|tools|ipo-fundamental|about|contact|privacy|disclaimer))\.html(?=[\"'#?])",
             r"\1",
             body_html,
             flags=re.IGNORECASE,
         )
+        body_html = re.sub(
+            rf"({base_esc}/(?:(?:gu|hi|ta|te)/)?posts/[^\"'#?\s]+)\.html(?=[\"'#?])",
+            r"\1",
+            body_html,
+            flags=re.IGNORECASE,
+        )
+        return body_html
 
     def _inject_schema_url(
         self,
@@ -369,7 +445,7 @@ class WebPublisher:
         errors = []
         if '<meta charset="UTF-8"' not in page_html:
             errors.append("Missing <meta charset='UTF-8'> tag.")
-        if "max-image-preview:large" not in page_html:
+        if "max-image-preview:large" not in page_html and 'content="noindex, follow"' not in page_html:
             errors.append("Missing max-image-preview:large robots directive for Google Discover.")
         leftover_ph = re.findall(r"__MM_[A-Z0-9_]+__", page_html)
         if leftover_ph:
@@ -603,6 +679,7 @@ class WebPublisher:
         published_iso: str = "",
         lang_code: str = "en",
         hreflang_urls: dict[str, str] | None = None,
+        noindex: bool = False,
     ) -> str:
         lc = lang_code if lang_code in LANG_META else "en"
         lm = LANG_META[lc]
@@ -632,9 +709,16 @@ class WebPublisher:
             quote=True,
         )
 
+        url_ipo_hub = html.escape(self._static_page_url("ipo-fundamental"), quote=True)
         url_results = html.escape(self._static_page_url("results"), quote=True)
         url_orders = html.escape(self._static_page_url("orders"), quote=True)
         url_tools = html.escape(self._static_page_url("tools"), quote=True)
+        is_noindex = bool(noindex or self._is_pending_placeholder_html(body_html))
+        robots_meta_content = (
+            "noindex, follow"
+            if is_noindex
+            else "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+        )
         url_about = html.escape(self._static_page_url("about"), quote=True)
         url_contact = html.escape(self._static_page_url("contact"), quote=True)
         url_privacy = html.escape(self._static_page_url("privacy"), quote=True)
@@ -740,7 +824,7 @@ class WebPublisher:
   <title>{safe_title} | Market Munafa</title>
   <meta name="description" content="{safe_desc}" />
   <meta name="author" content="{safe_author}" />
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="robots" content="{robots_meta_content}" />
   <link rel="canonical" href="{safe_canonical}" />{hreflang_tags}{preload_thumb_tag}
   <link rel="alternate" type="application/rss+xml" title="Market Munafa RSS Feed" href="{self.site_base_url}/rss.xml" />
   <link rel="icon" type="image/png" sizes="48x48" href="{safe_logo}" />
@@ -926,6 +1010,7 @@ class WebPublisher:
     </div>
     <div class="drawer-grp-title">Live Dashboards &amp; Tools</div>
     <ul class="drawer-links">
+      <li><a href="{url_ipo_hub}">IPO Fundamental Hub</a></li>
       <li><a href="{url_orders}">Corporate Order Wins Tracker</a></li>
       <li><a href="{url_results}">Quarterly Results Dashboard</a></li>
       <li><a href="{url_tools}">Free Stock Market Calculators</a></li>
@@ -933,15 +1018,15 @@ class WebPublisher:
     <div class="drawer-grp-title">News Sections</div>
     <ul class="drawer-links">
       <li><a href="{self.site_base_url}/">Top Headlines</a></li>
-      <li><a href="{self.site_base_url}/?cat=ORDER%20WINS">Order Wins</a></li>
-      <li><a href="{self.site_base_url}/?cat=STOCKS%20RESULT">Quarterly Results</a></li>
-      <li><a href="{self.site_base_url}/?cat=INTRADAY">Intraday &amp; Nifty Pivots</a></li>
-      <li><a href="{self.site_base_url}/?cat=IPO">IPO &amp; Listings</a></li>
-      <li><a href="{self.site_base_url}/?cat=BANK%20CREDIT%20CARDS">Bank / Credit Cards</a></li>
-      <li><a href="{self.site_base_url}/?cat=TOP%2010%20STOCKS">Top 10 Stocks</a></li>
-      <li><a href="{self.site_base_url}/?cat=DEBT%20FREE%2010%20STOCKS">Debt-Free 10 Stocks</a></li>
-      <li><a href="{self.site_base_url}/?cat=GOLD">Gold Rates &amp; News</a></li>
-      <li><a href="{self.site_base_url}/?cat=SILVER">Silver Rates &amp; News</a></li>
+      <li><a href="{self.site_base_url}/?cat=ORDER%20WINS" rel="nofollow">Order Wins</a></li>
+      <li><a href="{self.site_base_url}/?cat=STOCKS%20RESULT" rel="nofollow">Quarterly Results</a></li>
+      <li><a href="{self.site_base_url}/?cat=INTRADAY" rel="nofollow">Intraday &amp; Nifty Pivots</a></li>
+      <li><a href="{self.site_base_url}/?cat=IPO" rel="nofollow">IPO &amp; Listings</a></li>
+      <li><a href="{self.site_base_url}/?cat=BANK%20CREDIT%20CARDS" rel="nofollow">Bank / Credit Cards</a></li>
+      <li><a href="{self.site_base_url}/?cat=TOP%2010%20STOCKS" rel="nofollow">Top 10 Stocks</a></li>
+      <li><a href="{self.site_base_url}/?cat=DEBT%20FREE%2010%20STOCKS" rel="nofollow">Debt-Free 10 Stocks</a></li>
+      <li><a href="{self.site_base_url}/?cat=GOLD" rel="nofollow">Gold Rates &amp; News</a></li>
+      <li><a href="{self.site_base_url}/?cat=SILVER" rel="nofollow">Silver Rates &amp; News</a></li>
     </ul>
     <div class="drawer-grp-title">Policies</div>
     <ul class="drawer-links">
@@ -984,15 +1069,16 @@ class WebPublisher:
   <nav class="section-strip" aria-label="News Sections">
     <div class="sec-nav-in">
       <a href="{self.site_base_url}/">Top News</a>
-      <a href="{self.site_base_url}/?cat=ORDER%20WINS">Order Wins</a>
-      <a href="{self.site_base_url}/?cat=STOCKS%20RESULT">Results</a>
-      <a href="{self.site_base_url}/?cat=INTRADAY">Nifty &amp; Intraday</a>
-      <a href="{self.site_base_url}/?cat=IPO">IPO</a>
-      <a href="{self.site_base_url}/?cat=BANK%20CREDIT%20CARDS">Bank / Credit Cards</a>
-      <a href="{self.site_base_url}/?cat=DEBT%20FREE%2010%20STOCKS">Debt-Free</a>
-      <a href="{self.site_base_url}/?cat=TOP%2010%20STOCKS">Top 10</a>
-      <a href="{self.site_base_url}/?cat=GOLD">Gold</a>
-      <a href="{self.site_base_url}/?cat=SILVER">Silver</a>
+      <a href="{self.site_base_url}/?cat=ORDER%20WINS" rel="nofollow">Order Wins</a>
+      <a href="{self.site_base_url}/?cat=STOCKS%20RESULT" rel="nofollow">Results</a>
+      <a href="{self.site_base_url}/?cat=INTRADAY" rel="nofollow">Nifty &amp; Intraday</a>
+      <a href="{self.site_base_url}/?cat=IPO" rel="nofollow">IPO</a>
+      <a href="{self.site_base_url}/?cat=BANK%20CREDIT%20CARDS" rel="nofollow">Bank / Credit Cards</a>
+      <a href="{self.site_base_url}/?cat=DEBT%20FREE%2010%20STOCKS" rel="nofollow">Debt-Free</a>
+      <a href="{self.site_base_url}/?cat=TOP%2010%20STOCKS" rel="nofollow">Top 10</a>
+      <a href="{self.site_base_url}/?cat=GOLD" rel="nofollow">Gold</a>
+      <a href="{self.site_base_url}/?cat=SILVER" rel="nofollow">Silver</a>
+      <a class="sec-tool-link" href="{url_ipo_hub}">IPO Hub &#8599;</a>
       <a class="sec-tool-link" href="{url_orders}">Order Tracker &#8599;</a>
       <a class="sec-tool-link" href="{url_results}">Results Hub &#8599;</a>
       <a class="sec-tool-link" href="{url_tools}">Calculators &#8599;</a>
@@ -1007,10 +1093,10 @@ class WebPublisher:
   <!-- 5. Clean Newspaper Article Canvas -->
   <main class="article-wrap">
     <div class="breadcrumb">
-      <a href="{self.site_base_url}/">Home</a> &rsaquo; <a href="{cat_href}">{primary_cat}</a>
+      <a href="{self.site_base_url}/">Home</a> &rsaquo; <a href="{cat_href}" rel="nofollow">{primary_cat}</a>
     </div>
     <div class="kicker-row">
-      <a class="kicker" href="{cat_href}">{primary_cat}</a>
+      <a class="kicker" href="{cat_href}" rel="nofollow">{primary_cat}</a>
       <span class="verified-tag">&#10003; {html.escape(lm['verified_badge'])}</span>
     </div>
     <h1 class="article-h1">{safe_title}</h1>
@@ -1027,6 +1113,7 @@ class WebPublisher:
     <div class="ftr-title">Market <span>Munafa</span></div>
     <p>&copy; {pub_year} Market Munafa &bull; Independent Indian Equity News &amp; Financial Data</p>
     <div class="ftr-links">
+      <a href="{url_ipo_hub}">IPO Hub</a>
       <a href="{url_orders}">Order Tracker</a>
       <a href="{url_results}">Results Hub</a>
       <a href="{url_tools}">Calculators</a>
@@ -1133,8 +1220,9 @@ class WebPublisher:
                 raw_url = str(p.get("url") or "").strip()
                 if not raw_url:
                     continue
-                if raw_url.startswith("/"):
-                    raw_url = f"{self.site_base_url}{raw_url}"
+                raw_url = self._canonicalize_public_url(raw_url)
+                if not raw_url or self._is_junk_or_expired_sitemap_url(raw_url):
+                    continue
                 norm_u = self._normalize_url_key(raw_url)
                 if norm_u in seen_links:
                     continue
@@ -1279,58 +1367,97 @@ class WebPublisher:
         return json.dumps(merged[:max_items], ensure_ascii=False, indent=2).encode("utf-8")
 
     def _build_updated_sitemap_bytes(self, urls: list[str], lastmod: str | None = None) -> bytes:
-        today = lastmod or datetime.datetime.now(IST_TZ).strftime("%Y-%m-%d")
-        norm_urls = []
-        for u in urls:
-            if not u:
-                continue
-            full_u = u if u.startswith(self.site_base_url) else urljoin(self.site_base_url + "/", u.lstrip("/"))
-            if full_u not in norm_urls:
-                norm_urls.append(full_u)
+        """
+        SELF-HEALING CANONICAL SITEMAP BUILDER:
+          - Normalizes ALL existing `<url>` entries (non-www + clean URLs without `.html`).
+          - Deduplicates `/slug` vs `/slug.html` so Google NEVER sees duplicate URLs.
+          - Strips junk (`?cat=`, `index.json`, `ipo-upload`) & expired intraday pivot URLs (>2 days old).
+          - Ensures all core pages including `/ipo-fundamental`, `/orders`, `/results`, `/tools`, `/about` stay present.
+        """
+        now_ist = datetime.datetime.now(IST_TZ)
+        today = lastmod or now_ist.strftime("%Y-%m-%d")
+        today_d = now_ist.date()
+
+        core_urls = [
+            (f"{self.site_base_url}/", "1.0"),
+            (self._static_page_url("ipo-fundamental"), "0.9"),
+            (self._static_page_url("orders"), "0.8"),
+            (self._static_page_url("results"), "0.8"),
+            (self._static_page_url("tools"), "0.8"),
+            (self._static_page_url("about"), "0.7"),
+            (self._static_page_url("contact"), "0.7"),
+            (self._static_page_url("privacy"), "0.5"),
+            (self._static_page_url("disclaimer"), "0.5"),
+        ]
+
+        entries_by_key: dict[str, dict] = {}
+        ordered_keys: list[str] = []
+
+        def _upsert_entry(raw_u: str, lm_str: str, prio: str, overwrite_lastmod: bool = False):
+            canon_u = self._canonicalize_public_url(raw_u)
+            if not canon_u or self._is_junk_or_expired_sitemap_url(canon_u, lm_str, today_date=today_d):
+                return
+            k = self._normalize_url_key(canon_u)
+            if not k:
+                return
+            lm_clean = str(lm_str or today).strip()[:10] or today
+            if k not in entries_by_key:
+                entries_by_key[k] = {"loc": canon_u, "lastmod": lm_clean, "priority": prio}
+                ordered_keys.append(k)
+            else:
+                cur = entries_by_key[k]
+                cur["loc"] = canon_u
+                if overwrite_lastmod or lm_clean > cur["lastmod"]:
+                    cur["lastmod"] = lm_clean
+                if float(prio) > float(cur["priority"]):
+                    cur["priority"] = prio
+
+        # 1. Core static pages first
+        for cu, cp in core_urls:
+            _upsert_entry(cu, today, cp, overwrite_lastmod=False)
+
+        # 2. Parse, canonicalize & prune ALL existing entries in sitemap.xml
         xml_text = self._read_text_file("sitemap.xml", default="")
-        xml_text = re.sub(r"https?://[a-zA-Z0-9.-]*workers\.dev", self.site_base_url, xml_text)
-        if not xml_text.strip() or "</urlset>" not in xml_text:
-            base_urls = [
-                f"{self.site_base_url}/",
-                self._static_page_url("results"),
-                self._static_page_url("orders"),
-                self._static_page_url("tools"),
-                self._static_page_url("about"),
-                self._static_page_url("contact"),
-                self._static_page_url("privacy"),
-                self._static_page_url("disclaimer"),
-            ]
-            blocks = []
-            for bu in base_urls:
-                prio = "1.0" if bu.endswith("/") else "0.7"
-                blocks.append(
-                    f"  <url>\n    <loc>{xml_escape(bu)}</loc>\n    <lastmod>{today}</lastmod>\n    <priority>{prio}</priority>\n  </url>"
-                )
-            xml_text = (
-                '<?xml version="1.0" encoding="UTF-8"?>\n'
-                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                + "\n".join(blocks)
-                + "\n</urlset>\n"
-            )
-        for new_url in norm_urls:
-            esc_new_url = xml_escape(new_url)
-            alt_url = esc_new_url[:-5] if esc_new_url.endswith(".html") else f"{esc_new_url}.html"
-            loc_pattern = re.compile(
-                r"<url>\s*<loc>(?:" + re.escape(esc_new_url) + r"|" + re.escape(alt_url) + r")</loc>.*?</url>",
-                re.DOTALL,
-            )
-            entry_xml = (
+        for blk in re.findall(r"<url>(.*?)</url>", xml_text, flags=re.DOTALL):
+            loc_m = re.search(r"<loc>(.*?)</loc>", blk, flags=re.DOTALL)
+            if not loc_m:
+                continue
+            raw_loc = html.unescape(loc_m.group(1).strip())
+            lm_m = re.search(r"<lastmod>(.*?)</lastmod>", blk, flags=re.DOTALL)
+            pr_m = re.search(r"<priority>(.*?)</priority>", blk, flags=re.DOTALL)
+            lm_val = lm_m.group(1).strip()[:10] if lm_m else today
+            pr_val = pr_m.group(1).strip() if pr_m else "0.8"
+            try:
+                float(pr_val)
+            except Exception:
+                pr_val = "0.8"
+            _upsert_entry(raw_loc, lm_val, pr_val, overwrite_lastmod=False)
+
+        # 3. Upsert brand-new URLs from this publish
+        for u in (urls or []):
+            if u:
+                _upsert_entry(u, today, "0.8", overwrite_lastmod=True)
+
+        blocks = []
+        for k in ordered_keys:
+            e = entries_by_key[k]
+            blocks.append(
                 f"  <url>\n"
-                f"    <loc>{esc_new_url}</loc>\n"
-                f"    <lastmod>{today}</lastmod>\n"
-                f"    <priority>0.8</priority>\n"
+                f"    <loc>{xml_escape(e['loc'])}</loc>\n"
+                f"    <lastmod>{xml_escape(e['lastmod'])}</lastmod>\n"
+                f"    <priority>{xml_escape(e['priority'])}</priority>\n"
                 f"  </url>"
             )
-            if loc_pattern.search(xml_text):
-                xml_text = loc_pattern.sub(entry_xml, xml_text)
-            else:
-                xml_text = xml_text.replace("</urlset>", entry_xml + "\n</urlset>")
-        return xml_text.encode("utf-8")
+
+        out_xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "\n".join(blocks)
+            + "\n</urlset>\n"
+        )
+        out_bytes = out_xml.encode("utf-8")
+        ET.fromstring(out_bytes)
+        return out_bytes
 
     def _build_updated_news_sitemap_bytes(
         self,
@@ -1352,9 +1479,13 @@ class WebPublisher:
             lang_m = re.search(r"<news:language>(.*?)</news:language>", blk, flags=re.DOTALL)
             if not (loc_m and dt_m and ttl_m):
                 continue
-            loc_val = loc_m.group(1).strip()
+            raw_loc_ns = html.unescape(loc_m.group(1).strip())
+            canon_loc_ns = self._canonicalize_public_url(raw_loc_ns)
+            if not canon_loc_ns or self._is_junk_or_expired_sitemap_url(canon_loc_ns):
+                continue
+            loc_val = xml_escape(canon_loc_ns)
             dt_val = dt_m.group(1).strip()
-            if self._normalize_url_key(html.unescape(loc_val)) in new_keys:
+            if self._normalize_url_key(canon_loc_ns) in new_keys:
                 continue
             try:
                 parsed_dt = datetime.datetime.fromisoformat(dt_val)
@@ -1371,7 +1502,7 @@ class WebPublisher:
                 continue
         fresh_entries = []
         for it in new_items:
-            u = str(it.get("url") or "").strip()
+            u = self._canonicalize_public_url(str(it.get("url") or "").strip())
             t = str(it.get("title") or "").strip()
             lg = str(it.get("language") or "en").strip()
             if not u or not t:
@@ -1635,6 +1766,12 @@ class WebPublisher:
             thumb_ext=thumb_ext,
         )
 
+        ready_langs = [
+            lc for lc in active_langs
+            if not self._is_pending_placeholder_html(str(lang_payloads[lc].get("body_html") or ""))
+        ] or ["en"]
+        ready_hreflang_urls = {lc: public_urls[lc] for lc in ready_langs}
+
         built_pages = {}
         clean_descs = {}
         detected_style = ""
@@ -1643,6 +1780,7 @@ class WebPublisher:
             l_title = str(item.get("title") or en_title).strip()
             l_body = str(item.get("body_html") or "")
             l_url = public_urls[lc]
+            is_pending_lang = lc not in ready_langs
             if not detected_style:
                 detected_style = self._extract_writing_style(l_body)
 
@@ -1679,12 +1817,13 @@ class WebPublisher:
                 canonical_url=l_url,
                 published_iso=iso_str,
                 lang_code=lc,
-                hreflang_urls=public_urls if len(active_langs) > 1 else None,
+                hreflang_urls=ready_hreflang_urls if (not is_pending_lang and len(ready_langs) > 1) else None,
+                noindex=is_pending_lang,
             )
             self._validate_final_page_html(
                 page_html,
                 l_url,
-                require_hreflang=(len(active_langs) > 1),
+                require_hreflang=(not is_pending_lang and len(ready_langs) > 1),
             )
             built_pages[lc] = (l_title, page_html)
 
@@ -1723,7 +1862,7 @@ class WebPublisher:
                 files_map[file_paths[lc]] = page_html.encode("utf-8")
             files_map.update(self._build_paginated_index_files(post_index_entry))
             files_map["sitemap.xml"] = self._build_updated_sitemap_bytes(
-                [public_urls[lc] for lc in active_langs],
+                [public_urls[lc] for lc in ready_langs],
                 lastmod=now.strftime("%Y-%m-%d"),
             )
             files_map["news-sitemap.xml"] = self._build_updated_news_sitemap_bytes(
@@ -1733,7 +1872,7 @@ class WebPublisher:
                         "title": built_pages[lc][0],
                         "language": LANG_META[lc]["news_lang"],
                     }
-                    for lc in active_langs
+                    for lc in ready_langs
                 ],
                 pub_dt=now,
             )
@@ -1805,3 +1944,29 @@ def publish_multilingual_to_website(
 
 def update_order_tracker(order_entry: dict) -> None:
     _get_publisher().upsert_order_tracker_entry(order_entry)
+
+
+def cleanup_existing_sitemaps() -> dict:
+    """One-shot cleanup of sitemap.xml & news-sitemap.xml (strips .html, www, junk & expired intraday pivots)."""
+    pub = _get_publisher()
+    now = datetime.datetime.now(IST_TZ)
+
+    def _do_clean():
+        files_map = {
+            "sitemap.xml": pub._build_updated_sitemap_bytes([], lastmod=now.strftime("%Y-%m-%d")),
+            "news-sitemap.xml": pub._build_updated_news_sitemap_bytes([], pub_dt=now),
+        }
+        pub._commit_files_atomic(files_map, "chore(seo): clean canonical sitemap.xml & news-sitemap.xml")
+
+    pub._run_with_conflict_retry(_do_clean)
+    return {"ok": True, "cleaned_at": now.isoformat(timespec="seconds")}
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description="Market Munafa WebPublisher SEO Utility")
+    parser.add_argument("--clean-sitemap", action="store_true", help="Clean & canonicalize sitemap.xml and news-sitemap.xml immediately")
+    args = parser.parse_args()
+    if args.clean_sitemap:
+        res = cleanup_existing_sitemaps()
+        print("✅ Sitemap cleanup complete:", res)
