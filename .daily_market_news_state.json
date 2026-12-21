@@ -3,6 +3,70 @@
   "slug": "today-stock-market-news-21-dec-2026",
   "items": [
     {
+      "id": "mkt_07875184a6",
+      "entity": "Ircon International Ltd",
+      "category": "Corporate Action / Share Issue",
+      "sentiment": "positive",
+      "cap_label": "Mid Cap",
+      "market_cap_cr": 9885.0,
+      "source": "BSE Announcements",
+      "raw_title": "IRCON International Ltd - IRCON International Ltd - 541956 - Board Meeting Intimation for Considering, Approval And Declaration Of Interim Dividend, If Any, For The Financial Year 2026-27",
+      "raw_summary": "Board Meeting | IRCON International Ltdhas informed BSE that the meeting of the Board of Directors of the Company is scheduled on 24/12/2026 ,inter alia, to consider and approve and declare Interim Dividend, if any, for the Financial Year 2026-27",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/83ef791c-4d8d-4920-9328-4c99625195b5.pdf",
+      "time_ist": "03:48 PM IST",
+      "event_ts": 1797848312.417109,
+      "added_ts": 1797848322.930391,
+      "priority": 96
+    },
+    {
+      "id": "mkt_0fe314a273",
+      "entity": "Strides Pharma Science Ltd",
+      "category": "M&A / New Launch",
+      "sentiment": "positive",
+      "cap_label": "Mid Cap",
+      "market_cap_cr": 8665.0,
+      "source": "BSE Announcements",
+      "raw_title": "Strides Pharma Science Ltd - Strides Pharma Science Ltd - 532531 - Announcement under Regulation 30 (LODR)-Acquisition",
+      "raw_summary": "Acquisition | Strides Pharma Science Ltd - 532531 - Announcement under Regulation 30 (LODR)-Acquisition",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/70790411-8673-4fa9-9190-d23043dfbc48.pdf",
+      "time_ist": "03:48 PM IST",
+      "event_ts": 1797848312.068597,
+      "added_ts": 1797848328.1952171,
+      "priority": 96
+    },
+    {
+      "id": "mkt_05f6463778",
+      "entity": "G R Infraprojects Ltd",
+      "category": "Order / Contract",
+      "sentiment": "positive",
+      "cap_label": "Mid Cap",
+      "market_cap_cr": 7015.0,
+      "source": "BSE Announcements",
+      "raw_title": "G R Infraprojects Ltd - G R Infraprojects Ltd - 543317 - Revocation Of Termination And Revival Of EPC Contract.",
+      "raw_summary": "General | G R Infraprojects Ltd - 543317 - Revocation Of Termination And Revival Of EPC Contract.",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/29f20615-ab62-4951-b06e-54128e6a7e0d.pdf",
+      "time_ist": "03:48 PM IST",
+      "event_ts": 1797848312.068535,
+      "added_ts": 1797848329.9217515,
+      "priority": 96
+    },
+    {
+      "id": "mkt_a4696568af",
+      "entity": "Stylam Industries Ltd",
+      "category": "Corporate Update",
+      "sentiment": "positive",
+      "cap_label": "Mid Cap",
+      "market_cap_cr": 5425.0,
+      "source": "NSE Announcements",
+      "raw_title": "Stylam Industries Limited",
+      "raw_summary": "Stylam Industries Limited has informed the Exchange that Revised Record date for the purpose of Split/Subdivision is 08-Jan-2027. |SUBJECT: Record Date",
+      "link": "https://nsearchives.nseindia.in/corporate/STYLAMIND_21122026152648_Record_Date_Intimation.pdf",
+      "time_ist": "03:28 PM IST",
+      "event_ts": 1797847110.0,
+      "added_ts": 1797848336.9285479,
+      "priority": 96
+    },
+    {
       "id": "mkt_ac56c3e583",
       "entity": "Afcom Holdings Ltd",
       "category": "M&A / New Launch",
@@ -218,6 +282,6 @@
     "ta",
     "te"
   ],
-  "last_published_count": 13,
+  "last_published_count": 17,
   "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/today-stock-market-news-21-dec-2026.jpg"
 }
