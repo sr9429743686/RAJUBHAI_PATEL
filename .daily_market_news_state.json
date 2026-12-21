@@ -3,6 +3,22 @@
   "slug": "today-stock-market-news-21-dec-2026",
   "items": [
     {
+      "id": "mkt_16d1cbd83b",
+      "entity": "Sahana Systems Ltd",
+      "category": "M&A / New Launch",
+      "sentiment": "positive",
+      "cap_label": "Small Cap",
+      "market_cap_cr": 1059.0,
+      "source": "NSE Announcements",
+      "raw_title": "Sahana System Limited",
+      "raw_summary": "Sahana System Limited has informed the Exchange about acquisition of 56.49% equity stake in Siddhanta Machining Private Limited (SMPL) by Subsidiary Company (Sahana Defence Limited). |SUBJECT: General Updates",
+      "link": "https://nsearchives.nseindia.in/corporate/SAHANA_21122026221806_Reg_30_SSL.pdf",
+      "time_ist": "10:20 PM IST",
+      "event_ts": 1797871849.0,
+      "added_ts": 1797872543.8129497,
+      "priority": 90
+    },
+    {
       "id": "mkt_03406610ff",
       "entity": "Ajax Engineering Ltd",
       "category": "M&A / New Launch",
@@ -369,22 +385,6 @@
       "event_ts": 1797867082.813471,
       "added_ts": 1797867115.039496,
       "priority": 90
-    },
-    {
-      "id": "mkt_d9fe3b2a76",
-      "entity": "Cholamandalam Investment &",
-      "category": "Corporate Update",
-      "sentiment": "positive",
-      "cap_label": "Large Cap",
-      "market_cap_cr": 149504.0,
-      "source": "BSE Announcements",
-      "raw_title": "Cholamandalam Investment and Finance Company Ltd - Cholamandalam Investment and Finance Company Ltd - 511243 - Announcement under Regulation 30 (LODR)-Qualified Institutional Placement",
-      "raw_summary": "Qualified Institutional Placement | Cholamandalam Investment and Finance Company Ltd - 511243 - Announcement under Regulation 30 (LODR)-Qualified Institutional Placement",
-      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/5832848d-dd93-4ba5-934b-9cb424b68af7.pdf",
-      "time_ist": "09:01 PM IST",
-      "event_ts": 1797867082.813462,
-      "added_ts": 1797867116.695152,
-      "priority": 100
     }
   ],
   "published_langs": [
