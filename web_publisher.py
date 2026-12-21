@@ -246,7 +246,7 @@ class WebPublisher:
             return True
         if any(bad in low for bad in ("?cat=", "?search=", "?q=", "index.json", "/ipo-upload", "/page-")):
             return True
-        if re.search(r"(intraday-levels|intraday-pivot|pivot-zones|technical-data|active-stocks-intraday)", low):
+        if re.search(r"(intraday-levels|intraday-pivot|intraday-technical|pivot-zones|pivot-data|-pivots-|technical-data|active-stocks-intraday)", low):
             ref_today = today_date or datetime.datetime.now(IST_TZ).date()
             dt_parsed = None
             m_iso = re.search(r"(202\d)-(\d{2})-(\d{2})", low)
