@@ -52,6 +52,12 @@ MAX_NEW_ITEMS_PER_RUN = int(os.environ.get("MAX_NEW_ITEMS_PER_RUN", "18"))
 MAX_ITEMS_IN_DAILY_POST = int(os.environ.get("MAX_ITEMS_IN_DAILY_POST", "24"))
 MAX_FIX_ROUNDS = 3
 
+# Dedicated Standalone Breaking Posts for SEBI & Major Large-Cap Stocks (for Google Discover / Viral Reach)
+ENABLE_STANDALONE_POSTS = os.environ.get("ENABLE_STANDALONE_POSTS", "true").lower() == "true"
+MAX_STANDALONE_POSTS_PER_DAY = int(os.environ.get("MAX_STANDALONE_POSTS_PER_DAY", "3"))
+MAX_STANDALONE_POSTS_PER_RUN = int(os.environ.get("MAX_STANDALONE_POSTS_PER_RUN", "2"))
+STANDALONE_LARGE_CAP_MIN_CR = float(os.environ.get("STANDALONE_LARGE_CAP_MIN_CR", "20000.0"))
+
 SEEN_DB_FILE = os.environ.get("MARKET_NEWS_DB", "market_news_seen.sqlite3")
 DAILY_STATE_FILE = os.environ.get("DAILY_MARKET_NEWS_STATE", ".daily_market_news_state.json")
 POST_TO_WEBSITE = os.environ.get("POST_TO_WEBSITE", "true").lower() == "true"
@@ -202,6 +208,38 @@ NEGATIVE_SIGNAL_RE = re.compile(
     flags=re.I,
 )
 
+STANDALONE_SEBI_MAJOR_RE = re.compile(
+    r"\b("
+    r"board\s+meeting|press\s+release|circular|amendment|consultation\s+paper|framework|"
+    r"guidelines|relaxation|ipo|drhp|rhp|mutual\s+fund|ter\b|f&o|futures\s+and\s+options|"
+    r"margin|settlement|t\+0|demat|kyc|broker|algo|investor|lodr|icdr|penalty|adjudication|"
+    r"order\s+in\s+the\s+matter|directions|restrain|ban|suspend|fpi|etf|buyback|delisting"
+    r")\b",
+    flags=re.I,
+)
+
+STANDALONE_BIG_STOCK_RE = re.compile(
+    r"\b("
+    r"work\s+order|purchase\s+order|epc\s+contract|letter\s+of\s+award|\bloa\b|l1\s+bidder|bagged|awarded|"
+    r"bonus\s+issue|stock\s+split|sub-?division|buyback|special\s+dividend|dividend|"
+    r"merger|demerger|amalgamation|acquisition|acquire|takeover|joint\s+venture|strategic\s+partnership|"
+    r"qip|qualified\s+institutional|rights\s+issue|fund\s+rais(?:ing|e)|"
+    r"financial\s+results?|quarterly\s+results?|usfda|drug\s+approval|capacity\s+expansion|new\s+plant|"
+    r"sebi\s+order|penalty|fine\s+imposed|tax\s+demand|gst\s+demand|nclt|court\s+order|"
+    r"promoter\s+(?:stake|buy|sell|acquir|dispos)|bulk\s+deal|block\s+deal|open\s+offer|delisting"
+    r")\b",
+    flags=re.I,
+)
+
+STANDALONE_TRIVIAL_STOCK_RE = re.compile(
+    r"\b("
+    r"esop|esos|employee\s+stock|allotment\s+of\s+(?:equity\s+)?shares\s+under\s+esop|"
+    r"commercial\s+paper|ncd|non-?convertible\s+debenture|redemption\s+of\s+debenture|"
+    r"interest\s+payment|record\s+date\s+for\s+interest|credit\s+rating\s+reaffirm"
+    r")\b",
+    flags=re.I,
+)
+
 BANNED_AI_AND_SEBI_PHRASES = [
     "delve into", "tapestry", "in conclusion", "in summary", "game-changer",
     "testament to", "ever-evolving", "pivotal moment", "in a significant development",
@@ -296,7 +334,7 @@ LANG_UI = {
         "th_entity": "Company / Authority", "th_cat": "Category", "th_headline": "Key Update", "th_source": "Source",
         "briefs_title": "Detailed News Briefs (Quick Facts)",
         "lbl_cat": "Category", "lbl_cap": "Cap / Segment", "lbl_source": "Official Source", "lbl_time": "Reported",
-        "lbl_link": "View Official Filing / Release", "lbl_key_points": "Key Points Discussed:",
+        "lbl_link": "View Official Filing / Release", "lbl_key_points": "Key Points Discussed:", "sa_impact_default": "What This Means for Investors", "sa_roundup_lbl": "Read Today's Full Market News Round-Up",
         "faq_title": "Quick FAQs on Today's Market News", "q_prefix": "Q:",
         "also_read": "Also Read on Market Munafa",
         "orders_lbl": "Live Corporate Order Wins Tracker",
@@ -323,7 +361,7 @@ LANG_UI = {
         "th_entity": "કંપની / સંસ્થા", "th_cat": "કેટેગરી", "th_headline": "મુખ્ય અપડેટ", "th_source": "સ્ત્રોત",
         "briefs_title": "વિગતવાર સમાચાર — ટૂંકી હકીકત",
         "lbl_cat": "કેટેગરી", "lbl_cap": "કેપ / સેગમેન્ટ", "lbl_source": "સત્તાવાર સ્ત્રોત", "lbl_time": "સમય",
-        "lbl_link": "સત્તાવાર ફાઈલિંગ / રિલીઝ જુઓ", "lbl_key_points": "મુખ્ય ચર્ચા અને નિર્ણય મુદ્દા:",
+        "lbl_link": "સત્તાવાર ફાઈલિંગ / રિલીઝ જુઓ", "lbl_key_points": "મુખ્ય ચર્ચા અને નિર્ણય મુદ્દા:", "sa_impact_default": "રોકાણકારો માટે આનો અર્થ શું થાય?", "sa_roundup_lbl": "આજના તમામ માર્કેટ ન્યૂઝ એકસાથે વાંચો",
         "faq_title": "આજના માર્કેટ ન્યૂઝ અંગે મુખ્ય સવાલો (FAQs)", "q_prefix": "પ્ર:",
         "also_read": "Market Munafa પર વધુ વાંચો",
         "orders_lbl": "લાઈવ કોર્પોરેટ ઓર્ડર ટ્રેકર",
@@ -350,7 +388,7 @@ LANG_UI = {
         "th_entity": "कंपनी / संस्था", "th_cat": "कैटेगरी", "th_headline": "मुख्य अपडेट", "th_source": "स्रोत",
         "briefs_title": "विस्तृत समाचार — संक्षिप्त तथ्य",
         "lbl_cat": "कैटेगरी", "lbl_cap": "कैप / सेगमेंट", "lbl_source": "आधिकारिक स्रोत", "lbl_time": "समय",
-        "lbl_link": "आधिकारिक फाइलिंग / रिलीज देखें", "lbl_key_points": "मुख्य बिंदु और फैसले:",
+        "lbl_link": "आधिकारिक फाइलिंग / रिलीज देखें", "lbl_key_points": "मुख्य बिंदु और फैसले:", "sa_impact_default": "निवेशकों के लिए इसका क्या मतलब है?", "sa_roundup_lbl": "आज की सभी बड़ी मार्केट खबरें एक साथ पढ़ें",
         "faq_title": "आज की मार्केट खबरों से जुड़े मुख्य सवाल (FAQs)", "q_prefix": "प्र:",
         "also_read": "Market Munafa पर यह भी पढ़ें",
         "orders_lbl": "लाइव कॉर्पोरेट ऑर्डर ट्रैकर",
@@ -377,7 +415,7 @@ LANG_UI = {
         "th_entity": "நிறுவனம் / அமைப்பு", "th_cat": "பிரிவு", "th_headline": "முக்கிய தகவல்", "th_source": "ஆதாரம்",
         "briefs_title": "விரிவான செய்தி சுருக்கம்",
         "lbl_cat": "பிரிவு", "lbl_cap": "சந்தை பிரிவு", "lbl_source": "அதிகாரப்பூர்வ ஆதாரம்", "lbl_time": "நேரம்",
-        "lbl_link": "அதிகாரப்பூர்வ அறிவிப்பைப் பார்க்க", "lbl_key_points": "முக்கிய அம்சங்கள்:",
+        "lbl_link": "அதிகாரப்பூர்வ அறிவிப்பைப் பார்க்க", "lbl_key_points": "முக்கிய அம்சங்கள்:", "sa_impact_default": "முதலீட்டாளர்களுக்கான முக்கிய அம்சங்கள்", "sa_roundup_lbl": "இன்றைய அனைத்து சந்தை செய்திகளையும் படிக்க",
         "faq_title": "இன்றைய சந்தை செய்திகள் குறித்த கேள்விகள் (FAQs)", "q_prefix": "கே:",
         "also_read": "Market Munafa-வில் மேலும் படிக்க",
         "orders_lbl": "கார்ப்பரேட் ஆர்டர் டிராக்கர்",
@@ -404,7 +442,7 @@ LANG_UI = {
         "th_entity": "కంపెనీ / సంస్థ", "th_cat": "విభాగం", "th_headline": "ముఖ్య అప్‌డేట్", "th_source": "మూలం",
         "briefs_title": "వివరమైన వార్తలు — సంక్షిప్త సమాచారం",
         "lbl_cat": "విభాగం", "lbl_cap": "మార్కెట్ క్యాప్", "lbl_source": "అధికారిక మూలం", "lbl_time": "సమయం",
-        "lbl_link": "అధికారిక ఫైలింగ్ / ప్రకటన చూడండి", "lbl_key_points": "ముఖ్య అంశాలు:",
+        "lbl_link": "అధికారిక ఫైలింగ్ / ప్రకటన చూడండి", "lbl_key_points": "ముఖ్య అంశాలు:", "sa_impact_default": "ఇన్వెస్టర్లకు దీని ప్రభావం ఏమిటి?", "sa_roundup_lbl": "నేటి అన్ని మార్కెట్ వార్తలను ఒకే చోట చదవండి",
         "faq_title": "నేటి మార్కెట్ వార్తలపై ముఖ్య ప్రశ్నలు (FAQs)", "q_prefix": "ప్ర:",
         "also_read": "Market Munafa లో మరిన్ని వార్తలు",
         "orders_lbl": "కార్పొరేట్ ఆర్డర్ ట్రాకర్",
@@ -440,6 +478,14 @@ STRICT 100% HUMAN-WRITTEN + GOOGLE DISCOVER, GOOGLE NEWS & SEARCH RANKING RULES:
    - BAD (AI Hindi): "नियामक निकाय द्वारा बोर्ड की बैठक में लिए गए महत्वपूर्ण निर्णय प्रकाशित किए गए हैं."
    - GOOD (Human Hindi): "SEBI की बोर्ड बैठक में IPO नियमों, म्यूचुअल फंड फीस और F&O मार्जिन पर कई अहम बदलाव मंजूर किए गए हैं."
    - NEVER write hollow filler like "the company informed the exchange regarding allotment" without stating the actual number, share count, ₹ value, date, or rule from `raw_summary`.
+6. NATURAL HUMAN-STYLE QUESTION HEADINGS (ORGANIC MIX — NOT ALL CARDS!):
+   - Like a real senior Indian business desk editor, write roughly 25%-35% of card `heading`s (about 1 in every 3-4 cards — especially major SEBI board decisions, RBI policy updates, big corporate actions, mergers, large orders, or regulatory penalties) as a natural, curious, 100% factual QUESTION ending with `?`.
+   - Keep the remaining 65%-75% of card `heading`s as crisp direct news statements so the article reads genuinely human, NEVER spammy or clickbaity.
+   - Natural Examples:
+     * Gujarati: "SEBI ની બોર્ડ મીટિંગમાં રોકાણકારો માટે શું મોટા નિર્ણયો લેવાયા?" / "આ નવા ઓર્ડરથી કંપનીના બિઝનેસમાં શું ખાસ બદલાશે?"
+     * Hindi: "SEBI की बोर्ड बैठक में निवेशकों के लिए क्या बड़े फैसले हुए?" / "इस बड़े ऑर्डर के बाद कंपनी की स्थिति में क्या नया है?"
+     * English: "What Did SEBI Decide at Its Board Meeting Today?" / "Why Did the Regulator Pull Up This Listed Firm?"
+   - Strictly factual questions ONLY — ZERO clickbait ("Shocking!", "Will share double?") and ZERO buy/sell calls.
 """.strip()
 
 
@@ -676,8 +722,32 @@ def init_seen_db():
                 "UPDATE seen_items SET title_fp = ? WHERE item_uid = ?",
                 (make_title_fingerprint(old_title), old_uid),
             )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS standalone_posts (
+            item_uid TEXT PRIMARY KEY,
+            link_key TEXT DEFAULT '',
+            title_fp TEXT DEFAULT '',
+            day_key TEXT,
+            slug TEXT,
+            entity TEXT,
+            created_at TEXT
+        )
+        """
+    )
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_sa_link_key ON standalone_posts (link_key)")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_sa_title_fp ON standalone_posts (title_fp)")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_sa_day_key ON standalone_posts (day_key)")
     conn.commit()
     return conn
+
+
+def _is_priority_regulatory(obj: dict) -> bool:
+    """True for high-priority official regulator/policy feeds (SEBI, RBI, PIB) that must NEVER be evicted."""
+    if not isinstance(obj, dict):
+        return False
+    src_txt = f"{obj.get('feed_name', '')} {obj.get('source', '')} {obj.get('entity', '')}".lower()
+    return any(k in src_txt for k in ("sebi", "rbi", "reserve bank", "pib"))
 
 
 def is_item_seen(conn, item_uid: str, link_key: str = "", title_fp: str = "") -> bool:
@@ -695,6 +765,28 @@ def is_item_seen(conn, item_uid: str, link_key: str = "", title_fp: str = "") ->
     return cur.fetchone() is not None
 
 
+def is_item_seen_on_older_date(conn, item_uid: str, today_str: str, link_key: str = "", title_fp: str = "") -> bool:
+    """
+    Returns True ONLY if this item was recorded on a PREVIOUS date (day_key != today_str).
+    Allows recovering today's SEBI/RBI/PIB items if an earlier run dropped or evicted them,
+    while still strictly blocking yesterday's or older news forever.
+    """
+    cur = conn.execute(
+        """
+        SELECT day_key FROM seen_items
+        WHERE item_uid = ?
+           OR (? != '' AND link_key = ?)
+           OR (? != '' AND title_fp = ?)
+        LIMIT 1
+        """,
+        (item_uid, link_key, link_key, title_fp, title_fp),
+    )
+    row = cur.fetchone()
+    if row is None:
+        return False
+    return str(row[0] or "") != str(today_str or "")
+
+
 def mark_item_seen(conn, item_uid: str, day_key: str, title: str, link_key: str = "", title_fp: str = ""):
     if not title_fp:
         title_fp = make_title_fingerprint(title)
@@ -704,6 +796,37 @@ def mark_item_seen(conn, item_uid: str, day_key: str, title: str, link_key: str 
         VALUES (?, ?, ?, ?, ?, ?)
         """,
         (item_uid, link_key or "", title_fp, day_key, title[:180], get_ist_now().isoformat(timespec="seconds")),
+    )
+    conn.commit()
+
+
+def is_standalone_published(conn, item_uid: str, link_key: str = "", title_fp: str = "") -> bool:
+    cur = conn.execute(
+        """
+        SELECT 1 FROM standalone_posts
+        WHERE item_uid = ?
+           OR (? != '' AND link_key = ?)
+           OR (? != '' AND title_fp = ?)
+        LIMIT 1
+        """,
+        (item_uid, link_key, link_key, title_fp, title_fp),
+    )
+    return cur.fetchone() is not None
+
+
+def count_standalone_today(conn, today_str: str) -> int:
+    cur = conn.execute("SELECT COUNT(*) FROM standalone_posts WHERE day_key = ?", (today_str,))
+    row = cur.fetchone()
+    return int(row[0] or 0) if row else 0
+
+
+def mark_standalone_published(conn, item_uid: str, day_key: str, slug: str, entity: str, link_key: str = "", title_fp: str = ""):
+    conn.execute(
+        """
+        INSERT OR IGNORE INTO standalone_posts (item_uid, link_key, title_fp, day_key, slug, entity, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        """,
+        (item_uid, link_key or "", title_fp or "", day_key, slug[:140], entity[:80], get_ist_now().isoformat(timespec="seconds")),
     )
     conn.commit()
 
@@ -1016,6 +1139,13 @@ def fetch_single_rss_feed(feed_cfg: dict) -> list[dict]:
                 continue
             if not title:
                 continue
+            # If a SEBI/RBI/PIB feed publishes a date-only pubDate (00:00:00),
+            # use current IST time for sorting so it does not sink below afternoon stock filings.
+            has_clock_time = bool(re.search(r"\d{1,2}:\d{2}", str(pub_raw or "")))
+            if dt is None or (not has_clock_time and dt.hour == 0 and dt.minute == 0 and dt.second == 0):
+                eff_dt = get_ist_now()
+            else:
+                eff_dt = dt
             entries.append({
                 "feed_name": name,
                 "scope": scope,
@@ -1024,7 +1154,8 @@ def fetch_single_rss_feed(feed_cfg: dict) -> list[dict]:
                 "summary": summary[:450] or title[:260],
                 "link": link,
                 "scrip_code": _xml_child_text(node, {"scripcode"}) or "",
-                "dt": dt or get_ist_now(),
+                "dt": eff_dt,
+                "has_clock_time": has_clock_time,
             })
     except Exception as exc:
         print(f"   ℹ️ Feed warning [{name}]: {exc}")
@@ -1228,11 +1359,16 @@ def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: l
     existing_links = {normalize_link_key(str(ex.get("link") or "")) for ex in existing_items if ex.get("link")}
     seen_entity_cat_today = {(str(ex.get("entity") or "").lower(), str(ex.get("category") or "").lower()) for ex in existing_items}
 
-    raw_entries.sort(key=lambda x: (x.get("dt", get_ist_now()), x.get("priority", 0)), reverse=True)
+    # Always process SEBI / RBI / PIB FIRST so high-volume BSE/NSE stock feeds can NEVER starve them
+    raw_entries.sort(
+        key=lambda x: (1 if _is_priority_regulatory(x) else 0, x.get("priority", 0), x.get("dt", get_ist_now())),
+        reverse=True,
+    )
     selected = []
 
     for entry in raw_entries:
-        if len(selected) >= MAX_NEW_ITEMS_PER_RUN:
+        is_prio_reg = _is_priority_regulatory(entry)
+        if len(selected) >= MAX_NEW_ITEMS_PER_RUN and not is_prio_reg:
             break
         title, summary, scope = entry["title"], entry["summary"], entry["scope"]
         link = str(entry.get("link") or "").strip()
@@ -1247,23 +1383,32 @@ def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: l
 
         uid, link_key, title_fp = make_permanent_item_uid(title, link)
 
-        # Permanent cross-date deduplication: NEVER repeat news posted on an older date
-        if (
-            is_item_seen(conn, uid, link_key=link_key, title_fp=title_fp)
-            or (title_fp and title_fp in existing_fps)
-            or (link_key and link_key in existing_links)
-        ):
+        # Already present in today's active post -> skip
+        if (title_fp and title_fp in existing_fps) or (link_key and link_key in existing_links):
             continue
+
+        # Permanent cross-date deduplication:
+        # - For normal stocks: never re-add once seen.
+        # - For SEBI/RBI/PIB: block forever if seen on an OLDER date, but ALLOW recovering today's item
+        #   if it is currently missing from daily_state["items"] (e.g., evicted in an earlier run).
+        if is_prio_reg:
+            if is_item_seen_on_older_date(conn, uid, today_str, link_key=link_key, title_fp=title_fp):
+                continue
+        else:
+            if is_item_seen(conn, uid, link_key=link_key, title_fp=title_fp):
+                continue
 
         if scope == "macro":
             if not PIB_MARKET_ECONOMY_RE.search(blob):
                 continue
         elif scope == "reg":
-            if REG_ROUTINE_NOISE_RE.search(blob):
-                continue
             is_sebi_feed = "sebi" in str(entry.get("feed_name") or "").lower()
-            if not is_sebi_feed and not REG_HIGH_IMPACT_RE.search(blob):
-                continue
+            if is_sebi_feed:
+                if re.search(r"\b(mock\s+trading|holiday|scheduled\s+maintenance)\b", blob, flags=re.I):
+                    continue
+            else:
+                if REG_ROUTINE_NOISE_RE.search(blob) or not REG_HIGH_IMPACT_RE.search(blob):
+                    continue
         else:
             if STOCK_ROUTINE_NOISE_RE.search(blob) or not STOCK_HIGH_IMPACT_RE.search(blob):
                 continue
@@ -1464,6 +1609,14 @@ def validate_discover_and_human_quality(draft: dict, lang_code: str, items: list
                 errs.append(f"Cross-script leak from '{other_c}' in {lname}.")
         if len(re.findall(f"[{SCRIPT_RANGES[lang_code]}]", blob)) < 200:
             errs.append(f"Too few {lname} script characters. Write naturally in pure {lname}.")
+    # Check natural human mix of question-style headings (25%-35% when 5+ cards exist)
+    if len(briefs) >= 5:
+        q_headings = sum(1 for b in briefs if isinstance(b, dict) and "?" in str(b.get("heading") or ""))
+        if q_headings == 0:
+            errs.append("All card headings are flat statements. Turn 2-4 key card headings (e.g., SEBI/RBI/major company updates) into natural human-style factual questions ending with '?'.")
+        elif q_headings > max(3, int(len(briefs) * 0.55)):
+            errs.append(f"Too many question headings ({q_headings}/{len(briefs)}). Keep only ~25%-35% as natural questions and the rest as direct factual headlines.")
+
     hits = [p for p in BANNED_AI_AND_SEBI_PHRASES if p in blob.lower()]
     if hits:
         errs.append(f"Banned AI/SEBI phrases found: {hits[:5]}")
@@ -1517,7 +1670,7 @@ REQUIREMENTS:
    - `sentiment`: strictly `"positive"` (order wins, profit rise, approvals, IPO/new launches, dividend/buyback/bonus, cap upgrade, trade deals, constructive policy) OR `"negative"` (SEBI/tax/GST penalties or notices, profit drop/loss, order cancellation, promoter selling/pledge, rating downgrade, plant/USFDA issues, adverse court/NCLT orders, cautionary curbs). Keep strictly factual — NO buy/sell tips.
    - `cat_disp`: Natural {lname} label for the category
    - `short_headline`: Crisp 6-10 word {lname} headline for the summary table
-   - `heading`: Natural {lname} card heading with company/authority name & core update
+   - `heading`: Natural {lname} card heading with company/authority name & core update. Make roughly 25%-35% of headings (especially SEBI/RBI/major Large-Cap updates) crisp, human-style factual QUESTIONS ending with `?`, and keep the other 65%-75% as direct news statements so the rhythm feels 100% human-written.
    - `summary`: 2-3 natural, active-voice human-written sentences stating the concrete facts, numbers, dates, or rule changes from `raw_summary` (vary sentence openings across cards; NEVER write hollow boilerplate like "board meeting decisions were released" or "informed the exchange regarding allotment").
    - `key_points`: Optional array of 2-4 crisp 1-line factual bullet points. MANDATORY whenever the item is from SEBI, RBI, PIB, or discusses multiple concrete decisions/numbers/agenda items in `raw_summary`; use `[]` only if the filing is a single simple 1-fact update.
 6. `faqs`: 3 crisp, high-search-intent factual {lname} FAQs covering today's biggest stock news, regulatory/policy update, and official sources.
@@ -1693,7 +1846,10 @@ def build_daily_news_html(
     pos_entries, neg_entries = [], []
     briefs_list = draft.get("news_briefs") or []
     for raw_idx, it in enumerate(items):
-        b = brief_map.get(it["id"]) or (briefs_list[raw_idx] if raw_idx < len(briefs_list) and isinstance(briefs_list[raw_idx], dict) else {})
+        b = brief_map.get(it["id"])
+        if b is None:
+            cand_b = briefs_list[raw_idx] if raw_idx < len(briefs_list) and isinstance(briefs_list[raw_idx], dict) else {}
+            b = cand_b if (not cand_b.get("id") or cand_b.get("id") == it["id"]) else {}
         ai_sent = str(b.get("sentiment") or "").strip().lower()
         if ai_sent in ("positive", "negative"):
             sent = ai_sent
@@ -1904,6 +2060,613 @@ def build_daily_news_html(
 
 
 # ==============================================================================
+# 9B. STANDALONE BREAKING NEWS ENGINE (SEBI & MAJOR LARGE-CAP STOCKS)
+# ==============================================================================
+def is_standalone_worthy(item: dict) -> tuple[bool, str, int]:
+    """
+    Determines whether a verified news item deserves its own dedicated standalone 5-language post
+    (for higher Google Discover, Google News & Search CTR).
+    Returns (eligible, kind, score) where kind is 'sebi' or 'large_cap'.
+    """
+    if not isinstance(item, dict):
+        return False, "", 0
+    src = str(item.get("source") or "").lower()
+    entity = str(item.get("entity") or "").strip()
+    raw_title = str(item.get("raw_title") or "").strip()
+    raw_summary = str(item.get("raw_summary") or "").strip()
+    cap_label = str(item.get("cap_label") or "").strip()
+    mcap_cr = float(item.get("market_cap_cr") or 0.0)
+    blob = f"{entity} {raw_title} {raw_summary[:800]}"
+
+    # 1. SEBI Official major updates (Board Meeting, Circulars, Rule Changes, Orders, IPO/MF/F&O norms)
+    if "sebi" in src or entity.upper() == "SEBI":
+        if re.search(r"\b(mock\s+trading|holiday|scheduled\s+maintenance)\b", blob, flags=re.I):
+            return False, "", 0
+        if STANDALONE_SEBI_MAJOR_RE.search(blob) or len(raw_summary) >= 220:
+            score = 120
+            if re.search(r"\b(board\s+meeting|ipo|mutual\s+fund|f&o|margin|circular|amendment)\b", blob, flags=re.I):
+                score += 25
+            return True, "sebi", score
+        return False, "", 0
+
+    # 2. Major Large-Cap Stocks (>= ₹20,000 Cr) with material triggers (Orders, Bonus, Split, Buyback, M&A, Results, USFDA, Penalties)
+    if cap_label == "Large Cap" or mcap_cr >= STANDALONE_LARGE_CAP_MIN_CR:
+        if STANDALONE_TRIVIAL_STOCK_RE.search(blob):
+            return False, "", 0
+        if STANDALONE_BIG_STOCK_RE.search(blob):
+            score = 95
+            if mcap_cr >= 100000:
+                score += 15
+            elif mcap_cr >= 50000:
+                score += 8
+            if re.search(r"\b(bonus|split|buyback|merger|demerger|acquisition|work\s+order|results|usfda|sebi\s+order)\b", blob, flags=re.I):
+                score += 10
+            return True, "large_cap", score
+
+    return False, "", 0
+
+
+def make_standalone_slug(item: dict, kind: str, now_ist: datetime) -> str:
+    """Builds a clean, keyword-rich, .html-free slug for a standalone SEBI or Large-Cap post."""
+    date_part = now_ist.strftime("%d-%b-%Y").lower()
+    entity_slug = re.sub(r"[^a-z0-9]+", "-", str(item.get("entity") or "market").lower()).strip("-")
+    raw_title = str(item.get("raw_title") or "").lower()
+    # Collapse commas inside numbers (e.g., 12,500 -> 12500) before tokenizing
+    raw_title = re.sub(r"(?<=\d),(?=\d)", "", raw_title)
+    ent_tokens = set(entity_slug.split("-"))
+    stop = {
+        "the", "a", "an", "of", "for", "to", "in", "on", "at", "by", "from", "with",
+        "and", "or", "ltd", "limited", "india", "company", "reg", "regulation",
+        "intimation", "disclosure", "under", "sebi", "bse", "nse", "held", "dated",
+        "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec",
+        "january", "february", "march", "april", "june", "july", "august", "september",
+        "october", "november", "december", "2025", "2026", "2027", "crore", "rs", "inr",
+    }
+    title_words = [
+        w for w in re.sub(r"[^a-z0-9\s]", " ", raw_title).split()
+        if len(w) >= 3 and not w.isdigit() and w not in stop and w not in ent_tokens
+    ][:5]
+    if kind == "sebi":
+        prefix = "sebi"
+        core = "-".join(title_words) or "key-decisions-update"
+    else:
+        prefix = entity_slug[:28] or "stock"
+        core = "-".join(title_words) or "major-stock-update"
+    slug = f"{prefix}-{core}-{date_part}"
+    slug = re.sub(r"-{2,}", "-", slug).strip("-")
+    return slug[:76].rstrip("-")
+
+
+def validate_standalone_quality(draft: dict, lang_code: str, item: dict) -> list[str]:
+    errs = []
+    lname = LANG_UI[lang_code]["name"]
+    title = str(draft.get("seo_title") or "").strip()
+    meta = str(draft.get("meta_description") or "").strip()
+    intro = str(draft.get("intro_paragraph") or "").strip()
+    highlights = [str(x).strip() for x in (draft.get("key_highlights") or []) if str(x).strip()]
+    sections = [s for s in (draft.get("sections") or []) if isinstance(s, dict) and s.get("heading") and s.get("body")]
+    impact_pts = [str(x).strip() for x in (draft.get("impact_points") or []) if str(x).strip()]
+    faqs = [f for f in (draft.get("faqs") or []) if isinstance(f, dict) and f.get("q") and f.get("a")]
+
+    max_t = 82 if lang_code == "en" else 98
+    if len(title) < 32 or len(title) > max_t:
+        errs.append(f"seo_title length ({len(title)}) must be 36-{max_t} chars for Discover/News CTR.")
+    if len(meta) < 95 or len(meta) > 156:
+        errs.append(f"meta_description length ({len(meta)}) must be a complete 100-152 char sentence.")
+    elif lang_code == "en":
+        lw = re.sub(r"[^a-z]", "", meta.split()[-1].lower()) if meta.split() else ""
+        if lw in DANGLING_META_ENDINGS:
+            errs.append(f"meta_description ends abruptly on '{lw}'. Rewrite as a complete sentence.")
+
+    if len(intro) < 60:
+        errs.append("intro_paragraph is too short.")
+    if len(highlights) < 3:
+        errs.append("key_highlights must contain 3-5 concrete factual bullet points.")
+    if len(sections) < 3:
+        errs.append("sections must contain 3 clear sub-sections with natural headings and human-written paragraphs.")
+    if len(impact_pts) < 2:
+        errs.append("impact_points must contain 2-3 factual investor takeaways.")
+    if len(faqs) < 3:
+        errs.append("Must include 3 concise factual FAQs.")
+
+    # Natural question heading mix: 1 or 2 of the 3 sections should be human-style questions ending with '?'
+    if sections:
+        q_sec = sum(1 for s in sections if "?" in str(s.get("heading") or ""))
+        if q_sec == 0:
+            errs.append("Make 1 or 2 section headings natural human-style factual questions ending with '?' (not all 3).")
+        elif q_sec == len(sections) and len(sections) >= 3:
+            errs.append("Do not make every single section heading a question. Keep 1-2 as natural questions and the rest as direct statements.")
+
+    blob = " ".join(
+        [title, meta, intro, str(draft.get("impact_box_title") or "")]
+        + highlights
+        + [f"{s.get('heading','')} {s.get('body','')}" for s in sections]
+        + impact_pts
+        + [f"{f.get('q','')} {f.get('a','')}" for f in faqs]
+    )
+    if blob.count("—") > 2:
+        errs.append("Too many em-dashes ('—'). Keep at most 1.")
+    if ARABIC_URDU_RE.search(blob) or UNSUPPORTED_SCRIPT_RE.search(blob):
+        errs.append(f"Foreign/unsupported script detected in {lname}.")
+    if lang_code != "en":
+        for other_c, rng in SCRIPT_RANGES.items():
+            if other_c != lang_code and re.search(f"[{rng}]", blob):
+                errs.append(f"Cross-script leak from '{other_c}' in {lname}.")
+        if len(re.findall(f"[{SCRIPT_RANGES[lang_code]}]", blob)) < 220:
+            errs.append(f"Too few {lname} script characters. Write naturally in pure {lname}.")
+    hits = [p for p in BANNED_AI_AND_SEBI_PHRASES if p in blob.lower()]
+    if hits:
+        errs.append(f"Banned AI/SEBI phrases found: {hits[:5]}")
+    return errs
+
+
+def generate_standalone_article_lang(item: dict, kind: str, lang_code: str, date_display: str, trending_kws: list[str]) -> dict:
+    lname = LANG_UI[lang_code]["name"]
+    voice_map = {
+        "gu": "દિવ્ય ભાસ્કર / ગુજરાત સમાચારના અનુભવી બિઝનેસ રિપોર્ટરની જેમ એકદમ કુદરતી, સીધી અને બોલચાલની ગુજરાતીમાં લખો. અંગ્રેજીનું શાબ્દિક ભાષાંતર કે પુસ્તકિયા શબ્દો બિલકુલ ન વાપરો. રોકાણકારને તરત સમજાય તેવી જીવંત ભાષામાં લખો.",
+        "hi": "दैनिक भास्कर / मिंट हिन्दी के अनुभवी बिजनेस रिपोर्टर जैसी सहज, सीधी और बोलचाल की हिन्दी में लिखें। किताबी अनुवाद बिल्कुल न करें, सीधे मुद्दे और आंकड़े साफ बताएं।",
+        "ta": "Write like a seasoned Dinamalar / Hindu Tamil business journalist — natural, sharp, contemporary Tamil with exact verified facts.",
+        "te": "Write like a seasoned Eenadu / Sakshi Telugu business journalist — natural, sharp, contemporary Telugu with exact verified facts.",
+        "en": "Write like a veteran Mint / Economic Times Mumbai desk reporter — crisp, active-voice Indian business English with zero AI clichés.",
+    }
+
+    focus_note = (
+        "This is a DEDICATED BREAKING ARTICLE on a major SEBI regulatory update/board decision. Pull EVERY concrete agenda point, rule change, threshold, date, and affected investor/market segment from `raw_summary` — NEVER write vague filler."
+        if kind == "sebi"
+        else "This is a DEDICATED BREAKING ARTICLE on a major Large-Cap Indian stock filing. Explain the exact corporate announcement, ₹ figures, share counts/ratios, dates, and business context strictly from `raw_summary` — ZERO buy/sell calls or target prices."
+    )
+
+    source_payload = {
+        "entity": item["entity"],
+        "category": item["category"],
+        "sentiment": item.get("sentiment", "positive"),
+        "cap_label": item["cap_label"],
+        "market_cap_cr": item.get("market_cap_cr", 0),
+        "source": item["source"],
+        "time_ist": item.get("time_ist", ""),
+        "raw_title": item["raw_title"],
+        "raw_summary": str(item.get("raw_summary") or "")[:2000],
+    }
+
+    prompt = f"""
+You are Sachin Patel, financial editor of Market Munafa, writing a dedicated, high-CTR single-topic breaking news report for {date_display} in {lname}.
+
+{GOOGLE_DISCOVER_HUMAN_MANDATE}
+
+FOCUS:
+{focus_note}
+
+LANGUAGE & VOICE:
+{voice_map[lang_code]}
+
+LIVE SEARCH KEYWORDS TO WEAVE NATURALLY (ZERO STUFFING):
+{", ".join(trending_kws)}
+
+VERIFIED OFFICIAL SOURCE DATA:
+{json.dumps(source_payload, ensure_ascii=False, indent=2)}
+
+REQUIREMENTS:
+1. `seo_title`: High-CTR factual {lname} Google Discover / Google News headline (42-76 chars EN / 42-88 chars Indic) leading directly with {item['entity']} and the exact concrete update (you may use a crisp factual question or direct action headline — zero clickbait).
+2. `meta_description`: ONE complete 110-148 char {lname} sentence summarizing the core announcement cleanly.
+3. `intro_paragraph`: Crisp 2-3 sentence journalist lead starting straight with what happened and why it matters.
+4. `key_highlights`: 3 to 5 crisp 1-line factual bullet points covering the exact decisions, numbers, or filing terms from `raw_summary`.
+5. `sections`: EXACTLY 3 focused sub-sections (`heading` + `body` of 2-4 crisp natural sentences each):
+   - Make 1 or 2 of the 3 `heading`s natural human-style factual QUESTIONS ending with `?` (like a real newspaper reporter asking what investors want to know, e.g. "SEBI ની બેઠકમાં રોકાણકારો માટે કયા નિયમો બદલાયા?" / "આ નિર્ણયની સીધી અસર કોના પર પડશે?"), and keep the remaining heading(s) as a crisp factual statement.
+   - Stick strictly to verified details in `raw_summary`; do NOT invent numbers or quotes.
+6. `impact_box_title`: Short {lname} heading (can be a crisp question) for the investor takeaway box.
+7. `impact_points`: 2 to 3 concise, strictly factual bullet points on who/what segment is impacted (NO buy/sell advice, NO price targets).
+8. `faqs`: 3 crisp, search-intent factual {lname} FAQs answering exact questions readers search on Google.
+9. Keep all digits in English numerals (0-9). Keep company names and NSE/BSE/SEBI/RBI/IPO/F&O acronyms in English.
+
+Return ONLY valid JSON:
+{{
+  "seo_title": "...",
+  "meta_description": "...",
+  "intro_paragraph": "...",
+  "key_highlights": ["...", "...", "..."],
+  "sections": [
+    {{"heading": "...", "body": "..."}},
+    {{"heading": "...", "body": "..."}},
+    {{"heading": "...", "body": "..."}}
+  ],
+  "impact_box_title": "...",
+  "impact_points": ["...", "..."],
+  "faqs": [
+    {{"q": "...", "a": "..."}},
+    {{"q": "...", "a": "..."}},
+    {{"q": "...", "a": "..."}}
+  ]
+}}
+"""
+    draft = clean_human_text(call_gemini_json(prompt, temperature=0.40, label=f"SA-{kind.upper()}-{lang_code.upper()}"))
+    for rnd in range(1, 3):
+        if draft.get("meta_description"):
+            draft["meta_description"] = clean_meta_description(draft["meta_description"], max_len=150, lang_code=lang_code)
+        errs = validate_standalone_quality(draft, lang_code, item)
+        if not errs:
+            return draft
+        print(f"   🔧 [SA-{lang_code.upper()}] Polish round {rnd}/2: {errs[:2]}")
+        err_lines = "\n- ".join(errs)
+        src_ref = json.dumps(source_payload, ensure_ascii=False)
+        fix_prompt = f"""
+You are the Chief Editor of Market Munafa. Fix EVERY issue below in this {lname} single-topic news JSON so it reads 100% HUMAN-WRITTEN and passes Google Discover & Google News quality checks. Do NOT invent facts.
+
+ISSUES TO FIX:
+- {err_lines}
+
+SOURCE FACTS:
+{src_ref}
+
+CURRENT JSON:
+{json.dumps(draft, ensure_ascii=False)}
+
+Return ONLY the fixed valid JSON.
+"""
+        try:
+            fixed = clean_human_text(call_gemini_json(fix_prompt, temperature=0.22, label=f"SA-FIX-{lang_code.upper()}"))
+            if isinstance(fixed, dict) and fixed.get("sections"):
+                draft = fixed
+        except Exception as exc:
+            print(f"   ⚠️ [SA-{lang_code.upper()}] Polish round {rnd} skipped safely: {exc}")
+            break
+    if draft.get("meta_description"):
+        draft["meta_description"] = clean_meta_description(draft["meta_description"], max_len=150, lang_code=lang_code)
+    return draft
+
+
+def build_standalone_article_html(
+    lang_code: str,
+    draft: dict,
+    item: dict,
+    kind: str,
+    now_ist: datetime,
+    daily_roundup_url: str,
+    related_posts: list[dict],
+    uid_short: str,
+    trending_kws: list[str],
+) -> str:
+    ui = LANG_UI[lang_code]
+    now_iso = now_ist.isoformat(timespec="seconds")
+    ist_disp = now_ist.strftime("%B %d, %Y, %I:%M %p IST")
+    title = str(draft["seo_title"]).strip()
+    desc = clean_meta_description(draft.get("meta_description") or title, max_len=152, lang_code=lang_code)
+    intro = str(draft["intro_paragraph"]).strip()
+    highlights = [str(h).strip() for h in (draft.get("key_highlights") or []) if str(h).strip()][:5]
+    sections = [s for s in (draft.get("sections") or []) if isinstance(s, dict) and s.get("heading") and s.get("body")]
+    impact_title = str(draft.get("impact_box_title") or ui["sa_impact_default"]).strip()
+    impact_pts = [str(p).strip() for p in (draft.get("impact_points") or []) if str(p).strip()][:4]
+    faqs = draft.get("faqs") or []
+    hero_ph = "__MM_THUMB_URL__"
+
+    is_neg = str(item.get("sentiment") or "").lower() == "negative"
+    accent_col = "#b91c1c" if is_neg else ("#1d4ed8" if kind == "sebi" else "#15803d")
+    badge_bg = "#fee2e2" if is_neg else ("#dbeafe" if kind == "sebi" else "#dcfce7")
+    badge_fg = "#991b1b" if is_neg else ("#1e3a8a" if kind == "sebi" else "#166534")
+    badge_txt = "SEBI OFFICIAL" if kind == "sebi" else (f"&#9660; {html.escape(ui['neg_badge'])}" if is_neg else f"&#9650; {html.escape(ui['pos_badge'])}")
+
+    news_schema = json.dumps({
+        "@context": "https://schema.org",
+        "@type": "NewsArticle",
+        "headline": title[:110],
+        "description": desc[:160],
+        "keywords": ", ".join(list(dict.fromkeys([item["entity"]] + trending_kws))[:5]),
+        "articleSection": "SEBI & Regulatory" if kind == "sebi" else "Indian Stock Market",
+        "inLanguage": ui["in_lang"],
+        "isAccessibleForFree": True,
+        "about": [{"@type": "Organization", "name": item["entity"]}],
+        "mainEntityOfPage": {"@type": "WebPage", "@id": f"__MM_URL_{lang_code.upper()}__"},
+        "image": [
+            {"@type": "ImageObject", "url": hero_ph, "width": 1280, "height": 720, "representativeOfPage": True},
+            hero_ph,
+        ],
+        "datePublished": now_iso,
+        "dateModified": now_iso,
+        "author": {
+            "@type": "Person",
+            "name": AUTHOR_NAME,
+            "url": f"{SITE_BASE_URL}/about",
+            "jobTitle": "Founder & Financial Editor, Market Munafa",
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Market Munafa",
+            "url": SITE_BASE_URL,
+            "logo": {"@type": "ImageObject", "url": SITE_LOGO_URL},
+        },
+    }, ensure_ascii=False)
+
+    cat_param = "SEBI%20NEWS" if kind == "sebi" else "MARKET%20NEWS"
+    breadcrumb_schema = json.dumps({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE_BASE_URL}/"},
+            {"@type": "ListItem", "position": 2, "name": "SEBI News" if kind == "sebi" else "Stock News", "item": f"{SITE_BASE_URL}/?cat={cat_param}"},
+            {"@type": "ListItem", "position": 3, "name": title[:90], "item": f"__MM_URL_{lang_code.upper()}__"},
+        ],
+    }, ensure_ascii=False)
+
+    faq_schema = json.dumps({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": re.sub(r"^(?:Q|પ્ર|प्र|கே|ప్ర)\s*[:：]\s*", "", str(f.get("q", "")).strip(), flags=re.I),
+                "acceptedAnswer": {"@type": "Answer", "text": str(f.get("a", "")).strip()},
+            }
+            for f in faqs if isinstance(f, dict) and f.get("q") and f.get("a")
+        ],
+    }, ensure_ascii=False)
+
+    lang_links = []
+    for lc in ACTIVE_LANGS:
+        lbl = LANG_UI[lc]["btn"]
+        if lc == lang_code:
+            lang_links.append(
+                f'<span aria-current="page" style="padding:8px 16px; border:1.5px solid #0f172a; border-radius:8px; background:#0f172a; color:#ffffff; font-weight:700; font-size:14px;">{html.escape(lbl)}</span>'
+            )
+        else:
+            lang_links.append(
+                f'<a href="__MM_URL_{lc.upper()}__" hreflang="{LANG_UI[lc]["in_lang"]}" style="padding:8px 16px; border:1.5px solid #cbd5e1; border-radius:8px; background:#ffffff; color:#0f172a; font-weight:700; font-size:14px; text-decoration:none;">{html.escape(lbl)}</a>'
+            )
+
+    cap_disp = item["cap_label"]
+    if float(item.get("market_cap_cr") or 0) > 0:
+        cap_disp = f"{item['cap_label']} (₹{item['market_cap_cr']:,.0f} Cr)"
+    fact_cells = "".join(
+        f"<div class='mm-sa-cell' style='background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px;'>"
+        f"<div style='font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:2px;'>{html.escape(lbl)}</div>"
+        f"<div style='font-size:14px; font-weight:800; color:#0f172a; line-height:1.35;'>{html.escape(val)}</div>"
+        f"</div>"
+        for lbl, val in [
+            (ui["th_entity"], item["entity"]),
+            (ui["lbl_cat"], item["category"]),
+            (ui["lbl_cap"], cap_disp),
+            (ui["lbl_source"], item["source"]),
+            (ui["lbl_time"], item.get("time_ist") or "-"),
+        ]
+    )
+
+    highlights_html = ""
+    if highlights:
+        hl_li = "".join(f"<li style='margin-bottom:7px;'>{html.escape(h)}</li>" for h in highlights)
+        highlights_html = f"""
+  <div class="mm-kp-box" style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid {accent_col}; border-radius:10px; padding:15px 18px; margin:18px 0 22px 0;">
+    <div style="font-size:16px; font-weight:800; color:#0f172a; margin-bottom:9px;">{html.escape(ui['lbl_key_points'])}</div>
+    <ul style="margin:0; padding-left:20px; font-size:15px; color:#1e293b; line-height:1.75;">{hl_li}</ul>
+  </div>"""
+
+    sec_blocks = []
+    for s in sections:
+        sec_blocks.append(f"""
+  <h2 style="color:#0f172a; font-size:20.5px; margin:24px 0 10px 0; border-left:4px solid {accent_col}; padding-left:11px; line-height:1.38;">{html.escape(str(s['heading']).strip())}</h2>
+  <p style="font-size:15.5px; color:#1e293b; line-height:1.82; margin:0 0 14px 0;">{html.escape(str(s['body']).strip())}</p>""")
+    sections_html = "".join(sec_blocks)
+
+    impact_html = ""
+    if impact_pts:
+        imp_li = "".join(f"<li style='margin-bottom:7px;'>{html.escape(p)}</li>" for p in impact_pts)
+        impact_html = f"""
+  <div class="mm-kp-box" style="background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid {accent_col}; border-radius:10px; padding:15px 18px; margin:22px 0;">
+    <div style="font-size:16px; font-weight:800; color:#0f172a; margin-bottom:8px;">{html.escape(impact_title)}</div>
+    <ul style="margin:0; padding-left:20px; font-size:14.8px; color:#1e293b; line-height:1.75;">{imp_li}</ul>
+  </div>"""
+
+    filing_btn_html = ""
+    if item.get("link"):
+        filing_btn_html = f"""
+  <div style="margin:18px 0 24px 0;">
+    <a href="{html.escape(item['link'], quote=True)}" target="_blank" rel="nofollow noopener" style="display:inline-block; padding:10px 18px; border-radius:8px; background:{accent_col}; color:#ffffff; font-weight:700; font-size:14px; text-decoration:none;">
+      {html.escape(ui['lbl_link'])} &#8599;
+    </a>
+  </div>"""
+
+    faq_cards_list = []
+    for f in faqs:
+        if not (isinstance(f, dict) and f.get("q") and f.get("a")):
+            continue
+        q_clean = re.sub(r"^(?:Q|પ્ર|प्र|கே|ప్ర)\s*[:：]\s*", "", str(f["q"]), flags=re.I).strip()
+        faq_cards_list.append(
+            f"<div class='mm-kp-box' style='background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:13px 15px; margin-bottom:10px;'>"
+            f"<h3 style='margin:0 0 6px 0; font-size:15.5px; font-weight:700; color:#0f172a;'>{html.escape(ui['q_prefix'])} {html.escape(q_clean)}</h3>"
+            f"<p style='margin:0; color:#334155; font-size:14.5px; line-height:1.7;'>{html.escape(str(f['a']))}</p></div>"
+        )
+    faq_cards = "".join(faq_cards_list)
+
+    rel_links = []
+    if daily_roundup_url:
+        rel_links.append(
+            f"<li style='margin-bottom:7px;'><a href='{html.escape(daily_roundup_url, quote=True)}' style='color:#b91c1c; font-weight:700; text-decoration:none;'>{html.escape(ui['sa_roundup_lbl'])}</a></li>"
+        )
+    for rp in (related_posts or [])[:2]:
+        rp_langs = rp.get("langs") if isinstance(rp.get("langs"), dict) else {}
+        rp_loc = rp_langs.get(lang_code) if isinstance(rp_langs.get(lang_code), dict) else {}
+        rp_u = str(rp_loc.get("url") or rp.get("url") or "").strip()
+        rp_t = str(rp_loc.get("title") or rp.get("title") or "").strip()
+        if rp_u.startswith("/"):
+            rp_u = f"{SITE_BASE_URL}{rp_u}"
+        if rp_u and rp_t and rp_u != daily_roundup_url:
+            rel_links.append(f"<li style='margin-bottom:7px;'><a href='{html.escape(rp_u, quote=True)}' style='color:#b91c1c; font-weight:700; text-decoration:none;'>{html.escape(rp_t)}</a></li>")
+
+    esc_title = html.escape(title, quote=True)
+    return f"""
+<script type="application/ld+json">{news_schema}</script>
+<script type="application/ld+json">{breadcrumb_schema}</script>
+<script type="application/ld+json">{faq_schema}</script>
+<style>
+  body.dark-mode .mm-kp-box, body.dark-mode .mm-sa-cell {{ background:#161d28 !important; border-color:#253041 !important; }}
+  body.dark-mode .mm-kp-box div, body.dark-mode .mm-sa-cell div {{ color:#f3f4f6 !important; }}
+</style>
+<article id="mm-standalone-{uid_short}-{lang_code}" style="font-family: {ui['font_css']}; line-height: 1.82; color: #1e293b;">
+  <figure style="text-align:center; margin:0 0 16px 0;">
+    <img src="{hero_ph}" alt="{esc_title}" title="{esc_title}" width="1280" height="720" loading="eager" fetchpriority="high" style="width:100%; max-width:820px; height:auto; border-radius:12px; box-shadow:0 4px 16px rgba(15,23,42,0.10);" />
+    <figcaption style="font-size:12.5px; color:#64748b; margin-top:6px;">{esc_title} | Market Munafa</figcaption>
+  </figure>
+  <p style="font-size:13px; color:#64748b; text-align:center; margin:0 0 14px 0;">
+    <span style="display:inline-block; padding:2px 9px; border-radius:5px; background:{badge_bg}; color:{badge_fg}; font-weight:800; font-size:11.5px; margin-right:6px;">{badge_txt}</span>
+    <strong>{html.escape(ui['kicker'])}</strong> &nbsp;|&nbsp; {html.escape(ui['byline_prefix'])} <a href="{SITE_BASE_URL}/about" style="color:#0f172a; font-weight:700; text-decoration:none;">{html.escape(AUTHOR_NAME)}</a> &nbsp;|&nbsp; <time datetime="{now_iso}">{ist_disp}</time>
+  </p>
+  <nav class="mm-langbar" aria-label="Language Switcher" style="display:flex; gap:10px; justify-content:center; background:#f8fafc; padding:11px 14px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:22px; flex-wrap:wrap;">
+    {"".join(lang_links)}
+  </nav>
+  <p style="font-size:16.5px; color:#0f172a; line-height:1.82; margin-bottom:18px; font-weight:500;">{html.escape(intro)}</p>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:9px; margin:0 0 20px 0;">
+    {fact_cells}
+  </div>
+  {highlights_html}
+  {sections_html}
+  {impact_html}
+  {filing_btn_html}
+  <div style="margin:26px 0 18px 0;">
+    <h2 style="color:#0f172a; font-size:20px; margin:0 0 12px 0; border-left:4px solid {accent_col}; padding-left:10px;">{html.escape(ui['faq_title'])}</h2>
+    {faq_cards}
+  </div>
+  <div style="margin-top:24px; padding:16px 18px; background:#fffafa; border:1px solid #fecaca; border-left:4px solid #b91c1c; border-radius:8px;">
+    <div style="font-size:16px; font-weight:800; color:#0f172a; margin-bottom:10px;">{html.escape(ui['also_read'])}</div>
+    <ul style="margin:0; padding-left:20px; line-height:1.75;">
+      {"".join(rel_links)}
+      <li style="margin-bottom:6px;"><a href="{SITE_BASE_URL}/orders" style="color:#b91c1c; font-weight:700; text-decoration:none;">{html.escape(ui['orders_lbl'])}</a></li>
+      <li style="margin-bottom:6px;"><a href="{SITE_BASE_URL}/results" style="color:#b91c1c; font-weight:700; text-decoration:none;">{html.escape(ui['results_lbl'])}</a></li>
+      <li><a href="{SITE_BASE_URL}/live-buying" style="color:#b91c1c; font-weight:700; text-decoration:none;">{html.escape(ui['live_lbl'])}</a></li>
+    </ul>
+  </div>
+  <hr style="margin:22px 0; border:0; border-top:1px solid #e2e8f0;" />
+  <div style="background:#f8fafc; padding:13px 16px; border-radius:8px; border:1px solid #e2e8f0; font-size:13px; color:#475569;">
+    <strong>{html.escape(ui['disclaimer_lbl'])}:</strong> {html.escape(ui['disclaimer_txt'])}
+  </div>
+</article>
+"""
+
+
+def publish_standalone_breaking_posts(
+    all_items: list[dict],
+    conn,
+    now_ist: datetime,
+    today_str: str,
+    date_display: str,
+    daily_slug: str,
+    recent_posts: list[dict],
+) -> int:
+    """
+    Automatically publishes dedicated single-topic 5-language breaking posts for:
+      1) Major SEBI regulatory decisions / board meetings / circulars
+      2) Major Large-Cap (>= ₹20,000 Cr) stock announcements
+    Strictly capped per day & per run, with permanent SQLite deduplication and copyright-free thumbnails.
+    """
+    if not ENABLE_STANDALONE_POSTS:
+        return 0
+    already_today = count_standalone_today(conn, today_str)
+    remaining_today = max(0, MAX_STANDALONE_POSTS_PER_DAY - already_today)
+    if remaining_today <= 0:
+        print(f"ℹ️ Standalone breaking post daily cap reached ({already_today}/{MAX_STANDALONE_POSTS_PER_DAY}).")
+        return 0
+
+    candidates = []
+    for it in all_items:
+        ok, kind, score = is_standalone_worthy(it)
+        if not ok:
+            continue
+        uid, link_key, title_fp = make_permanent_item_uid(str(it.get("raw_title") or ""), str(it.get("link") or ""))
+        if is_standalone_published(conn, uid, link_key=link_key, title_fp=title_fp):
+            continue
+        candidates.append((score, kind, uid, link_key, title_fp, it))
+
+    if not candidates:
+        print("ℹ️ No new standalone SEBI / Major Large-Cap stories pending right now.")
+        return 0
+
+    # Prioritize SEBI first, then largest / highest-impact Large-Cap stories
+    candidates.sort(key=lambda x: (x[0], float(x[5].get("event_ts") or 0)), reverse=True)
+    to_publish = candidates[: min(remaining_today, MAX_STANDALONE_POSTS_PER_RUN)]
+
+    ym_path = now_ist.strftime("%Y/%m")
+    daily_roundup_url = f"{SITE_BASE_URL}/posts/{ym_path}/{daily_slug}"
+    published_cnt = 0
+
+    for score, kind, uid, link_key, title_fp, item in to_publish:
+        if not GEMINI_LIMITER.can_call(len(ACTIVE_LANGS)):
+            print("🛑 Insufficient Gemini quota left for standalone breaking post.")
+            break
+
+        sa_slug = make_standalone_slug(item, kind, now_ist)
+        sa_uid_short = uid[:8]
+        sa_kws = fetch_live_trending_keywords([item])
+        print(f"\n🚀 Publishing Standalone {kind.upper()} Post: [{item['entity']}] -> /{sa_slug}")
+
+        lang_payloads = {}
+        try:
+            for lc in ACTIVE_LANGS:
+                print(f"   📝 [SA-{lc.upper()}] Writing dedicated {LANG_UI[lc]['name']} article for {item['entity']}...")
+                draft = generate_standalone_article_lang(item, kind, lc, date_display, sa_kws)
+                art_html = build_standalone_article_html(
+                    lc, draft, item, kind, now_ist, daily_roundup_url, recent_posts, sa_uid_short, sa_kws
+                )
+                lang_payloads[lc] = {
+                    "title": draft["seo_title"],
+                    "body_html": art_html,
+                    "description": clean_meta_description(draft["meta_description"], max_len=152, lang_code=lc),
+                }
+                time.sleep(1.0)
+        except Exception as exc:
+            print(f"   ⚠️ Standalone generation failed for {item['entity']}: {exc}")
+            continue
+
+        local_thumb = None
+        if create_editorial_news_thumbnail:
+            if kind == "sebi":
+                th_title = "SEBI Key Decisions" if "board" in item["raw_title"].lower() else "SEBI Official Update"
+                th_badge = "SEBI BREAKING NEWS"
+                th_sub = clean_short_name(item["raw_title"], max_len=66)
+                th_pills = ["SEBI OFFICIAL", date_display, "REGULATORY"]
+            else:
+                co_clean = clean_short_name(item["entity"], max_len=28)
+                th_title = co_clean
+                th_badge = f"LARGE CAP | {item['category'].upper()[:16]}"
+                th_sub = clean_short_name(item["raw_title"].replace(item["entity"], "").strip(" -:|"), max_len=66) or item["category"]
+                mcap_pill = f"MCap: Rs.{item['market_cap_cr']:,.0f} Cr" if float(item.get("market_cap_cr") or 0) >= 1000 else "LARGE CAP"
+                th_pills = [mcap_pill, item["category"][:22], date_display]
+            local_thumb = create_editorial_news_thumbnail(
+                company_name=th_title,
+                headline=f"{item['entity']} {item['raw_title']}",
+                badge_text=th_badge,
+                sub_info=th_sub,
+                slug_id=f"sa_{sa_uid_short}",
+                exchange="SEBI" if kind == "sebi" else "NSE/BSE",
+                pills=th_pills,
+            )
+
+        if not POST_TO_WEBSITE:
+            print(f"   ℹ️ POST_TO_WEBSITE=false; skipped publishing standalone post /{sa_slug}")
+            continue
+
+        sa_labels = ["SEBI NEWS", "MARKET NEWS"] if kind == "sebi" else ["STOCK NEWS", "MARKET NEWS"]
+        cat_low = str(item.get("category") or "").lower()
+        if kind != "sebi":
+            if "order" in cat_low:
+                sa_labels.append("ORDER WIN")
+            elif "result" in cat_low:
+                sa_labels.append("RESULTS")
+            elif "action" in cat_low or "m&a" in cat_low:
+                sa_labels.append("CORPORATE ACTION")
+
+        pub_res = publish_multilingual_to_website(
+            lang_payloads=lang_payloads,
+            labels=sa_labels,
+            thumb_url="",
+            local_thumb_path=local_thumb,
+            custom_slug=sa_slug,
+        )
+        mark_standalone_published(conn, uid, today_str, sa_slug, item["entity"], link_key=link_key, title_fp=title_fp)
+        published_cnt += 1
+        print(f"   🎉 Published Standalone {kind.upper()} Post in ALL {len(ACTIVE_LANGS)} LANGUAGES:")
+        for lc, u in (pub_res.get("urls") or {"en": pub_res.get("url")}).items():
+            print(f"      🔗 [{lc.upper()}] {u}")
+
+    return published_cnt
+
+
+# ==============================================================================
 # 10. MAIN RUNNER (SINGLE DAILY POST UPDATED ACROSS ALL 5 LANGUAGES)
 # ==============================================================================
 def main():
@@ -1936,12 +2699,31 @@ def main():
     # 2. Filter strictly to High-Impact News + Large/Mid/Small Cap (>= ₹500 Cr)
     new_items = filter_and_select_new_items(raw_entries, conn, daily_state["items"])
     if new_items:
-        print(f"✅ Added {len(new_items)} new verified updates (newest placed at TOP):")
+        print(f"✅ Added {len(new_items)} new verified updates (SEBI/RBI/PIB protected at TOP):")
         for ni in new_items:
             print(f"   • [{ni['category']}] {ni['entity']} ({ni['cap_label']}) — {ni['source']}")
-        # Sort newly arrived items newest-first by filing time, then PREPEND ahead of older items
-        new_items.sort(key=lambda x: (float(x.get("event_ts") or 0), float(x.get("priority") or 0)), reverse=True)
-        daily_state["items"] = (new_items + daily_state["items"])[:MAX_ITEMS_IN_DAILY_POST]
+        # Merge without duplicates, and ALWAYS protect SEBI / RBI / PIB slots from being evicted by stock filings!
+        combined = []
+        seen_ids = set()
+        for it in (new_items + daily_state["items"]):
+            if not isinstance(it, dict):
+                continue
+            iid = str(it.get("id") or "")
+            if iid and iid in seen_ids:
+                continue
+            if iid:
+                seen_ids.add(iid)
+            combined.append(it)
+
+        reg_protected = [it for it in combined if _is_priority_regulatory(it)]
+        other_items = [it for it in combined if not _is_priority_regulatory(it)]
+        reg_protected.sort(key=lambda x: (1 if "sebi" in str(x.get("source") or "").lower() else 0, float(x.get("event_ts") or 0), float(x.get("priority") or 0)), reverse=True)
+        other_items.sort(key=lambda x: (float(x.get("event_ts") or 0), float(x.get("priority") or 0)), reverse=True)
+
+        max_reg_slots = min(8, MAX_ITEMS_IN_DAILY_POST)
+        kept_reg = reg_protected[:max_reg_slots]
+        kept_other = other_items[: max(0, MAX_ITEMS_IN_DAILY_POST - len(kept_reg))]
+        daily_state["items"] = kept_reg + kept_other
         save_daily_state(daily_state)
 
     # Backfill details for any already-collected SEBI/RBI/PIB or short PDF filings from earlier runs today
@@ -1991,6 +2773,8 @@ def main():
     )
     if not needs_publish:
         print(f"\n✅ Today's Daily Market News post ({len(all_items)} updates) is already up-to-date in all 5 languages.")
+        # Still check if any SEBI / Large-Cap story today needs its dedicated standalone breaking post!
+        publish_standalone_breaking_posts(all_items, conn, now_ist, today_str, date_display, daily_slug, recent_posts)
         return
 
     if not GEMINI_LIMITER.can_call(len(ACTIVE_LANGS)):
@@ -2018,14 +2802,40 @@ def main():
 
     local_thumb = None
     if create_editorial_news_thumbnail:
-        top_names = ", ".join(it["entity"].split()[0] for it in all_items[:3])
+        sebi_lead = next((it for it in all_items if "sebi" in str(it.get("source") or "").lower() or it.get("entity") == "SEBI"), None)
+        large_lead = next((it for it in all_items if it.get("cap_label") == "Large Cap"), None)
+        pos_cnt = sum(1 for it in all_items if it.get("sentiment") != "negative")
+        neg_cnt = len(all_items) - pos_cnt
+        top_names = ", ".join(dict.fromkeys(it["entity"] for it in all_items[:3] if it.get("entity")))
+
+        if sebi_lead:
+            thumb_title = "SEBI Key Updates & Market News"
+            thumb_badge = "SEBI & MARKET NEWS"
+            thumb_sub = f"{top_names} | {len(all_items)} Updates ({date_display})"
+            thumb_headline = f"SEBI {sebi_lead.get('raw_title', '')} {top_names}"
+            thumb_pills = ["SEBI OFFICIAL", f"{pos_cnt} Positive", f"{neg_cnt} Negative"]
+        elif large_lead:
+            lead_co = clean_short_name(large_lead.get("entity", "Market News"), max_len=24)
+            thumb_title = f"{lead_co} & Market News"
+            thumb_badge = "LARGE CAP | DAILY NEWS"
+            thumb_sub = f"{top_names} | {len(all_items)} Updates ({date_display})"
+            thumb_headline = f"{large_lead.get('entity', '')} {large_lead.get('raw_title', '')} {top_names}"
+            thumb_pills = ["LARGE CAP", f"{pos_cnt} Positive", f"{neg_cnt} Negative"]
+        else:
+            thumb_title = f"Market News ({date_display})"
+            thumb_badge = "DAILY NEWS | NSE/BSE/SEBI"
+            thumb_sub = f"{top_names} | {len(all_items)} Verified Updates"
+            thumb_headline = f"{top_names} & {len(all_items)} Stock Updates Today"
+            thumb_pills = [f"{pos_cnt} Positive", f"{neg_cnt} Negative", "NSE / BSE"]
+
         local_thumb = create_editorial_news_thumbnail(
-            company_name=f"Market News ({date_display})",
-            headline=f"{top_names} & {len(all_items)} Stock Updates Today",
-            badge_text="DAILY NEWS | NSE/BSE/SEBI",
-            sub_info=f"{len(all_items)} Verified Market & Policy Updates",
+            company_name=thumb_title,
+            headline=thumb_headline,
+            badge_text=thumb_badge,
+            sub_info=thumb_sub,
             slug_id=f"mkt_news_{uid_short}",
             exchange="NSE/BSE",
+            pills=thumb_pills,
         )
 
     if not POST_TO_WEBSITE:
@@ -2049,6 +2859,11 @@ def main():
     print(f"\n🎉 Published SINGLE All-in-One Market News Post ({len(all_items)} updates) in ALL 5 LANGUAGES:")
     for lc, u in (pub_res.get("urls") or {"en": pub_res.get("url")}).items():
         print(f"   🔗 [{lc.upper()}] {u}")
+
+    # Publish dedicated standalone breaking posts for SEBI & Major Large-Cap Stocks (>= ₹20,000 Cr)
+    sa_count = publish_standalone_breaking_posts(all_items, conn, now_ist, today_str, date_display, daily_slug, recent_posts)
+    if sa_count:
+        print(f"\n🚀 Total Standalone Breaking Posts published this run: {sa_count}")
 
 
 if __name__ == "__main__":
