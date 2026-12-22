@@ -1556,6 +1556,10 @@ Return ONLY valid JSON:
             return draft
         print(f"   🔧 [{lang_code.upper()}] Humanizer & SEO polish round {rnd}/{MAX_FIX_ROUNDS}: {errs[:2]}")
         err_lines = "\n- ".join(errs)
+        source_ref_json = json.dumps(
+            [{"id": c["id"], "entity": c["entity"], "raw_summary": c["raw_summary"][:900]} for c in compact],
+            ensure_ascii=False,
+        )
         fix_prompt = f"""
 You are the Chief Editor of Market Munafa. Fix EVERY issue below in this {lname} JSON so it reads 100% HUMAN-WRITTEN and passes Google Discover & Google News quality checks.
 Preserve all exact `id` values, verified numbers, and factual `key_points` from the source updates (do NOT invent facts).
@@ -1564,7 +1568,7 @@ ISSUES TO FIX:
 - {err_lines}
 
 SOURCE FACTS REFERENCE:
-{json.dumps([{{"id": c["id"], "entity": c["entity"], "raw_summary": c["raw_summary"][:900]}} for c in compact], ensure_ascii=False)}
+{source_ref_json}
 
 CURRENT JSON:
 {json.dumps(draft, ensure_ascii=False)}
@@ -1971,9 +1975,17 @@ def main():
         print(f"\nℹ️ No material Large/Mid/Small Cap or Regulator/PIB updates found yet for {date_display}.")
         return
 
+    items_digest = hashlib.md5(
+        json.dumps(
+            [(it.get("id", ""), len(str(it.get("raw_summary") or ""))) for it in all_items],
+            ensure_ascii=False,
+        ).encode("utf-8")
+    ).hexdigest()
+
     needs_publish = (
         len(new_items) > 0
         or enriched_existing
+        or items_digest != str(daily_state.get("last_published_hash") or "")
         or len(all_items) != int(daily_state.get("last_published_count") or 0)
         or not all(lc in (daily_state.get("published_langs") or []) for lc in ACTIVE_LANGS)
     )
@@ -2029,6 +2041,7 @@ def main():
     )
 
     daily_state["last_published_count"] = len(all_items)
+    daily_state["last_published_hash"] = items_digest
     daily_state["published_langs"] = list(ACTIVE_LANGS)
     daily_state["thumb_url"] = pub_res.get("thumbnail") or daily_state.get("thumb_url", "")
     save_daily_state(daily_state)
