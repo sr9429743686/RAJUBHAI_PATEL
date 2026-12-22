@@ -3,6 +3,22 @@
   "slug": "today-stock-market-news-22-dec-2026",
   "items": [
     {
+      "id": "mkt_75b13b8afb",
+      "entity": "Citius Transnet Investment",
+      "category": "M&A / New Launch",
+      "sentiment": "positive",
+      "cap_label": "Mid Cap",
+      "market_cap_cr": 6953.0,
+      "source": "NSE Announcements",
+      "raw_title": "Citius TransNet Investment Trust",
+      "raw_summary": "Citius TransNet Investment Trust has informed the Exchange regarding 'Intimation under Regulation 23 of the SEBI (Infrastructure Investment Trusts) Regulations, 2014 regarding termination of proposed acquisition for certain ROFO SPVs'. |SUBJECT: Updates",
+      "link": "https://nsearchives.nseindia.in/corporate/CITIUSINVT_22122026155853_Intimation.pdf",
+      "time_ist": "03:59 PM IST",
+      "event_ts": 1797935383.0,
+      "added_ts": 1797936637.9953144,
+      "priority": 96
+    },
+    {
       "id": "mkt_0705743f26",
       "entity": "Sudarshan Colorants India Ltd",
       "category": "Order / Contract",
@@ -368,22 +384,6 @@
       "time_ist": "09:11 AM IST",
       "event_ts": 1797910879.713473,
       "added_ts": 1797910879.978565,
-      "priority": 90
-    },
-    {
-      "id": "mkt_1b5ee00944",
-      "entity": "Paptech Corp Ltd",
-      "category": "IPO & New Listing",
-      "sentiment": "positive",
-      "cap_label": "Listed",
-      "market_cap_cr": 0.0,
-      "source": "BSE Announcements",
-      "raw_title": "Paptech Corp Ltd - Paptech Corp Ltd - 545072 - Listing of Equity Shares of Paptech Corp Ltd",
-      "raw_summary": "New Listing | Trading Members of the Exchange are hereby informed that effective from December 22, 2026, the Equity Shares of Paptech Corp Ltd (Scrip Code: 545072) are listed and admitted to dealings on the Exchange in the list of ''MT'' Group Securities. For further details please refer to the notice no. 20261221- dated December 21, 2026.",
-      "link": "",
-      "time_ist": "09:11 AM IST",
-      "event_ts": 1797910879.713461,
-      "added_ts": 1797910879.9800406,
       "priority": 90
     }
   ],
