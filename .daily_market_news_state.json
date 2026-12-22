@@ -3,6 +3,22 @@
   "slug": "today-stock-market-news-22-dec-2026",
   "items": [
     {
+      "id": "mkt_40bd427143",
+      "entity": "Park Medi World Ltd",
+      "category": "Corporate Action / Share Issue",
+      "sentiment": "positive",
+      "cap_label": "Mid Cap",
+      "market_cap_cr": 9708.0,
+      "source": "NSE Announcements",
+      "raw_title": "Park Medi World Limited",
+      "raw_summary": "Park Medi World Limited has informed the Exchange regarding Outcome of Board Meeting held on December 22, 2026 approving fund raising through issuance of securities by way of QIP |SUBJECT: Outcome of Board Meeting",
+      "link": "https://nsearchives.nseindia.in/corporate/PARKMEDIWORLD2025_22122026091419_outcome22.pdf",
+      "time_ist": "09:17 AM IST",
+      "event_ts": 1797911271.0,
+      "added_ts": 1797911729.8212376,
+      "priority": 96
+    },
+    {
       "id": "mkt_616086b096",
       "entity": "Meta Tech Ventures Ltd",
       "category": "IPO & New Listing",
@@ -74,6 +90,6 @@
     "ta",
     "te"
   ],
-  "last_published_count": 4,
+  "last_published_count": 5,
   "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/today-stock-market-news-22-dec-2026.jpg"
 }
