@@ -46,6 +46,19 @@ HTTP_HEADERS = {
 # Sector definitions: (sector_key, detection_regex, search_queries, required_relevance_keywords)
 SECTOR_CONFIGS = [
     (
+        "sebi_regulator",
+        r"\b(sebi|securities\s+and\s+exchange\s+board|market\s+regulator|board\s+meeting|sebi\s+circular|consultation\s+paper|lodr|icdr|adjudication|f&o\s+rules?|ter\s+slab|regulatory\s+notice|exchange\s+notice|nse\s+circular|bse\s+notice)\b",
+        [
+            "mumbai financial district skyscrapers glass towers",
+            "corporate boardroom conference table finance meeting",
+            "financial regulation policy document pen desk office",
+            "law gavel legal finance contract desk",
+            "stock exchange financial district building architecture",
+            "indian stock market analytics monitor office desk",
+        ],
+        {"stock", "exchange", "market", "finance", "financial", "boardroom", "meeting", "conference", "policy", "document", "contract", "law", "legal", "gavel", "building", "skyscraper", "tower", "office", "desk", "corporate", "business", "mumbai", "analytics", "monitor"},
+    ),
+    (
         "credit_card",
         r"\b(credit\s*card|debit\s*card|lounge|cashback|rupay|visa|mastercard|card\s+rules?)\b",
         [
@@ -71,7 +84,7 @@ SECTOR_CONFIGS = [
     ),
     (
         "banking_rbi",
-        r"\b(rbi|reserve\s+bank|repo\s+rate|mpc|sbi|hdfc|icici|pnb|bank\s+of\s+baroda|union\s+bank|idfc|axis\s+bank|kotak|gramin\s+bank|bank\s+merger|npa|banking)\b",
+        r"\b(rbi|reserve\s+bank|repo\s+rate|mpc|sbi|hdfc|icici|pnb|bank\s+of\s+baroda|union\s+bank|canara\s+bank|indusind|idfc|axis\s+bank|kotak|yes\s+bank|federal\s+bank|bajaj\s+finance|bajaj\s+finserv|jio\s+financial|shriram\s+finance|muthoot|cholamandalam|lic|sbi\s+life|hdfc\s+life|icici\s+lombard|icici\s+prudential|insurance|nbfc|gramin\s+bank|bank\s+merger|npa|banking)\b",
         [
             "bank building classical architecture finance",
             "indian rupee banknotes currency finance",
@@ -96,7 +109,7 @@ SECTOR_CONFIGS = [
     ),
     (
         "crude_oil",
-        r"\b(crude|brent|wti|oil|petroleum|ongc|bpcl|hpcl|ioc|refinery|gas)\b",
+        r"\b(crude|brent|wti|oil|petroleum|ongc|bpcl|hpcl|ioc|iocl|gail|petronet|reliance\s+industries|ril|refinery|petrochemical|gas)\b",
         [
             "oil refinery industrial plant twilight",
             "offshore oil rig ocean petroleum",
@@ -107,7 +120,7 @@ SECTOR_CONFIGS = [
     ),
     (
         "solar_power",
-        r"\b(solar|wind|renewable|power|grid|transmission|substation|transformer|ntpc|tata\s+power|adani\s+green|energy)\b",
+        r"\b(solar|wind|renewable|power|grid|transmission|substation|transformer|ntpc|power\s+grid|nhpc|sjvn|tata\s+power|adani\s+green|adani\s+power|adani\s+energy|jsw\s+energy|torrent\s+power|suzlon|waaree|kpi\s+green|energy)\b",
         [
             "solar panel farm renewable energy sunlight",
             "wind turbines clean energy field",
@@ -130,7 +143,7 @@ SECTOR_CONFIGS = [
     ),
     (
         "defence",
-        r"\b(defence|defense|hal|bel|bdl|mazagon|shipyard|navy|aircraft|aerospace|missile|radar|drone|army|military)\b",
+        r"\b(defence|defense|hindustan\s+aeronautics|hal|bharat\s+electronics|bel|bharat\s+dynamics|bdl|mazagon|cochin\s+shipyard|garden\s+reach|grse|paras\s+defence|bharat\s+forge|zen\s+technologies|shipyard|navy|aircraft|aerospace|missile|radar|drone|army|military)\b",
         [
             "fighter jet aviation runway aerospace",
             "naval warship ocean maritime vessel",
@@ -142,7 +155,7 @@ SECTOR_CONFIGS = [
     ),
     (
         "infra_epc",
-        r"\b(highway|bridge|infra|construction|epc|road|expressway|tunnel|port|airport|water|irrigation|building|cement|steel)\b",
+        r"\b(highway|bridge|infra|construction|epc|larsen|l&t|adani\s+ports|adani\s+enterprises|ultratech|ambuja\s+cement|shree\s+cement|grasim|dlf|lodha|macrotech|godrej\s+properties|oberoi\s+realty|road|expressway|tunnel|port|airport|water|irrigation|building|cement)\b",
         [
             "highway overpass bridge construction crane",
             "modern expressway highway aerial road",
@@ -155,7 +168,7 @@ SECTOR_CONFIGS = [
     ),
     (
         "pharma_health",
-        r"\b(pharma|hospital|healthcare|medical|drug|clinical|biotech|diagnostic|lab|usfda|medicine)\b",
+        r"\b(pharma|sun\s+pharma|cipla|dr\.?\s*reddy|divi|lupin|aurobindo|zydus|torrent\s+pharma|biocon|alkem|apollo\s+hospital|max\s+health|fortis|narayana|hospital|healthcare|medical|drug|clinical|biotech|diagnostic|lab|usfda|medicine)\b",
         [
             "pharmaceutical laboratory microscope research",
             "modern hospital building glass facade",
@@ -166,7 +179,7 @@ SECTOR_CONFIGS = [
     ),
     (
         "it_tech",
-        r"\b(software|it\s+services|tcs|infosys|wipro|hcl|tech\s+mahindra|semiconductor|cloud|data\s+center|cyber|telecom|5g)\b",
+        r"\b(software|it\s+services|tcs|tata\s+consultancy|infosys|wipro|hcl\s*tech|tech\s+mahindra|ltimindtree|persistent|coforge|mphasis|tata\s+elxsi|bharti\s+airtel|airtel|jio|vodafone\s+idea|indus\s+towers|dixon|kaynes|semiconductor|cloud|data\s+center|cyber|telecom|5g|ai\s+platform)\b",
         [
             "server room data center technology lights",
             "modern glass tech office campus",
@@ -177,7 +190,7 @@ SECTOR_CONFIGS = [
     ),
     (
         "auto_ev",
-        r"\b(auto|automobile|ev|electric\s+vehicle|car|truck|tractor|tyre|battery|motors|maruti|tata\s+motors|mahindra|bajaj)\b",
+        r"\b(auto|automobile|ev|electric\s+vehicle|car|truck|tractor|tyre|battery|motors|maruti|suzuki|tata\s+motors|mahindra|m&m|bajaj\s+auto|eicher|hero\s+motocorp|tvs\s+motor|ashok\s+leyland|ola\s+electric|mrf|apollo\s+tyres|samvardhana\s+motherson|bosch)\b",
         [
             "electric vehicle charging station modern car",
             "automotive factory car assembly line",
@@ -185,6 +198,28 @@ SECTOR_CONFIGS = [
             "commercial truck highway logistics",
         ],
         {"car", "automobile", "automotive", "vehicle", "electric", "charging", "truck", "factory", "assembly", "wheel", "tyre", "tire", "engine", "motor", "highway", "battery"},
+    ),
+    (
+        "metals_mining",
+        r"\b(tata\s+steel|jsw\s+steel|hindalco|vedanta|coal\s+india|nmdc|hindustan\s+zinc|sail|nalco|jindal\s+steel|copper|aluminium|aluminum|zinc|iron\s+ore|steel|mining|metals?)\b",
+        [
+            "steel manufacturing plant molten metal industrial",
+            "metal coils steel mill factory warehouse",
+            "open pit mining heavy machinery industrial",
+            "aluminum steel industrial sheets factory",
+        ],
+        {"steel", "metal", "mining", "industrial", "factory", "plant", "mill", "iron", "copper", "aluminum", "aluminium", "warehouse", "machinery", "ore", "coal"},
+    ),
+    (
+        "aviation_logistics",
+        r"\b(indigo|interglobe|air\s+india|spicejet|aviation|airline|aircraft\s+order|concor|container\s+corp|delhivery|blue\s+dart|logistics|freight|shipping)\b",
+        [
+            "commercial passenger airplane airport runway",
+            "modern airport terminal aviation business",
+            "cargo container ship ocean freight logistics",
+            "modern logistics warehouse freight distribution",
+        ],
+        {"airplane", "aircraft", "plane", "airport", "aviation", "airline", "runway", "cargo", "container", "ship", "freight", "logistics", "warehouse", "shipping"},
     ),
     (
         "manufacturing_industrial",
@@ -201,7 +236,7 @@ SECTOR_CONFIGS = [
     ),
     (
         "fmcg_retail",
-        r"\b(fmcg|retail|consumer|foods?|beverages?|apparel|fashion|jewellery|jewelry|hotel|hospitality|restaurant|dairy|ecommerce|supermarket)\b",
+        r"\b(fmcg|itc|hindustan\s+unilever|hul|nestle|britannia|dabur|marico|godrej\s+consumer|tata\s+consumer|titan|trent|dmart|avenue\s+supermarts|asian\s+paints|pidilite|varun\s+beverages|zomato|eternal|swiggy|indian\s+hotels|taj\s+hotels|retail|consumer|foods?|beverages?|apparel|fashion|jewellery|jewelry|hotel|hospitality|restaurant|dairy|ecommerce|supermarket)\b",
         [
             "modern retail shopping mall interior architecture",
             "consumer goods supermarket aisle business",
@@ -313,6 +348,9 @@ BAD_WIKIMEDIA_TITLE_WORDS = (
 
 # Sector-specific original editorial palettes (100% locally generated — zero copyright risk, 100% on-topic!)
 SECTOR_CANVAS_PALETTES = {
+    "sebi_regulator":     ((11, 20, 44), (24, 46, 88), (220, 38, 38), (250, 204, 21)),
+    "metals_mining":      ((24, 24, 30), (54, 48, 44), (234, 88, 12), (251, 191, 36)),
+    "aviation_logistics": ((12, 26, 48), (26, 58, 96), (37, 99, 235), (56, 189, 248)),
     "gold_silver":      ((26, 20, 10), (64, 46, 14), (217, 119, 6), (250, 204, 21)),
     "crude_oil":        ((18, 22, 30), (48, 36, 28), (220, 38, 38), (251, 146, 60)),
     "banking_rbi":      ((10, 24, 52), (22, 52, 96), (185, 28, 28), (250, 204, 21)),
@@ -376,7 +414,8 @@ def _record_used_photo(photo_id, query_used=""):
 # 2. SMART SECTOR DETECTION & STRICT RELEVANCE GATE
 # ==========================================
 def _detect_sector_and_queries(company_name, headline, badge_text, sub_info, slug_id):
-    blob = f"{company_name} {headline} {badge_text} {sub_info}".strip()
+    primary_blob = f"{company_name} {badge_text}".strip()
+    full_blob = f"{company_name} {headline} {badge_text} {sub_info}".strip()
     state = _load_used_photos_state()
     recent_qs = set(state.get("used_queries") or [])
 
@@ -384,12 +423,22 @@ def _detect_sector_and_queries(company_name, headline, badge_text, sub_info, slu
     base_pool = list(DEFAULT_MARKET_QUERIES)
     relevance_words = set(DEFAULT_RELEVANCE_WORDS)
 
+    # First match against primary hero subject (company_name + badge_text) so a secondary name in sub_info never hijacks the thumbnail!
+    matched_sector = False
     for s_key, pat, q_list, rel_words in SECTOR_CONFIGS:
-        if re.search(pat, blob, flags=re.IGNORECASE):
+        if re.search(pat, primary_blob, flags=re.IGNORECASE):
             sector_key = s_key
             base_pool = list(q_list)
             relevance_words = set(rel_words)
+            matched_sector = True
             break
+    if not matched_sector:
+        for s_key, pat, q_list, rel_words in SECTOR_CONFIGS:
+            if re.search(pat, full_blob, flags=re.IGNORECASE):
+                sector_key = s_key
+                base_pool = list(q_list)
+                relevance_words = set(rel_words)
+                break
 
     fresh = [q for q in base_pool if q not in recent_qs]
     stale = [q for q in base_pool if q in recent_qs]
@@ -702,7 +751,11 @@ def _build_original_editorial_fallback(seed_int, sector_key="general_market", us
     used = set(used_ids_set or ())
     recent_theme_ids = {u.split(":")[1] for u in used if u.startswith("canvas:") and len(u.split(":")) >= 2}
 
-    if sector_key == "gold_silver":
+    if sector_key == "sebi_regulator":
+        theme_id, top_c, bot_c, accent_c, line_c, style_kind = (
+            "sebi_policy", (10, 20, 44), (24, 46, 88), (220, 38, 38), (250, 204, 21), "sebi_policy"
+        )
+    elif sector_key == "gold_silver":
         theme_id, top_c, bot_c, accent_c, line_c, style_kind = (
             "gold_bullion", (26, 20, 10), (64, 46, 14), (217, 119, 6), (250, 204, 21), "gold_bars"
         )
@@ -733,7 +786,20 @@ def _build_original_editorial_fallback(seed_int, sector_key="general_market", us
 
     rng = random.Random(seed_int + 77)
 
-    if style_kind == "gold_bars":
+    if style_kind == "sebi_policy":
+        # 100% Original Copyright-Free Regulatory / Boardroom Policy Editorial Graphic (No trademarked logo!)
+        draw.polygon([(740, 165), (1180, 165), (960, 92)], fill=(30, 56, 104), outline=(250, 204, 21), width=2)
+        draw.rectangle([(728, 165), (1192, 188)], fill=(44, 74, 128))
+        for px in (772, 868, 964, 1060, 1136):
+            draw.rectangle([(px, 188), (px + 28, 380)], fill=(26, 48, 92), outline=(96, 165, 250), width=1)
+        draw.rectangle([(718, 380), (1202, 404)], fill=(44, 74, 128))
+        draw.rounded_rectangle([(845, 220), (1155, 360)], radius=12, fill=(14, 26, 52), outline=(250, 204, 21), width=2)
+        for row_i, ry in enumerate((250, 286, 322)):
+            draw.ellipse([(870, ry - 6), (886, ry + 10)], fill=(34, 197, 94) if row_i < 2 else (250, 204, 21))
+            draw.rounded_rectangle([(902, ry - 4), (1125 - row_i * 22, ry + 8)], radius=4, fill=(148, 163, 184))
+        pts = [(70 + i * 56, max(150, min(465, 430 - i * 8 + rng.randint(-18, 22)))) for i in range(21)]
+        draw.line(pts, fill=(250, 204, 21), width=4)
+    elif style_kind == "gold_bars":
         for bx, by, bw, bh in [(720, 290, 230, 88), (970, 290, 230, 88), (845, 190, 230, 88)]:
             draw.polygon([(bx + 22, by), (bx + bw - 22, by), (bx + bw, by + bh), (bx, by + bh)], fill=(180, 130, 28), outline=(250, 204, 21))
             draw.polygon([(bx + 32, by + 10), (bx + bw - 32, by + 10), (bx + bw - 14, by + bh - 12), (bx + 14, by + bh - 12)], fill=(217, 165, 38))
@@ -945,6 +1011,11 @@ def create_editorial_news_thumbnail(
         or "IPO REVIEW" in str(company_name or "").upper()
         or "UPCOMING IPO" in badge_clean
     )
+    is_sebi_thumb = (
+        sector_key == "sebi_regulator"
+        or "SEBI" in badge_clean
+        or "SEBI" in str(company_name or "").upper()
+    )
 
     # Editorial dual-direction scrim:
     # Strong smooth gradient on bottom & left so BIG bold text pops with 100% contrast on small mobile screens,
@@ -971,7 +1042,7 @@ def create_editorial_news_thumbnail(
     od = ImageDraw.Draw(overlay)
 
     # 3) Top hairline accent bar (Gold for IPO Review, Crimson for Market Desks)
-    accent_bar_rgb = (250, 204, 21, 255) if is_ipo_review_thumb else (220, 38, 38, 255)
+    accent_bar_rgb = (250, 204, 21, 255) if (is_ipo_review_thumb or is_sebi_thumb) else (220, 38, 38, 255)
     od.rectangle([(0, 0), (THUMB_W, 8)], fill=accent_bar_rgb)
 
     f_badge = _load_font(28, serif=False, bold=True)
@@ -984,13 +1055,14 @@ def create_editorial_news_thumbnail(
     b_box = od.textbbox((0, 0), badge_clean, font=f_badge)
     bw = (b_box[2] - b_box[0]) + 44
     bh = 54
-    pill_bg = (220, 38, 38, 250) if is_ipo_review_thumb else (185, 28, 28, 246)
+    pill_bg = (15, 36, 84, 250) if is_sebi_thumb else ((220, 38, 38, 250) if is_ipo_review_thumb else (185, 28, 28, 246))
+    highlight_gold_outline = is_ipo_review_thumb or is_sebi_thumb
     od.rounded_rectangle(
         [(44, 38), (44 + bw, 38 + bh)],
         radius=8,
         fill=pill_bg,
-        outline=(250, 204, 21, 230) if is_ipo_review_thumb else None,
-        width=2 if is_ipo_review_thumb else 0,
+        outline=(250, 204, 21, 235) if highlight_gold_outline else None,
+        width=2 if highlight_gold_outline else 0,
     )
     _draw_text_with_shadow(od, (66, 48), badge_clean, font=f_badge, fill=(255, 255, 255, 255), offset=(1, 1))
 
@@ -1058,7 +1130,7 @@ def create_editorial_news_thumbnail(
     # Draw SHORT TITLE-MATCHED HOOK (Bright Editorial Gold #FACC15 so it pops instantly on mobile!)
     if sub_lines:
         cur_y += 10
-        sub_col = (250, 204, 21, 255) if is_ipo_review_thumb else (248, 250, 252, 255)
+        sub_col = (250, 204, 21, 255) if (is_ipo_review_thumb or is_sebi_thumb) else (248, 250, 252, 255)
         for ln in sub_lines:
             _draw_text_with_shadow(od, (74, cur_y), ln, font=f_sub, fill=sub_col, offset=(2, 2))
             cur_y += sub_line_h
