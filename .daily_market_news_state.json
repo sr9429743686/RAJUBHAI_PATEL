@@ -3,6 +3,54 @@
   "slug": "today-stock-market-news-22-dec-2026",
   "items": [
     {
+      "id": "mkt_616086b096",
+      "entity": "Meta Tech Ventures Ltd",
+      "category": "IPO & New Listing",
+      "sentiment": "positive",
+      "cap_label": "Listed",
+      "market_cap_cr": 0.0,
+      "source": "BSE Announcements",
+      "raw_title": "Meta Tech Ventures Ltd - Meta Tech Ventures Ltd - 545071 - Listing of Equity Shares of Meta Tech Ventures Ltd",
+      "raw_summary": "New Listing | Trading Members of the Exchange are hereby informed that effective from December 22, 2026, the Equity Shares of Meta Tech Ventures Ltd (Scrip Code: 545071) are listed and admitted to dealings on the Exchange in the list of ''MT'' Group Securities. For further details please refer to the notice no. 20261221- dated December 21, 2026.",
+      "link": "",
+      "time_ist": "09:11 AM IST",
+      "event_ts": 1797910879.713473,
+      "added_ts": 1797910879.978565,
+      "priority": 90
+    },
+    {
+      "id": "mkt_1b5ee00944",
+      "entity": "Paptech Corp Ltd",
+      "category": "IPO & New Listing",
+      "sentiment": "positive",
+      "cap_label": "Listed",
+      "market_cap_cr": 0.0,
+      "source": "BSE Announcements",
+      "raw_title": "Paptech Corp Ltd - Paptech Corp Ltd - 545072 - Listing of Equity Shares of Paptech Corp Ltd",
+      "raw_summary": "New Listing | Trading Members of the Exchange are hereby informed that effective from December 22, 2026, the Equity Shares of Paptech Corp Ltd (Scrip Code: 545072) are listed and admitted to dealings on the Exchange in the list of ''MT'' Group Securities. For further details please refer to the notice no. 20261221- dated December 21, 2026.",
+      "link": "",
+      "time_ist": "09:11 AM IST",
+      "event_ts": 1797910879.713461,
+      "added_ts": 1797910879.9800406,
+      "priority": 90
+    },
+    {
+      "id": "mkt_56125ea13f",
+      "entity": "Eco Recycling Ltd",
+      "category": "M&A / New Launch",
+      "sentiment": "positive",
+      "cap_label": "Small Cap",
+      "market_cap_cr": 711.0,
+      "source": "BSE Announcements",
+      "raw_title": "Eco Recycling Ltd - Eco Recycling Ltd - 530643 - Announcement under Regulation 30 (LODR)-Acquisition",
+      "raw_summary": "Acquisition | Eco Recycling Ltd - 530643 - Announcement under Regulation 30 (LODR)-Acquisition",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/90bcd9b1-6271-4dd0-a73d-b526cddeaaba.pdf",
+      "time_ist": "09:11 AM IST",
+      "event_ts": 1797910879.713449,
+      "added_ts": 1797910881.730168,
+      "priority": 90
+    },
+    {
       "id": "mkt_de38484d1a",
       "entity": "Travelstack Tech Ltd",
       "category": "Quarterly Results",
@@ -19,7 +67,13 @@
       "priority": 90
     }
   ],
-  "published_langs": [],
-  "last_published_count": 0,
-  "thumb_url": ""
+  "published_langs": [
+    "en",
+    "gu",
+    "hi",
+    "ta",
+    "te"
+  ],
+  "last_published_count": 4,
+  "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/today-stock-market-news-22-dec-2026.jpg"
 }
