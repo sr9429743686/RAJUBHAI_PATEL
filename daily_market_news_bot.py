@@ -155,6 +155,7 @@ REG_HIGH_IMPACT_RE = re.compile(
     r"nifty|sensex|index|reclassification|large\s*cap|mid\s*cap|small\s*cap|asm\b|gsm\b|circuit\s+filter|price\s+band|"
     r"f&o|futures\s+and\s+options|ban\s+period|settlement|t\+0|t\+1|margin|buyback|bonus|split|rights|merger|demerger|"
     r"sebi|rbi|repo\s+rate|mpc|monetary\s+policy|crr|slr|bank\s+rate|nbfc|forex|sgb|sovereign\s+gold\s+bond|"
+    r"board\s+meeting|press\s+release|consultation\s+paper|framework|relaxation|demat|kyc|broker|algo|investor|lodr|icdr|"
     r"penalty|adjudication|order\s+in\s+the\s+matter|directions|circular|amendment|guidelines|mutual\s+fund|fpi|etf"
     r")\b",
     flags=re.I,
@@ -222,6 +223,14 @@ BANNED_AI_AND_SEBI_PHRASES = [
     "इसके अलावा", "इसके अतिरिक्त", "गौरतलब है कि", "उल्लेखनीय है कि",
     "निष्कर्ष के तौर पर", "संक्षेप में,", "कुल मिलाकर,", "अंत में,", "इस लेख में", "आइए जानते हैं",
     "बाजार पर्यवेक्षकों", "विशेषज्ञों का मानना है",
+    "culminated", "market watchdog", "proceedings culminated", "underscore", "underscores",
+    "unveiled", "spearheaded", "landscape", "amidst", "garnered", "leveraging", "fostering",
+    "streamlining", "multifaceted", "synergy", "holistic", "seamless", "noteworthy",
+    "aforementioned", "pursuant to", "intimated the bourses", "informed the exchange",
+    "hereby informs", "delving", "paramount", "significant development",
+    "નિયમનકારી સંસ્થા દ્વારા", "બૌર્સીસને જાણ", "એક્સચેન્જને જાણ કરી છે કે", "અનુસંધાને જાણ",
+    "પ્રક્રિયા પૂર્ણ થઈ", "વિશ્વસનીય સૂત્રો", "અત્યંત મહત્વપૂર્ણ",
+    "नियामक निकाय द्वारा", "एक्सचेंज को सूचित किया है कि", "विश्वसनीय सूत्रों", "महत्वपूर्ण मील का पत्थर",
     "முடிவாக கூறினால்", "குறிப்பிடத்தக்கது என்னவென்றால்",
     "ముగింపులో", "గమనించదగిన విషయం ఏమిటంటే",
 ]
@@ -256,6 +265,16 @@ AUTO_CLEAN_PATTERNS = [
     (r"निष्कर्ष के तौर पर,?\s*", ""),
     (r"आइए जानते हैं,?\s*", ""),
     (r"त्रैमासिक", "तिमाही"),
+    (r"\bmarket\s+watchdog\b", "SEBI"),
+    (r"\bpursuant\s+to\s+regulation\s+30[^,\.]*,?\s*", ""),
+    (r"\bamidst\b", "amid"),
+    (r"\bunveiled\b", "announced"),
+    (r"\bspearheaded\b", "led"),
+    (r"\bculminated\s+in\b", "ended with"),
+    (r"\bnoteworthy\b", "key"),
+    (r"\baforementioned\b", "this"),
+    (r"\bstreamlining\b", "simplifying"),
+    (r"બૌર્સીસને", "શેરબજારને"),
 ]
 
 LANG_UI = {
@@ -277,7 +296,7 @@ LANG_UI = {
         "th_entity": "Company / Authority", "th_cat": "Category", "th_headline": "Key Update", "th_source": "Source",
         "briefs_title": "Detailed News Briefs (Quick Facts)",
         "lbl_cat": "Category", "lbl_cap": "Cap / Segment", "lbl_source": "Official Source", "lbl_time": "Reported",
-        "lbl_link": "View Official Filing / Release",
+        "lbl_link": "View Official Filing / Release", "lbl_key_points": "Key Points Discussed:",
         "faq_title": "Quick FAQs on Today's Market News", "q_prefix": "Q:",
         "also_read": "Also Read on Market Munafa",
         "orders_lbl": "Live Corporate Order Wins Tracker",
@@ -304,7 +323,7 @@ LANG_UI = {
         "th_entity": "કંપની / સંસ્થા", "th_cat": "કેટેગરી", "th_headline": "મુખ્ય અપડેટ", "th_source": "સ્ત્રોત",
         "briefs_title": "વિગતવાર સમાચાર — ટૂંકી હકીકત",
         "lbl_cat": "કેટેગરી", "lbl_cap": "કેપ / સેગમેન્ટ", "lbl_source": "સત્તાવાર સ્ત્રોત", "lbl_time": "સમય",
-        "lbl_link": "સત્તાવાર ફાઈલિંગ / રિલીઝ જુઓ",
+        "lbl_link": "સત્તાવાર ફાઈલિંગ / રિલીઝ જુઓ", "lbl_key_points": "મુખ્ય ચર્ચા અને નિર્ણય મુદ્દા:",
         "faq_title": "આજના માર્કેટ ન્યૂઝ અંગે મુખ્ય સવાલો (FAQs)", "q_prefix": "પ્ર:",
         "also_read": "Market Munafa પર વધુ વાંચો",
         "orders_lbl": "લાઈવ કોર્પોરેટ ઓર્ડર ટ્રેકર",
@@ -331,7 +350,7 @@ LANG_UI = {
         "th_entity": "कंपनी / संस्था", "th_cat": "कैटेगरी", "th_headline": "मुख्य अपडेट", "th_source": "स्रोत",
         "briefs_title": "विस्तृत समाचार — संक्षिप्त तथ्य",
         "lbl_cat": "कैटेगरी", "lbl_cap": "कैप / सेगमेंट", "lbl_source": "आधिकारिक स्रोत", "lbl_time": "समय",
-        "lbl_link": "आधिकारिक फाइलिंग / रिलीज देखें",
+        "lbl_link": "आधिकारिक फाइलिंग / रिलीज देखें", "lbl_key_points": "मुख्य बिंदु और फैसले:",
         "faq_title": "आज की मार्केट खबरों से जुड़े मुख्य सवाल (FAQs)", "q_prefix": "प्र:",
         "also_read": "Market Munafa पर यह भी पढ़ें",
         "orders_lbl": "लाइव कॉर्पोरेट ऑर्डर ट्रैकर",
@@ -358,7 +377,7 @@ LANG_UI = {
         "th_entity": "நிறுவனம் / அமைப்பு", "th_cat": "பிரிவு", "th_headline": "முக்கிய தகவல்", "th_source": "ஆதாரம்",
         "briefs_title": "விரிவான செய்தி சுருக்கம்",
         "lbl_cat": "பிரிவு", "lbl_cap": "சந்தை பிரிவு", "lbl_source": "அதிகாரப்பூர்வ ஆதாரம்", "lbl_time": "நேரம்",
-        "lbl_link": "அதிகாரப்பூர்வ அறிவிப்பைப் பார்க்க",
+        "lbl_link": "அதிகாரப்பூர்வ அறிவிப்பைப் பார்க்க", "lbl_key_points": "முக்கிய அம்சங்கள்:",
         "faq_title": "இன்றைய சந்தை செய்திகள் குறித்த கேள்விகள் (FAQs)", "q_prefix": "கே:",
         "also_read": "Market Munafa-வில் மேலும் படிக்க",
         "orders_lbl": "கார்ப்பரேட் ஆர்டர் டிராக்கர்",
@@ -385,7 +404,7 @@ LANG_UI = {
         "th_entity": "కంపెనీ / సంస్థ", "th_cat": "విభాగం", "th_headline": "ముఖ్య అప్‌డేట్", "th_source": "మూలం",
         "briefs_title": "వివరమైన వార్తలు — సంక్షిప్త సమాచారం",
         "lbl_cat": "విభాగం", "lbl_cap": "మార్కెట్ క్యాప్", "lbl_source": "అధికారిక మూలం", "lbl_time": "సమయం",
-        "lbl_link": "అధికారిక ఫైలింగ్ / ప్రకటన చూడండి",
+        "lbl_link": "అధికారిక ఫైలింగ్ / ప్రకటన చూడండి", "lbl_key_points": "ముఖ్య అంశాలు:",
         "faq_title": "నేటి మార్కెట్ వార్తలపై ముఖ్య ప్రశ్నలు (FAQs)", "q_prefix": "ప్ర:",
         "also_read": "Market Munafa లో మరిన్ని వార్తలు",
         "orders_lbl": "కార్పొరేట్ ఆర్డర్ ట్రాకర్",
@@ -413,6 +432,14 @@ STRICT 100% HUMAN-WRITTEN + GOOGLE DISCOVER, GOOGLE NEWS & SEARCH RANKING RULES:
    - Strictly ban: "delve", "robust", "pivotal", "bolsters", "reinforces", "moreover", "furthermore", "additionally", "notably", "in conclusion", "looking ahead", "in this article", "market observers note", "analysts say", "વધુમાં,", "તદુપરાંત", "નોંધનીય છે કે", "એકંદરે,", "અંતમાં,", "આ લેખમાં", "ચાલો જાણીએ", "इसके अलावा", "गौरतलब है कि", "निष्कर्ष के तौर पर", "कुल मिलाकर".
    - Strictly ZERO buy/sell calls, ZERO target prices, ZERO stop-loss, ZERO stock price predictions.
    - At most 1 em-dash ("—") in the entire JSON output. Keep all digits in English numerals (0-9).
+5. ANTI-SLOP CONCRETE EXAMPLES (FOLLOW THIS TONE STRICTLY):
+   - BAD (AI robotic): "Market watchdog proceedings culminated in the publication of fresh policy decisions finalized during the board meeting."
+   - GOOD (Human journalist): "SEBI cleared new rules on IPO disclosures, mutual fund expense caps, and F&O margins at its December 22 board meeting."
+   - BAD (AI Gujarati): "નિયમનકારી સંસ્થા દ્વારા બોર્ડની બેઠકમાં લેવાયેલા મહત્વપૂર્ણ નિર્ણયો પ્રકાશિત કરવામાં આવ્યા છે."
+   - GOOD (Human Gujarati): "SEBI ની બોર્ડ મીટિંગમાં IPO ના નિયમો, મ્યુચ્યુઅલ ફંડના ચાર્જ અને F&O માર્જિન અંગે મોટા નિર્ણયો લેવાયા છે."
+   - BAD (AI Hindi): "नियामक निकाय द्वारा बोर्ड की बैठक में लिए गए महत्वपूर्ण निर्णय प्रकाशित किए गए हैं."
+   - GOOD (Human Hindi): "SEBI की बोर्ड बैठक में IPO नियमों, म्यूचुअल फंड फीस और F&O मार्जिन पर कई अहम बदलाव मंजूर किए गए हैं."
+   - NEVER write hollow filler like "the company informed the exchange regarding allotment" without stating the actual number, share count, ₹ value, date, or rule from `raw_summary`.
 """.strip()
 
 
@@ -531,7 +558,13 @@ def clean_human_text(obj):
             s = parts[0] + "—" + " - ".join(parts[1:])
         for pat, rep in AUTO_CLEAN_PATTERNS:
             s = re.sub(pat, rep, s, flags=re.IGNORECASE)
-        return s.strip()
+        s = re.sub(r"\s{2,}", " ", s).strip()
+        # Capitalize leading ASCII letter if stripping a filler word left a lowercase start
+        if s and "a" <= s[0] <= "z":
+            s = s[0].upper() + s[1:]
+        # Fix lowercase start right after a period + space in English sentences
+        s = re.sub(r"(\.\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), s)
+        return s
     if isinstance(obj, list):
         return [clean_human_text(x) for x in obj]
     if isinstance(obj, dict):
@@ -807,7 +840,8 @@ def parse_rss_datetime(pub_raw: str):
     for fmt in (
         "%d-%b-%Y %H:%M:%S", "%d-%B-%Y %H:%M:%S", "%d-%m-%Y %H:%M:%S",
         "%d/%m/%Y %H:%M:%S", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S",
-        "%d-%b-%Y", "%d/%m/%Y", "%d %b %Y", "%b %d, %Y",
+        "%d-%b-%Y", "%d/%m/%Y", "%d %b %Y", "%d %b, %Y", "%d %B %Y", "%d %B, %Y",
+        "%b %d, %Y", "%B %d, %Y", "%Y-%m-%d",
     ):
         try:
             return datetime.strptime(cleaned, fmt).replace(tzinfo=IST_TZ)
@@ -822,6 +856,123 @@ def _xml_child_text(node, names: set[str]) -> str:
         if tag_local in names and ch.text:
             return ch.text.strip()
     return ""
+
+
+def _extract_pdf_text_bytes(pdf_bytes: bytes, max_chars: int = 2600, max_pages: int = 4) -> str:
+    if not pdf_bytes:
+        return ""
+    try:
+        import io
+        from pypdf import PdfReader
+        reader = PdfReader(io.BytesIO(pdf_bytes))
+        parts = []
+        for page in reader.pages[:max_pages]:
+            txt = (page.extract_text() or "").strip()
+            if txt:
+                parts.append(txt)
+            if sum(len(x) for x in parts) >= max_chars:
+                break
+        joined = re.sub(r"\s+", " ", " ".join(parts)).strip()
+        return joined[:max_chars]
+    except Exception:
+        return ""
+
+
+def enrich_item_details(entry: dict) -> str:
+    """
+    Fetches concrete details for:
+      1) SEBI, RBI, and PIB press releases / circulars / board decisions (HTML + iframe PDF + direct PDF).
+      2) BSE/NSE corporate filings when the RSS summary is too short/vague and links directly to a PDF.
+    """
+    link = str(entry.get("link") or "").strip()
+    feed_name = str(entry.get("feed_name") or "").lower()
+    scope = str(entry.get("scope") or "").lower()
+    title = str(entry.get("title") or "").strip()
+    base_summary = str(entry.get("summary") or "").strip()
+    if not link or not link.startswith("http"):
+        return base_summary
+
+    low_link = link.lower()
+    is_reg_or_macro = (
+        scope in ("reg", "macro")
+        or "sebi" in feed_name
+        or "sebi.gov.in" in low_link
+        or "rbi" in feed_name
+        or "rbi.org.in" in low_link
+        or "pib" in feed_name
+        or "pib.gov.in" in low_link
+    )
+    is_short_stock_pdf = (
+        scope == "stock"
+        and low_link.endswith(".pdf")
+        and len(base_summary) < 180
+    )
+    if not is_reg_or_macro and not is_short_stock_pdf:
+        return base_summary
+
+    hdrs = dict(HEADERS)
+    if "sebi.gov.in" in low_link:
+        hdrs["Referer"] = "https://www.sebi.gov.in/"
+    elif "rbi.org.in" in low_link:
+        hdrs["Referer"] = "https://www.rbi.org.in/"
+    elif "bseindia.com" in low_link:
+        hdrs["Referer"] = "https://www.bseindia.com/"
+    elif "nseindia.com" in low_link:
+        hdrs["Referer"] = "https://www.nseindia.com/"
+
+    try:
+        timeout_sec = 12 if is_reg_or_macro else 8
+        r = requests.get(link, headers=hdrs, timeout=timeout_sec)
+        if r.status_code != 200 or not r.content:
+            return base_summary
+        ctype = (r.headers.get("Content-Type") or "").lower()
+        if low_link.endswith(".pdf") or "application/pdf" in ctype:
+            max_pg = 4 if is_reg_or_macro else 2
+            max_ch = 2600 if is_reg_or_macro else 1400
+            pdf_txt = _extract_pdf_text_bytes(r.content, max_chars=max_ch, max_pages=max_pg)
+            if pdf_txt and len(pdf_txt) > 60:
+                return f"{base_summary} | Filing points: {pdf_txt}"[:2000]
+            return base_summary
+
+        if not is_reg_or_macro:
+            return base_summary
+
+        raw_html = r.text
+        # 1. Detect SEBI iframe PDF viewer (?file=https://...pdf) OR direct href/src PDF link
+        pdf_url = ""
+        iframe_file_m = re.search(r'[?&]file=([^&"\x27\s>]+\.pdf)', raw_html, flags=re.I)
+        if iframe_file_m:
+            pdf_url = urllib.parse.unquote(iframe_file_m.group(1))
+        if not pdf_url:
+            pdf_m = re.search(r'(?:href|src)=["\x27]([^"\x27]*\.pdf[^"\x27]*)["\x27]', raw_html, flags=re.I)
+            if pdf_m:
+                pdf_url = urllib.parse.urljoin(link, pdf_m.group(1))
+        if pdf_url:
+            if not pdf_url.startswith("http"):
+                pdf_url = urllib.parse.urljoin(link, pdf_url)
+            try:
+                pr = requests.get(pdf_url, headers=hdrs, timeout=12)
+                if pr.status_code == 200 and pr.content:
+                    pdf_txt = _extract_pdf_text_bytes(pr.content, max_chars=2600, max_pages=4)
+                    if pdf_txt and len(pdf_txt) > 60:
+                        return f"{base_summary} | Circular/PR details: {pdf_txt}"[:2000]
+            except Exception:
+                pass
+
+        # 2. Extract cleaned main text from HTML press release (e.g., SEBI HTML press release, RBI, PIB)
+        body_m = re.search(r"<body[^>]*>(.*?)</body>", raw_html, flags=re.I | re.S)
+        body_src = body_m.group(1) if body_m else raw_html
+        body_src = re.sub(r"<(script|style|nav|header|footer|noscript|aside)[^>]*>.*?</\1>", " ", body_src, flags=re.I | re.S)
+        clean_txt = strip_html(body_src)
+        clean_txt = re.sub(r"\b(skip to main content|screen reader access|home|about us|legal|sitemap|archive|print this page)\b", " ", clean_txt, flags=re.I)
+        clean_txt = " ".join(clean_txt.split()).strip()
+        if len(clean_txt) > 120:
+            idx = clean_txt.lower().find(title[:35].lower()) if len(title) >= 35 else -1
+            snippet = clean_txt[idx:idx + 1850] if idx >= 0 else clean_txt[:1850]
+            return f"{base_summary} | Key details: {snippet}"[:2000]
+    except Exception:
+        pass
+    return base_summary
 
 
 def fetch_single_rss_feed(feed_cfg: dict) -> list[dict]:
@@ -919,7 +1070,7 @@ def fetch_bse_api_today_backup() -> list[dict]:
                     "summary": strip_html(f"{subcat} | {more or subj}")[:450],
                     "link": link,
                     "scrip_code": scrip,
-                    "dt": get_ist_now(),
+                    "dt": row_dt or get_ist_now(),
                 })
         except Exception:
             break
@@ -958,7 +1109,7 @@ def get_market_cap_info(company_query: str, scrip_code: str = "") -> dict:
     clean_q = re.sub(r"\b(limited|ltd|india|private|pvt)\b", "", str(company_query or ""), flags=re.I)
     clean_q = " ".join(re.sub(r"[^A-Za-z0-9\s&]", " ", clean_q).split()).strip()
     scrip_code = re.sub(r"\D", "", str(scrip_code or "")).strip()
-    empty = {"found": False, "mcap_cr": None, "category": "UNKNOWN", "screener_name": ""}
+    empty = {"found": False, "mcap_cr": None, "category": "UNKNOWN", "screener_name": "", "transient_error": False}
     if len(clean_q) < 2 and len(scrip_code) != 6:
         return dict(empty)
     cache_key = f"{scrip_code}|{clean_q.lower()}"
@@ -1009,7 +1160,8 @@ def get_market_cap_info(company_query: str, scrip_code: str = "") -> dict:
                                 }
                                 break
     except Exception:
-        pass
+        res["transient_error"] = True
+        return res
     MARKET_CAP_CACHE[cache_key] = res
     return res
 
@@ -1107,7 +1259,10 @@ def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: l
             if not PIB_MARKET_ECONOMY_RE.search(blob):
                 continue
         elif scope == "reg":
-            if REG_ROUTINE_NOISE_RE.search(blob) or not REG_HIGH_IMPACT_RE.search(blob):
+            if REG_ROUTINE_NOISE_RE.search(blob):
+                continue
+            is_sebi_feed = "sebi" in str(entry.get("feed_name") or "").lower()
+            if not is_sebi_feed and not REG_HIGH_IMPACT_RE.search(blob):
                 continue
         else:
             if STOCK_ROUTINE_NOISE_RE.search(blob) or not STOCK_HIGH_IMPACT_RE.search(blob):
@@ -1124,7 +1279,8 @@ def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: l
             scrip = entry.get("scrip_code") or (scrip_m.group(1) if scrip_m else "")
             m_info = get_market_cap_info(entity, scrip_code=scrip)
             if not m_info["found"] or (m_info["mcap_cr"] or 0) < MIN_MARKET_CAP_CR or m_info["category"] not in ("Large Cap", "Mid Cap", "Small Cap"):
-                mark_item_seen(conn, uid, today_str, title, link_key=link_key, title_fp=title_fp)
+                if not m_info.get("transient_error"):
+                    mark_item_seen(conn, uid, today_str, title, link_key=link_key, title_fp=title_fp)
                 continue
             entity = clean_short_name(m_info["screener_name"] or entity, max_len=30)
             cap_label = m_info["category"]
@@ -1142,7 +1298,8 @@ def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: l
             existing_links.add(link_key)
         mark_item_seen(conn, uid, today_str, title, link_key=link_key, title_fp=title_fp)
 
-        sentiment = detect_news_sentiment(category, blob)
+        enriched_summary = enrich_item_details(entry)
+        sentiment = detect_news_sentiment(category, f"{blob} {enriched_summary[:600]}")
         ev_dt = entry.get("dt") or get_ist_now()
         selected.append({
             "id": f"mkt_{uid[:10]}",
@@ -1153,7 +1310,7 @@ def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: l
             "market_cap_cr": mcap_cr,
             "source": entry["feed_name"],
             "raw_title": title,
-            "raw_summary": summary,
+            "raw_summary": enriched_summary,
             "link": entry.get("link") or "",
             "time_ist": ev_dt.strftime("%I:%M %p IST"),
             "event_ts": ev_dt.timestamp(),
@@ -1220,7 +1377,8 @@ def call_gemini_json(prompt: str, temperature: float = 0.35, label: str = "JSON"
                     return parsed
             except Exception as exc:
                 last_err = exc
-                time.sleep(1.5)
+                wait_s = 3.0 * attempt if "429" in str(exc) or "resource_exhausted" in str(exc).lower() else 1.5
+                time.sleep(wait_s)
         print(f"   ⚠️ [{label}] Retry {attempt}/3...")
     raise RuntimeError(f"[{label}] Gemini JSON failed: {last_err}")
 
@@ -1255,20 +1413,45 @@ def validate_discover_and_human_quality(draft: dict, lang_code: str, items: list
         errs.append("Must include 3 concise factual FAQs.")
 
     starts = []
+    start_counts = {}
+    brief_by_id = {}
     for b in briefs:
         if isinstance(b, dict):
+            if b.get("id"):
+                brief_by_id[str(b["id"])] = b
             w = str(b.get("summary") or "").strip().split()
             if len(w) >= 2:
-                starts.append(" ".join(w[:2]).lower())
+                st = " ".join(w[:2]).lower()
+                starts.append(st)
+                if len(st) >= 4:
+                    start_counts[st] = start_counts.get(st, 0) + 1
     for i in range(len(starts) - 1):
         if starts[i] and starts[i] == starts[i + 1] and len(starts[i]) >= 4:
             errs.append(f"Robotic repetition: consecutive cards start identically with '{starts[i]}'. Vary openings naturally.")
             break
+    for st, cnt in start_counts.items():
+        if cnt >= 3:
+            errs.append(f"Repetitive opening phrase '{st}' used {cnt} times across cards. Rewrite with varied natural journalism openings.")
+            break
+
+    # Ensure SEBI / RBI / PIB items with extracted details actually include concrete key_points
+    for it in items:
+        src_low = str(it.get("source") or "").lower()
+        if any(k in src_low for k in ("sebi", "rbi", "pib")) and len(str(it.get("raw_summary") or "")) >= 280:
+            b_match = brief_by_id.get(str(it.get("id") or ""))
+            if b_match:
+                kps = [x for x in (b_match.get("key_points") or []) if str(x).strip()]
+                if len(kps) < 2 and len(str(b_match.get("summary") or "")) < 180:
+                    errs.append(f"Regulatory item '{it.get('entity')}' ({it.get('id')}) is too vague. Include 2-4 concrete factual `key_points` from `raw_summary`.")
+                    break
 
     blob = " ".join(
         [title, meta, intro]
         + [str(h) for h in highlights]
-        + [f"{b.get('heading','')} {b.get('summary','')}" for b in briefs if isinstance(b, dict)]
+        + [
+            f"{b.get('heading','')} {b.get('summary','')} " + " ".join(str(kp) for kp in (b.get("key_points") or []))
+            for b in briefs if isinstance(b, dict)
+        ]
         + [f"{f.get('q','')} {f.get('a','')}" for f in faqs if isinstance(f, dict)]
     )
     if blob.count("—") > 2:
@@ -1298,16 +1481,16 @@ def generate_market_digest_lang(items: list[dict], lang_code: str, date_display:
             "cap_label": it["cap_label"],
             "source": it["source"],
             "raw_title": it["raw_title"],
-            "raw_summary": it["raw_summary"],
+            "raw_summary": str(it["raw_summary"] or "")[:1800],
         }
         for it in items
     ]
     voice_map = {
-        "gu": "દિવ્ય ભાસ્કર / ગુજરાત સમાચાર બિઝનેસ ડેસ્ક જેવી એકદમ કુદરતી, સીધી અને બોલચાલની ગુજરાતીમાં લખો. અંગ્રેજીનું શાબ્દિક ભાષાંતર બિલકુલ ન કરવું. દરેક સમાચાર માટે 2-3 સ્પષ્ટ વાક્યોમાં ટૂંકી હકીકત આપો.",
-        "hi": "दैनिक भास्कर / मिंट हिन्दी बिजनेस डेस्क जैसी सहज, बोलचाल की सीधी हिन्दी में लिखें। हर खबर के लिए 2-3 छोटे और साफ वाक्यों में संक्षिप्त तथ्य दें।",
-        "ta": "Write in crisp, contemporary Dinamalar/Dinamani Tamil business desk style — 2-3 short factual sentences per news item.",
-        "te": "Write in crisp, contemporary Eenadu/Sakshi Telugu business desk style — 2-3 short factual sentences per news item.",
-        "en": "Write in crisp, plain Mint / Economic Times Mumbai newsdesk English — 2-3 sharp factual sentences per news item, zero corporate fluff.",
+        "gu": "દિવ્ય ભાસ્કર / ગુજરાત સમાચારના અનુભવી બિઝનેસ રિપોર્ટરની જેમ એકદમ કુદરતી, સીધી અને જીવંત ગુજરાતીમાં લખો. અંગ્રેજીમાંથી સીધું ભાષાંતર કે પુસ્તકિયા શબ્દો (જેમ કે 'નિયમનકારી સંસ્થા દ્વારા', 'અનુસંધાને', 'પ્રક્રિયા પૂર્ણ થઈ') બિલકુલ ન વાપરો. રોજિંદા શેરબજારના વાચકોને તરત સમજાય તેવા સીધા વાક્યો અને આંકડા/મુદ્દા લખો.",
+        "hi": "दैनिक भास्कर / मिंट हिन्दी के अनुभवी बिजनेस रिपोर्टर जैसी सहज, सीधी और बोलचाल की हिन्दी में लिखें। किताबी या अंग्रेजी से अनुवाद जैसे वाक्य ('नियामक निकाय द्वारा', 'एक्सचेंज को सूचित किया') बिल्कुल न लिखें। सीधे मुद्दे, आंकड़े और असर साफ भाषा में बताएं।",
+        "ta": "Write like a seasoned Dinamalar / Hindu Tamil business reporter — crisp, conversational contemporary Tamil, never stiff literal translation. Lead with concrete numbers, decisions, and plain facts.",
+        "te": "Write like a seasoned Eenadu / Sakshi business reporter — natural, crisp contemporary Telugu, never stiff literal translation. Lead with concrete numbers, decisions, and plain facts.",
+        "en": "Write like a veteran Mint / Economic Times Mumbai desk reporter — plain, sharp, active-voice Indian business English. Zero pompous AI words ('culminated', 'market watchdog', 'unveiled', 'underscores', 'pursuant to'). Lead directly with exact numbers, dates, and concrete decisions.",
     }
 
     prompt = f"""
@@ -1335,7 +1518,8 @@ REQUIREMENTS:
    - `cat_disp`: Natural {lname} label for the category
    - `short_headline`: Crisp 6-10 word {lname} headline for the summary table
    - `heading`: Natural {lname} card heading with company/authority name & core update
-   - `summary`: 2-3 natural human-written sentences explaining the verified filing/release clearly (vary sentence openings across cards).
+   - `summary`: 2-3 natural, active-voice human-written sentences stating the concrete facts, numbers, dates, or rule changes from `raw_summary` (vary sentence openings across cards; NEVER write hollow boilerplate like "board meeting decisions were released" or "informed the exchange regarding allotment").
+   - `key_points`: Optional array of 2-4 crisp 1-line factual bullet points. MANDATORY whenever the item is from SEBI, RBI, PIB, or discusses multiple concrete decisions/numbers/agenda items in `raw_summary`; use `[]` only if the filing is a single simple 1-fact update.
 6. `faqs`: 3 crisp, high-search-intent factual {lname} FAQs covering today's biggest stock news, regulatory/policy update, and official sources.
 7. Keep all numbers in English digits (0-9). Keep official company names and NSE/BSE/SEBI/RBI/PIB/IPO acronyms in English.
 
@@ -1352,7 +1536,8 @@ Return ONLY valid JSON:
       "cat_disp": "...",
       "short_headline": "...",
       "heading": "...",
-      "summary": "..."
+      "summary": "...",
+      "key_points": ["...", "..."]
     }}
   ],
   "faqs": [
@@ -1372,16 +1557,27 @@ Return ONLY valid JSON:
         print(f"   🔧 [{lang_code.upper()}] Humanizer & SEO polish round {rnd}/{MAX_FIX_ROUNDS}: {errs[:2]}")
         err_lines = "\n- ".join(errs)
         fix_prompt = f"""
-You are the Chief Editor of Market Munafa. Fix EVERY issue below in this {lname} JSON so it reads 100% HUMAN-WRITTEN and passes Google Discover & Google News quality checks:
+You are the Chief Editor of Market Munafa. Fix EVERY issue below in this {lname} JSON so it reads 100% HUMAN-WRITTEN and passes Google Discover & Google News quality checks.
+Preserve all exact `id` values, verified numbers, and factual `key_points` from the source updates (do NOT invent facts).
+
 ISSUES TO FIX:
 - {err_lines}
+
+SOURCE FACTS REFERENCE:
+{json.dumps([{{"id": c["id"], "entity": c["entity"], "raw_summary": c["raw_summary"][:900]}} for c in compact], ensure_ascii=False)}
 
 CURRENT JSON:
 {json.dumps(draft, ensure_ascii=False)}
 
 Return ONLY the fixed valid JSON.
 """
-        draft = clean_human_text(call_gemini_json(fix_prompt, temperature=0.18, label=f"FIX-{lang_code.upper()}"))
+        try:
+            fixed_draft = clean_human_text(call_gemini_json(fix_prompt, temperature=0.22, label=f"FIX-{lang_code.upper()}"))
+            if isinstance(fixed_draft, dict) and fixed_draft.get("news_briefs"):
+                draft = fixed_draft
+        except Exception as fix_exc:
+            print(f"   ⚠️ [{lang_code.upper()}] Polish round {rnd} skipped safely: {fix_exc}")
+            break
     if draft.get("meta_description"):
         draft["meta_description"] = clean_meta_description(draft["meta_description"], max_len=150, lang_code=lang_code)
     return draft
@@ -1576,18 +1772,31 @@ def build_daily_news_html(
                     f"<a href='{html.escape(it['link'], quote=True)}' target='_blank' rel='nofollow noopener' style='color:{accent_border}; font-weight:700; text-decoration:none;'>"
                     f"{html.escape(ui['lbl_link'])} &#8599;</a></div>"
                 )
+            raw_kps = [str(kp).strip() for kp in (b.get("key_points") or []) if str(kp).strip()][:4]
+            kp_html = ""
+            if raw_kps:
+                kp_items = "".join(
+                    f"<li style='margin-bottom:5px;'>{html.escape(kp)}</li>"
+                    for kp in raw_kps
+                )
+                kp_html = (
+                    f"<div class='mm-kp-box' style='background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 14px; margin:0 0 12px 0;'>"
+                    f"<div style='font-size:12.5px; font-weight:800; color:#0f172a; margin-bottom:5px;'>{html.escape(ui['lbl_key_points'])}</div>"
+                    f"<ul style='margin:0; padding-left:18px; font-size:14px; color:#1e293b; line-height:1.65;'>{kp_items}</ul>"
+                    f"</div>"
+                )
             card_blocks.append(f"""
-  <section id="{html.escape(it['id'])}" style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid {accent_border}; border-radius:10px; padding:16px 18px; margin-bottom:16px; box-shadow:0 2px 6px rgba(15,23,42,0.03);">
+  <div role="region" id="{html.escape(it['id'])}" class="mm-news-card" style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid {accent_border}; border-radius:10px; padding:16px 18px; margin-bottom:16px; box-shadow:0 2px 6px rgba(15,23,42,0.03);">
     <div style="margin-bottom:7px;">
       <span style="display:inline-block; padding:3px 9px; border-radius:5px; background:{badge_bg}; color:{badge_fg}; font-size:11.5px; font-weight:800;">{badge_txt}</span>
     </div>
     <h3 style="margin:0 0 8px 0; padding:0; border:none !important; font-size:18.5px; color:#0f172a; line-height:1.38;">{idx}. {html.escape(heading)}</h3>
-    <p style="margin:0 0 12px 0; font-size:15px; color:#1e293b; line-height:1.75;">{html.escape(summary_p)}</p>
+    <p style="margin:0 0 12px 0; font-size:15px; color:#1e293b; line-height:1.75;">{html.escape(summary_p)}</p>{kp_html}
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:8px;">
       {grid_cells}
     </div>
     {link_btn}
-  </section>""")
+  </div>""")
         return "".join(card_blocks)
 
     sections_html_parts = []
@@ -1633,6 +1842,10 @@ def build_daily_news_html(
 <script type="application/ld+json">{news_schema}</script>
 <script type="application/ld+json">{breadcrumb_schema}</script>
 <script type="application/ld+json">{faq_schema}</script>
+<style>
+  body.dark-mode .mm-news-card, body.dark-mode .mm-kp-box {{ background:#161d28 !important; border-color:#253041 !important; }}
+  body.dark-mode .mm-news-card a[href^="#"], body.dark-mode .mm-kp-box div {{ color:#f3f4f6 !important; }}
+</style>
 <article id="mm-market-news-{uid_short}-{lang_code}" style="font-family: {ui['font_css']}; line-height: 1.82; color: #1e293b;">
   <figure style="text-align:center; margin:0 0 16px 0;">
     <img src="{hero_ph}" alt="{esc_title}" title="{esc_title}" width="1280" height="720" loading="eager" fetchpriority="high" style="width:100%; max-width:820px; height:auto; border-radius:12px; box-shadow:0 4px 16px rgba(15,23,42,0.10);" />
@@ -1727,6 +1940,32 @@ def main():
         daily_state["items"] = (new_items + daily_state["items"])[:MAX_ITEMS_IN_DAILY_POST]
         save_daily_state(daily_state)
 
+    # Backfill details for any already-collected SEBI/RBI/PIB or short PDF filings from earlier runs today
+    enriched_existing = False
+    for _it in daily_state.get("items") or []:
+        if not isinstance(_it, dict) or not _it.get("link"):
+            continue
+        _src = str(_it.get("source") or "")
+        _cur_sum = str(_it.get("raw_summary") or "")
+        _is_reg = (
+            any(k in _src.upper() for k in ("SEBI", "RBI", "PIB"))
+            or _it.get("category") in ("Regulator / Exchange Notice", "Govt Policy & Economy", "Trade Deal & Exports")
+        )
+        _is_short_pdf = str(_it.get("link") or "").lower().endswith(".pdf") and len(_cur_sum) < 180
+        if (_is_reg and len(_cur_sum) < 260) or _is_short_pdf:
+            _enriched = enrich_item_details({
+                "feed_name": _src or "SEBI Official",
+                "scope": "reg" if _is_reg else "stock",
+                "title": _it.get("raw_title", ""),
+                "summary": _cur_sum,
+                "link": _it.get("link", ""),
+            })
+            if len(_enriched) > len(_cur_sum) + 40:
+                _it["raw_summary"] = _enriched
+                enriched_existing = True
+    if enriched_existing:
+        save_daily_state(daily_state)
+
     all_items = daily_state["items"]
     if not all_items:
         print(f"\nℹ️ No material Large/Mid/Small Cap or Regulator/PIB updates found yet for {date_display}.")
@@ -1734,6 +1973,7 @@ def main():
 
     needs_publish = (
         len(new_items) > 0
+        or enriched_existing
         or len(all_items) != int(daily_state.get("last_published_count") or 0)
         or not all(lc in (daily_state.get("published_langs") or []) for lc in ACTIVE_LANGS)
     )
