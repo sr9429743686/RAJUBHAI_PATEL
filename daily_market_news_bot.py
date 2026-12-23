@@ -52,13 +52,15 @@ MAX_NEW_ITEMS_PER_RUN = int(os.environ.get("MAX_NEW_ITEMS_PER_RUN", "18"))
 MAX_ITEMS_IN_DAILY_POST = int(os.environ.get("MAX_ITEMS_IN_DAILY_POST", "24"))
 MAX_FIX_ROUNDS = 3
 
-# Dedicated Standalone Breaking Posts for SEBI & Major Large-Cap Stocks (for Google Discover / Viral Reach)
+# Dedicated Standalone Breaking Posts — ULTRA-SELECTIVE (MAX 1 truly mega story/day across 5 langs!)
+# All other verified stock/SEBI/RBI/PIB updates are merged into the SINGLE All-in-One Daily Market News post.
 ENABLE_STANDALONE_POSTS = os.environ.get("ENABLE_STANDALONE_POSTS", "true").lower() == "true"
-MAX_STANDALONE_POSTS_PER_DAY = int(os.environ.get("MAX_STANDALONE_POSTS_PER_DAY", "3"))
-MAX_STANDALONE_POSTS_PER_RUN = int(os.environ.get("MAX_STANDALONE_POSTS_PER_RUN", "2"))
-STANDALONE_LARGE_CAP_MIN_CR = float(os.environ.get("STANDALONE_LARGE_CAP_MIN_CR", "20000.0"))
-DAILY_LAYOUT_VERSION = 4       # Bump to trigger 1-time clean refresh of today's Daily Round-Up post on re-run
-STANDALONE_LAYOUT_VERSION = 4  # Bump to trigger 1-time clean refresh of today's Standalone post on re-run
+MAX_STANDALONE_POSTS_PER_DAY = int(os.environ.get("MAX_STANDALONE_POSTS_PER_DAY", "1"))
+MAX_STANDALONE_POSTS_PER_RUN = int(os.environ.get("MAX_STANDALONE_POSTS_PER_RUN", "1"))
+STANDALONE_LARGE_CAP_MIN_CR = float(os.environ.get("STANDALONE_LARGE_CAP_MIN_CR", "25000.0"))
+STANDALONE_MIN_DEAL_CR = float(os.environ.get("STANDALONE_MIN_DEAL_CR", "500.0"))
+DAILY_LAYOUT_VERSION = 5       # Bump to trigger 1-time clean refresh of today's Daily Round-Up post on re-run
+STANDALONE_LAYOUT_VERSION = 5  # Bump to trigger 1-time clean refresh of today's Standalone post on re-run
 FORCE_REFRESH = os.environ.get("FORCE_REFRESH", "false").lower() == "true"
 FORCE_NEW_SLUG = os.environ.get("FORCE_NEW_SLUG", "false").lower() == "true"
 
@@ -86,8 +88,11 @@ MIXED_SCRIPT_WORD_RE = re.compile(r"\S*(?:[A-Za-z][\u0900-\u0CFF]|[\u0900-\u0CFF
 ROBOTIC_TITLE_RE = re.compile(
     r"(\boverhaul\b|\binspection\s+findings\b|\brules?\s+updated\b|\bkey\s+decisions?\s+taken\b|"
     r":\s*market\s+news\b|:\s*key\s+updates\b|\bmarket\s+updates\s+today\b|"
-    r"\bcomprehensive\s+review\b|\badjudication\s+order:|"
-    r"વિગતવાર\s+આદેશ|મહત્વપૂર્ણ\s+નિર્ણયો\s+જાહેર|विस्तृत\s+आदेश|अहम\s+फैसले\s+जारी)",
+    r"\bcomprehensive\s+review\b|\badjudication\s+order:|\bbuy-?up\b|"
+    r"\bunder\s+sebi\s+(?:rules?|norms?|regulations?)\b|\bdiscloses?\s+stake\s+shift\b|\bstake\s+shift\b|"
+    r"\bin\s+promoter\s+buy-?up\b|\bkey\s+market\s+moves\b|"
+    r"વિગતવાર\s+આદેશ|મહત્વપૂર્ણ\s+નિર્ણયો\s+જાહેર|SEBI\s+ના\s+નિયમો\s+હેઠળ|"
+    r"विस्तृत\s+आदेश|अहम\s+फैसले\s+जारी|SEBI\s+नियमों\s+के\s+तहत)",
     flags=re.I,
 )
 ROBOTIC_META_RE = re.compile(
@@ -230,25 +235,57 @@ NEGATIVE_SIGNAL_RE = re.compile(
     flags=re.I,
 )
 
-STANDALONE_SEBI_MAJOR_RE = re.compile(
+# Routine SEBI notices that should NOT even clutter the Daily Round-Up (non-market-wide admin/small notices)
+SEBI_ROUTINE_ADMIN_NOISE_RE = re.compile(
     r"\b("
-    r"board\s+meeting|press\s+release|circular|amendment|consultation\s+paper|framework|"
-    r"guidelines|relaxation|ipo|drhp|rhp|mutual\s+fund|ter\b|f&o|futures\s+and\s+options|"
-    r"margin|settlement|t\+0|demat|kyc|broker|algo|investor|lodr|icdr|penalty|adjudication|"
-    r"order\s+in\s+the\s+matter|directions|restrain|ban|suspend|fpi|etf|buyback|delisting"
+    r"mock\s+trading|holiday|scheduled\s+maintenance|informal\s+guidance|"
+    r"recovery\s+certificate|corrigendum\s+to\s+tender|tender\s+notice|recruitment|"
+    r"internship|empane?lment|list\s+of\s+debarred|public\s+notice\s+for\s+sale\s+of\s+propert|"
+    r"e-?auction\s+notice|caution\s+notice\s+regarding\s+unregistered|investor\s+awareness\s+program|"
+    r"settlement\s+order\s+in\s+respect\s+of|adjudication\s+order\s+in\s+the\s+matter\s+of\s+inspection|"
+    r"adjudication\s+order\s+in\s+respect\s+of|order\s+in\s+the\s+matter\s+of\s+front\s+running"
     r")\b",
     flags=re.I,
 )
 
-STANDALONE_BIG_STOCK_RE = re.compile(
+# Standalone SEBI: ONLY market-wide retail/investor blockbusters (Board Meetings & major IPO/MF/F&O/Demat rule changes)
+STANDALONE_SEBI_MEGA_RE = re.compile(
     r"\b("
-    r"work\s+order|purchase\s+order|epc\s+contract|letter\s+of\s+award|\bloa\b|l1\s+bidder|bagged|awarded|"
-    r"bonus\s+issue|stock\s+split|sub-?division|buyback|special\s+dividend|dividend|"
-    r"merger|demerger|amalgamation|acquisition|acquire|takeover|joint\s+venture|strategic\s+partnership|"
-    r"qip|qualified\s+institutional|rights\s+issue|fund\s+rais(?:ing|e)|"
-    r"financial\s+results?|quarterly\s+results?|usfda|drug\s+approval|capacity\s+expansion|new\s+plant|"
-    r"sebi\s+order|penalty|fine\s+imposed|tax\s+demand|gst\s+demand|nclt|court\s+order|"
-    r"promoter\s+(?:stake|buy|sell|acquir|dispos)|bulk\s+deal|block\s+deal|open\s+offer|delisting"
+    r"board\s+meeting|sebi\s+board\s+(?:approves?|clears?|decides?|decisions?)|"
+    r"sme\s+ipo|ipo\s+(?:rules?|norms?|framework|allotment|timeline|price\s+band)|"
+    r"mutual\s+fund\s+(?:ter|expense\s+ratio|rules?|norms?|framework|categorisation)|"
+    r"f&o\s+(?:rules?|norms?|lot\s+size|expiry|margin|framework)|futures\s+and\s+options\s+(?:rules?|norms?|framework)|"
+    r"t\+0\s+settlement|instant\s+settlement|upi\s+block|asba\s+for\s+secondary|"
+    r"fpi\s+(?:disclosure|rules?|norms?|framework)|gold\s+etf|silver\s+etf"
+    r")\b",
+    flags=re.I,
+)
+
+STANDALONE_SEBI_BLOCK_RE = re.compile(
+    r"\b("
+    r"adjudication\s+order|inspection|recovery\s+certificate|settlement\s+order|"
+    r"show\s+cause|warning\s+letter|informal\s+guidance|consultation\s+paper|"
+    r"draft\s+circular|public\s+comments|tender|recruitment|e-?auction|"
+    r"cancellation\s+of\s+certificate|suspension\s+of\s+certificate|broker\s+registration|"
+    r"extension\s+of\s+timeline|corrigendum|addendum|clarification\s+on\s+reporting"
+    r")\b",
+    flags=re.I,
+)
+
+# Standalone Large-Cap Stocks: ONLY truly mega investor catalysts (Bonus, Split, Buyback, Mega M&A, Mega Order >= ₹500 Cr, USFDA, Mega Results)
+STANDALONE_MEGA_CORPORATE_RE = re.compile(
+    r"\b("
+    r"bonus\s+issue|stock\s+split|sub-?division\s+of\s+(?:equity\s+)?shares|share\s+buyback|\bbuyback\b|"
+    r"merger|demerger|amalgamation|scheme\s+of\s+arrangement|open\s+offer|delisting|"
+    r"usfda\s+(?:approval|final\s+approval|warning\s+letter|import\s+alert|oai)"
+    r")\b",
+    flags=re.I,
+)
+
+STANDALONE_VALUE_TRIGGER_RE = re.compile(
+    r"\b("
+    r"work\s+order|purchase\s+order|epc\s+contract|letter\s+of\s+award|\bloa\b|bagged|awarded|"
+    r"acquisition|acquire|takeover|joint\s+venture|prepayment|debt\s+repayment|capex|expansion|qip|rights\s+issue"
     r")\b",
     flags=re.I,
 )
@@ -257,7 +294,13 @@ STANDALONE_TRIVIAL_STOCK_RE = re.compile(
     r"\b("
     r"esop|esos|employee\s+stock|allotment\s+of\s+(?:equity\s+)?shares\s+under\s+esop|"
     r"commercial\s+paper|ncd|non-?convertible\s+debenture|redemption\s+of\s+debenture|"
-    r"interest\s+payment|record\s+date\s+for\s+interest|credit\s+rating\s+reaffirm"
+    r"interest\s+payment|record\s+date\s+for\s+interest|credit\s+rating\s+reaffirm|"
+    r"regulation\s+29|regulation\s+31|reg\.?\s*29|reg\.?\s*31|sast\s+regulations?|"
+    r"pledge|encumbrance|release\s+of\s+pledge|creation\s+of\s+pledge|invocation\s+of\s+pledge|"
+    r"inter-?se\s+transfer|promoter\s+(?:buy|sell|acquir|dispos|stake\s+change|open\s+market)|"
+    r"insider\s+trading|pit\s+regulations?|continual\s+disclosure|substantial\s+acquisition|"
+    r"gst\s+order|gst\s+demand|tax\s+demand|penalty\s+of\s+rs\.?\s*\d+\s*(?:lakh|thousand)|"
+    r"routine\s+dividend|interim\s+dividend\s+record\s+date|board\s+meeting\s+intimation"
     r")\b",
     flags=re.I,
 )
@@ -293,6 +336,7 @@ BANNED_AI_AND_SEBI_PHRASES = [
     "नियामक निकाय द्वारा", "एक्सचेंज को सूचित किया है कि", "विश्वसनीय सूत्रों", "महत्वपूर्ण मील का पत्थर",
     "முடிவாக கூறினால்", "குறிப்பிடத்தக்கது என்னவென்றால்",
     "ముగింపులో", "గమనించదగిన విషయం ఏమిటంటే",
+    "buyup", "buy-up", "under sebi rules", "under sebi norms", "discloses stake shift",
 ]
 
 AUTO_CLEAN_PATTERNS = [
@@ -482,18 +526,24 @@ STRICT 100% HUMAN-WRITTEN + GOOGLE DISCOVER, GOOGLE NEWS & SEARCH RANKING RULES:
    - Start sentence 1 straight with the concrete news (exact company name, ₹ figure, IPO/SEBI/RBI/PIB move). NEVER start with "Today the Indian stock market saw..." or "આજે શેરબજારમાં ઘણા મહત્વના સમાચાર..." or "आज शेयर बाजार में...".
    - Mix short 8-12 word sentences with 16-22 word factual sentences so the rhythm reads naturally like a human writer.
    - Vary openings across cards — NEVER start two consecutive news briefs with the same opening phrase!
-2. HUMAN NEWSPAPER HEADLINE & META DESCRIPTION RULE (ZERO BOT TEMPLATES!):
-   - Write `seo_title` like a real Mint / Economic Times / Divya Bhaskar / Dainik Bhaskar copy editor using an ACTIVE VERB + CONCRETE NUMBER/EVENT.
-   - STRICTLY BANNED robotic title patterns: NEVER write "Topic: A, B & C Updated", ": Market News (date)", "Overhaul", "Inspection Findings", "Key Decisions Taken", or "Rules Updated".
+2. HUMAN NEWSPAPER HEADLINE, META & FACTUAL ACCURACY RULE (ZERO BOT FEEL!):
+   - Write `seo_title` like a real Mint / Economic Times / Divya Bhaskar / Dainik Bhaskar editor using an ACTIVE VERB + CONCRETE NUMBER/EVENT.
+   - LISTED COMPANY NAME FIRST: ALWAYS lead with the popular **listed company name** (and popular brand name if widely known, e.g. `OYO (Oravel Stays)`, `HFCL`, `Paytm`) — NEVER lead with an obscure promoter holding company like "MNV Alliances" or "RA Hospitality"!
+   - SHORT DATE ONLY: In daily round-up titles, use short date format like `(23 Dec)` — NEVER `(23 Dec 2026)`.
+   - STRICT FACTUAL ACCURACY ON FILINGS:
+     * NEVER call a SEBI Regulation 31 pledge/encumbrance filing a "stake shift" or "share purchase/sale" — state accurately that it is a pledge/encumbrance disclosure.
+     * NEVER invent awkward AI words like "Promoter Buyup" (write "Promoter Open-Market Buy" or "Stake Hike") or filler like "Under SEBI Rules" / "Under SEBI Norms".
+   - STRICTLY BANNED robotic title patterns: NEVER write "Topic: A, B & C Updated", ": Market News", "Overhaul", "Inspection Findings", "Key Decisions Taken", "Rules Updated", "Buyup", "Stake Shift", or "Under SEBI Rules".
    - GOOD Standalone Examples:
      * EN: "SEBI Cuts SME IPO Min Bid to ₹1 Lakh and Allows 1-Share Lots"
+     * EN: "Tata Motors Clears 1:1 Demerger Plan for Commercial Vehicles Business"
      * GU: "SME IPO માં હવે ₹1 લાખની નવી મર્યાદા અને 1 શેરનો લોટ, SEBI ના મોટા ફેરફારો"
      * HI: "SME IPO में अब ₹1 लाख की न्यूनतम बोली और 1 शेयर का लॉट, SEBI के बड़े फैसले"
    - GOOD Daily Round-Up Examples:
-     * EN: "Paytm Clears ₹11 Cr New Unit, Top NSE/BSE Filings & Key Market Moves (22 Dec)"
-     * GU: "Paytm ની ₹11 કરોડની નવી કંપની, મોટા કોર્પોરેટ નિર્ણયો અને આજના મુખ્ય અપડેટ્સ (22 Dec)"
-     * HI: "Paytm की ₹11 करोड़ की नई कंपनी, बड़े कॉर्पोरेट ऐलान और आज के प्रमुख अपडेट्स (22 Dec)"
-   - `meta_description` MUST read like a crisp newspaper deck/standfirst containing 1-2 exact numbers or concrete facts — NEVER write "SEBI has released a detailed order...", "Read full details...", "In this post...", or vague words like "comprehensive", "various", "multiple discrepancies".
+     * EN: "OYO (Oravel Stays) Debt Prepayment, HFCL Promoter Buy & BSE Listings (23 Dec)"
+     * GU: "OYO (Oravel Stays) નો દેવું ચૂકવવાનો પ્લાન, HFCL પ્રમોટર ખરીદી અને આજના મુખ્ય અપડેટ્સ (23 Dec)"
+     * HI: "OYO (Oravel Stays) का कर्ज भुगतान प्लान, HFCL प्रमोटर खरीदारी और आज के बड़े अपडेट्स (23 Dec)"
+   - `meta_description` MUST read like a crisp, human 1-sentence newspaper standfirst with 1-2 exact verified numbers or decisions — NEVER write "SEBI has released a detailed order...", "Read full details...", "In this post...", or vague filler like "comprehensive", "various", "multiple discrepancies".
 3. GOOGLE SEARCH & TRENDS INTENT COVERAGE:
    - Weave the verified live investor search keywords provided below naturally into the title, opening lead, and FAQs — ZERO keyword stuffing.
    - Answer the exact practical question an investor asks ("What happened? What is the exact number/date? Which exchange/regulator issued it?").
@@ -1514,7 +1564,9 @@ def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: l
         elif scope == "reg":
             is_sebi_feed = "sebi" in str(entry.get("feed_name") or "").lower()
             if is_sebi_feed:
-                if re.search(r"\b(mock\s+trading|holiday|scheduled\s+maintenance)\b", blob, flags=re.I):
+                # Skip routine SEBI admin/inspection/settlement/tender notices — keep only genuinely investor-relevant SEBI circulars, board meetings & major orders!
+                if SEBI_ROUTINE_ADMIN_NOISE_RE.search(blob) or not REG_HIGH_IMPACT_RE.search(blob):
+                    mark_item_seen(conn, uid, today_str, title, link_key=link_key, title_fp=title_fp)
                     continue
             else:
                 if REG_ROUTINE_NOISE_RE.search(blob) or not REG_HIGH_IMPACT_RE.search(blob):
@@ -1744,6 +1796,7 @@ def validate_discover_and_human_quality(draft: dict, lang_code: str, items: list
 
 def generate_market_digest_lang(items: list[dict], lang_code: str, date_display: str, trending_kws: list[str]) -> dict:
     lname = LANG_UI[lang_code]["name"]
+    short_date_display = re.sub(r"\s+20\d{2}$", "", str(date_display or "").strip())
     compact = [
         {
             "id": it["id"],
@@ -1780,7 +1833,7 @@ VERIFIED OFFICIAL UPDATES FOR TODAY ({len(items)} ITEMS FROM NSE, BSE, SEBI, RBI
 {json.dumps(compact, ensure_ascii=False, indent=2)}
 
 REQUIREMENTS:
-1. `seo_title`: Natural, human newspaper round-up headline in {lname} (42-78 chars EN / 40-88 chars Indic) leading with the top 2 concrete corporate/market moves + ({date_display}) — e.g., "Paytm Clears ₹11 Cr New Unit, Top NSE/BSE Filings & Key Stock Moves ({date_display})". NEVER start with "SEBI Board Meeting:" (to avoid cannibalizing SEBI standalone posts) and NEVER end with robotic ": Market News" or "Updates Today".
+1. `seo_title`: Natural, human newspaper round-up headline in {lname} (42-76 chars EN / 40-86 chars Indic) leading with the top 2-3 **listed company / regulator names** + concrete event + short date `({short_date_display})` (NO year like 2026 in the title!) — e.g., "OYO (Oravel Stays) Debt Prepayment, HFCL Promoter Buy & BSE Listings ({short_date_display})". NEVER lead with obscure promoter entity names, NEVER start with "SEBI Board Meeting:", and NEVER use robotic words like "Buyup", "Stake Shift", "Under SEBI Rules", or ": Market News".
 2. `meta_description`: ONE crisp, natural newsroom summary sentence (110-148 chars) in {lname} naming 2-3 real companies/regulators and exact figures — ZERO robotic filler like "Read all latest updates" or "in this article".
 3. `intro_paragraph`: Crisp 2-3 sentence human lead starting straight with the #1 headline development.
 4. `key_highlights`: 3 to 4 crisp 1-line bullet takeaways covering the biggest updates today (helps mobile/Discover readers scan fast).
@@ -2173,11 +2226,48 @@ def build_daily_news_html(
 # ==============================================================================
 # 9B. STANDALONE BREAKING NEWS ENGINE (SEBI & MAJOR LARGE-CAP STOCKS)
 # ==============================================================================
+def _extract_max_inr_crore(text: str) -> float:
+    """Extracts the largest explicit ₹ Crore / Million / USD Million value mentioned in a filing."""
+    s = str(text or "")
+    best = 0.0
+    for m in re.finditer(r"(?:₹|rs\.?|inr)\s*([0-9,]+(?:\.[0-9]+)?)\s*(crores?|cr\b|billions?|bn\b|millions?|mn\b)", s, flags=re.I):
+        try:
+            val = float(m.group(1).replace(",", ""))
+            unit = m.group(2).lower()
+            if "billion" in unit or unit == "bn":
+                cr = val * 100.0
+            elif "million" in unit or unit == "mn":
+                cr = val / 10.0
+            else:
+                cr = val
+            if cr > best:
+                best = cr
+        except Exception:
+            continue
+    for m in re.finditer(r"(?:usd|\$)\s*([0-9,]+(?:\.[0-9]+)?)\s*(million|mn|billion|bn)", s, flags=re.I):
+        try:
+            val = float(m.group(1).replace(",", ""))
+            unit = m.group(2).lower()
+            cr = val * (8400.0 if ("billion" in unit or unit == "bn") else 8.4)
+            if cr > best:
+                best = cr
+        except Exception:
+            continue
+    return round(best, 2)
+
+
 def is_standalone_worthy(item: dict) -> tuple[bool, str, int]:
     """
-    Determines whether a verified news item deserves its own dedicated standalone 5-language post
-    (for higher Google Discover, Google News & Search CTR).
-    Returns (eligible, kind, score) where kind is 'sebi' or 'large_cap'.
+    ULTRA-STRICT STANDALONE NEWSROOM GATE (Prevents posting spam across 5 languages!):
+    ONLY approves a dedicated standalone 5-language post for truly blockbuster market-wide events:
+      1) SEBI: ONLY SEBI Board Meeting decisions OR major retail-wide IPO/SME IPO/MF/F&O/Settlement overhauls.
+         All routine SEBI notices, adjudication/inspection orders, consultation papers, and minor circulars
+         are BLOCKED from standalone (handled inside the single Daily Round-Up post only).
+      2) Large-Cap Stocks (>= ₹25,000 Cr): ONLY mega corporate catalysts — Bonus, Stock Split, Buyback,
+         Merger/Demerger, USFDA approval/warning, Mega Order/Deal/Prepayment >= ₹500 Cr, or Q1-Q4 Results
+         of ₹50,000+ Cr giants.
+         ALL promoter open-market buy/sell, Reg 29/Reg 31 pledge/encumbrance disclosures, routine tax/GST notices,
+         and small filings stay strictly inside the single Daily All-in-One post!
     """
     if not isinstance(item, dict):
         return False, "", 0
@@ -2187,39 +2277,37 @@ def is_standalone_worthy(item: dict) -> tuple[bool, str, int]:
     raw_summary = str(item.get("raw_summary") or "").strip()
     cap_label = str(item.get("cap_label") or "").strip()
     mcap_cr = float(item.get("market_cap_cr") or 0.0)
-    blob = f"{entity} {raw_title} {raw_summary[:800]}"
+    blob = f"{entity} {raw_title} {raw_summary[:1200]}"
 
-    # 1. SEBI Official major updates (Board Meetings, Market-Wide Circulars, Rule Changes, IPO/MF/F&O norms)
-    #    Skip routine broker-inspection adjudication orders so they stay in the daily round-up instead of taking a standalone slot!
+    # 1. SEBI Official: ONLY genuine market-wide retail/investor blockbusters (Board Meetings & major IPO/MF/F&O frameworks)
     if "sebi" in src or entity.upper() == "SEBI":
-        if re.search(r"\b(mock\s+trading|holiday|scheduled\s+maintenance)\b", blob, flags=re.I):
+        if SEBI_ROUTINE_ADMIN_NOISE_RE.search(blob) or STANDALONE_SEBI_BLOCK_RE.search(blob):
             return False, "", 0
-        is_routine_adjudication = bool(
-            re.search(r"\b(adjudication\s+order|order\s+in\s+the\s+matter\s+of\s+inspection|recovery\s+certificate|settlement\s+order)\b", blob, flags=re.I)
-            and not re.search(r"\b(board\s+meeting|circular|consultation\s+paper|amendment\s+to\s+sebi|framework)\b", blob, flags=re.I)
-        )
-        if is_routine_adjudication:
-            return False, "", 0
-        if STANDALONE_SEBI_MAJOR_RE.search(blob) or len(raw_summary) >= 220:
-            score = 120
-            if re.search(r"\b(board\s+meeting|ipo|mutual\s+fund|f&o|margin|circular|amendment)\b", blob, flags=re.I):
-                score += 25
+        if STANDALONE_SEBI_MEGA_RE.search(blob):
+            score = 135
+            if re.search(r"\bboard\s+meeting\b", blob, flags=re.I):
+                score += 30
             return True, "sebi", score
         return False, "", 0
 
-    # 2. Major Large-Cap Stocks (>= ₹20,000 Cr) with material triggers (Orders, Bonus, Split, Buyback, M&A, Results, USFDA, Penalties)
-    if cap_label == "Large Cap" or mcap_cr >= STANDALONE_LARGE_CAP_MIN_CR:
-        if STANDALONE_TRIVIAL_STOCK_RE.search(blob):
+    # 2. Major Large-Cap Stocks (>= ₹25,000 Cr): STRICTLY block routine promoter/pledge/Reg 29/Reg 31/minor filings
+    if mcap_cr >= STANDALONE_LARGE_CAP_MIN_CR or (cap_label == "Large Cap" and mcap_cr == 0):
+        # Always block routine promoter/pledge/SAST/tax/ESOP/NCD disclosures from taking a standalone post!
+        if STANDALONE_TRIVIAL_STOCK_RE.search(blob) or "insider" in src or "shareholding" in src:
             return False, "", 0
-        if STANDALONE_BIG_STOCK_RE.search(blob):
-            score = 95
-            if mcap_cr >= 100000:
-                score += 15
-            elif mcap_cr >= 50000:
-                score += 8
-            if re.search(r"\b(bonus|split|buyback|merger|demerger|acquisition|work\s+order|results|usfda|sebi\s+order)\b", blob, flags=re.I):
-                score += 10
+        # Tier A: Unmistakably major corporate events (Bonus, Split, Buyback, Merger/Demerger, USFDA)
+        if STANDALONE_MEGA_CORPORATE_RE.search(blob):
+            score = 115 + (15 if mcap_cr >= 100000 else (8 if mcap_cr >= 50000 else 0))
             return True, "large_cap", score
+        # Tier B: High-value Orders / Acquisitions / Debt Prepayment / Capex — MUST be >= ₹500 Cr!
+        if STANDALONE_VALUE_TRIGGER_RE.search(blob):
+            deal_cr = _extract_max_inr_crore(blob)
+            if deal_cr >= STANDALONE_MIN_DEAL_CR:
+                score = 105 + (15 if deal_cr >= 2000 else 5) + (10 if mcap_cr >= 100000 else 0)
+                return True, "large_cap", score
+        # Tier C: Quarterly Results ONLY for Nifty/Sensex giants (>= ₹50,000 Cr)
+        if mcap_cr >= 50000.0 and re.search(r"\b(financial\s+results?|quarterly\s+results?)\b", blob, flags=re.I):
+            return True, "large_cap", 102
 
     return False, "", 0
 
@@ -2422,7 +2510,7 @@ REQUIREMENTS:
 1. `seo_title`: Crisp, human newspaper headline in {lname} (42-76 chars EN / 42-86 chars Indic) with an ACTIVE VERB and the biggest exact number/change. NEVER use bot templates like "X: Y & Z Updated", "Overhaul", "Inspection Findings", or "Key Decisions Taken".
 2. `url_slug`: (English lowercase hyphenated slug, 3-5 core topic words ONLY, NO date/year/filler like 'key'/'taken'/'matter'/'decisions'/'updates' — e.g., `sebi-sme-ipo-1-lakh-fpi-rules` or `paytm-new-financial-services-unit`).
 3. `meta_description`: ONE crisp newsroom standfirst sentence (110-148 chars) in {lname} stating 1-2 concrete verified numbers/rules directly — NEVER write "SEBI has released a detailed...", "comprehensive", or "in this post".
-3. `intro_paragraph`: Crisp 2-3 sentence journalist lead starting straight with what happened and why it matters.
+4. `intro_paragraph`: Crisp 2-3 sentence journalist lead starting straight with what happened and why it matters.
 4. `key_highlights`: 4 to 6 crisp 1-line factual bullet points covering the top concrete numbers, rules, and decisions from ACROSS the full `raw_summary` (so a mobile reader gets the complete picture in 15 seconds).
 5. `sections`: 3 to 6 focused sub-sections (`heading` + `body` of 3-5 crisp, natural human-written sentences each):
    - If the SEBI/regulator press release has multiple major agenda decisions (like Board Meeting items A–H), write 4 to 6 clear sub-sections grouping and covering ALL major decisions cleanly with concrete numbers! For a single corporate filing, 3 focused sub-sections are ideal.
