@@ -52,6 +52,11 @@ jobs:
           MIN_MARKET_CAP_CR: "500"
           MAX_NEW_ITEMS_PER_RUN: "18"
           MAX_ITEMS_IN_DAILY_POST: "24"
+          ENABLE_STANDALONE_POSTS: "true"
+          MAX_STANDALONE_POSTS_PER_DAY: "1"
+          MAX_STANDALONE_POSTS_PER_RUN: "1"
+          STANDALONE_LARGE_CAP_MIN_CR: "25000"
+          STANDALONE_MIN_DEAL_CR: "500"
           POST_TO_WEBSITE: "true"
         run: |
           if [ -f "daily_market_news_bot.py" ]; then
