@@ -1,12 +1,6 @@
 name: Daily All-in-One Stock Market News Bot (5 Languages)
 
 on:
-  schedule:
-    # Mon-Fri (IST): 9:20 AM, 1:00 PM, 4:30 PM, 7:45 PM
-    - cron: '50 3 * * 1-5'
-    - cron: '30 7 * * 1-5'
-    - cron: '0 11 * * 1-5'
-    - cron: '15 14 * * 1-5'
   workflow_dispatch:
 
 permissions:
