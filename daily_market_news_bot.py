@@ -177,7 +177,8 @@ STOCK_ROUTINE_NOISE_RE = re.compile(
     r"compliance\s+certificate|investor\s+complaints|corporate\s+governance\s+report|"
     r"audio\s+recording|video\s+recording|transcript\s+of|analyst\s+meet|investor\s+meet|"
     r"schedule\s+of\s+analyst|intimation\s+of\s+schedule|iepf|unclaimed\s+dividend|"
-    r"re-?lodgement|change\s+of\s+address|change\s+of\s+rta|sme\s+ipo|emerge\s+platform"
+    r"re-?lodgement|change\s+of\s+address|change\s+of\s+rta|sme\s+ipo|emerge\s+platform|"
+    r"\bxbrl\b|xbrl\s+(?:filing|format|module|submission|utility)|submission\s+in\s+xbrl"
     r")\b",
     flags=re.I,
 )
@@ -300,7 +301,8 @@ STANDALONE_TRIVIAL_STOCK_RE = re.compile(
     r"inter-?se\s+transfer|promoter\s+(?:buy|sell|acquir|dispos|stake\s+change|open\s+market)|"
     r"insider\s+trading|pit\s+regulations?|continual\s+disclosure|substantial\s+acquisition|"
     r"gst\s+order|gst\s+demand|tax\s+demand|penalty\s+of\s+rs\.?\s*\d+\s*(?:lakh|thousand)|"
-    r"routine\s+dividend|interim\s+dividend\s+record\s+date|board\s+meeting\s+intimation"
+    r"routine\s+dividend|interim\s+dividend\s+record\s+date|board\s+meeting\s+intimation|"
+    r"\bxbrl\b|xbrl\s+(?:filing|format|module|submission)"
     r")\b",
     flags=re.I,
 )
@@ -337,6 +339,9 @@ BANNED_AI_AND_SEBI_PHRASES = [
     "முடிவாக கூறினால்", "குறிப்பிடத்தக்கது என்னவென்றால்",
     "ముగింపులో", "గమనించదగిన విషయం ఏమిటంటే",
     "buyup", "buy-up", "under sebi rules", "under sebi norms", "discloses stake shift",
+    "xbrl", "xbrl module", "xbrl format", "xbrl મોડ્યુલ", "xbrl ફોર્મેટ", "xbrl मॉड्यूल", "xbrl फॉर्मेट",
+    "પારદર્શિતા જાળવવાના હેતુથી", "નિયમનકારી અને કાનૂની માર્ગદર્શિકા", "માહિતી સુપરત કરી છે",
+    "पारदर्शिता बनाए रखने के उद्देश्य से", "नियामक और कानूनी दिशानिर्देशों के अनुसार",
 ]
 
 AUTO_CLEAN_PATTERNS = [
@@ -567,6 +572,9 @@ STRICT 100% HUMAN-WRITTEN + GOOGLE DISCOVER, GOOGLE NEWS & SEARCH RANKING RULES:
      * Hindi: "SEBI की बोर्ड बैठक में निवेशकों के लिए क्या बड़े फैसले हुए?" / "इस बड़े ऑर्डर के बाद कंपनी की स्थिति में क्या नया है?"
      * English: "What Did SEBI Decide at Its Board Meeting Today?" / "Why Did the Regulator Pull Up This Listed Firm?"
    - Strictly factual questions ONLY — ZERO clickbait ("Shocking!", "Will share double?") and ZERO buy/sell calls.
+7. ZERO TECHNICAL FILING JARGON (NO XBRL / NO ROBOTIC TRANSPARENCY FILLER):
+   - NEVER mention "XBRL", "XBRL module", "XBRL format", "submitted in XBRL", or hollow filler like "for maintaining transparency under stock market rules" / "પારદર્શિતા જાળવવાના હેતુથી" / "નિયમનકારી અને કાનૂની માર્ગદર્શિકા મુજબ".
+   - Always attribute naturally like a real newspaper: "કંપનીએ BSE/NSE ને જણાવ્યું છે કે..." / "कंपनी ने BSE/NSE को बताया कि..." / "In a BSE/NSE filing, the company said...".
 """.strip()
 
 
@@ -1980,18 +1988,18 @@ def build_daily_news_html(
         ],
     }, ensure_ascii=False)
 
-    faq_schema = json.dumps({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": re.sub(r"^(?:Q|પ્ર|प्र|கே|ప్ర)\s*[:：]\s*", "", str(f.get("q", "")).strip(), flags=re.I),
-                "acceptedAnswer": {"@type": "Answer", "text": str(f.get("a", "")).strip()},
-            }
-            for f in faqs if isinstance(f, dict) and f.get("q") and f.get("a")
-        ],
-    }, ensure_ascii=False)
+    valid_faq_entities = [
+        {
+            "@type": "Question",
+            "name": re.sub(r"^(?:Q|પ્ર|प्र|கே|ప్ర)\s*[:：]\s*", "", str(f.get("q", "")).strip(), flags=re.I),
+            "acceptedAnswer": {"@type": "Answer", "text": str(f.get("a", "")).strip()},
+        }
+        for f in faqs if isinstance(f, dict) and str(f.get("q") or "").strip() and str(f.get("a") or "").strip()
+    ]
+    faq_schema_tag = (
+        f'<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": valid_faq_entities}, ensure_ascii=False)}</script>'
+        if valid_faq_entities else ""
+    )
 
     lang_links = []
     for lc in ACTIVE_LANGS:
@@ -2165,7 +2173,7 @@ def build_daily_news_html(
     return f"""
 <script type="application/ld+json">{news_schema}</script>
 <script type="application/ld+json">{breadcrumb_schema}</script>
-<script type="application/ld+json">{faq_schema}</script>
+{faq_schema_tag}
 <style>
   body.dark-mode .mm-news-card, body.dark-mode .mm-kp-box {{ background:#161d28 !important; border-color:#253041 !important; }}
   body.dark-mode .mm-news-card a[href^="#"], body.dark-mode .mm-kp-box div {{ color:#f3f4f6 !important; }}
@@ -2202,10 +2210,7 @@ def build_daily_news_html(
     </table>
   </div>
   {grouped_sections_html}
-  <div style="margin:26px 0 18px 0;">
-    <h2 style="color:#0f172a; font-size:20px; margin:0 0 12px 0; border-left:4px solid #b91c1c; padding-left:10px;">{html.escape(ui['faq_title'])}</h2>
-    {faq_cards}
-  </div>
+  {f'<div style="margin:26px 0 18px 0;"><h2 style="color:#0f172a; font-size:20px; margin:0 0 12px 0; border-left:4px solid #b91c1c; padding-left:10px;">{html.escape(ui["faq_title"])}</h2>{faq_cards}</div>' if faq_cards else ''}
   <div style="margin-top:24px; padding:16px 18px; background:#fffafa; border:1px solid #fecaca; border-left:4px solid #b91c1c; border-radius:8px;">
     <div style="font-size:16px; font-weight:800; color:#0f172a; margin-bottom:10px;">{html.escape(ui['also_read'])}</div>
     <ul style="margin:0; padding-left:20px; line-height:1.75;">
@@ -2697,18 +2702,18 @@ def build_standalone_article_html(
         ],
     }, ensure_ascii=False)
 
-    faq_schema = json.dumps({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": re.sub(r"^(?:Q|પ્ર|प्र|கே|ప్ర)\s*[:：]\s*", "", str(f.get("q", "")).strip(), flags=re.I),
-                "acceptedAnswer": {"@type": "Answer", "text": str(f.get("a", "")).strip()},
-            }
-            for f in faqs if isinstance(f, dict) and f.get("q") and f.get("a")
-        ],
-    }, ensure_ascii=False)
+    valid_faq_entities = [
+        {
+            "@type": "Question",
+            "name": re.sub(r"^(?:Q|પ્ર|प्र|கே|ప్ర)\s*[:：]\s*", "", str(f.get("q", "")).strip(), flags=re.I),
+            "acceptedAnswer": {"@type": "Answer", "text": str(f.get("a", "")).strip()},
+        }
+        for f in faqs if isinstance(f, dict) and str(f.get("q") or "").strip() and str(f.get("a") or "").strip()
+    ]
+    faq_schema_tag = (
+        f'<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": valid_faq_entities}, ensure_ascii=False)}</script>'
+        if valid_faq_entities else ""
+    )
 
     lang_links = []
     for lc in ACTIVE_LANGS:
@@ -2793,7 +2798,7 @@ def build_standalone_article_html(
     return f"""
 <script type="application/ld+json">{news_schema}</script>
 <script type="application/ld+json">{breadcrumb_schema}</script>
-<script type="application/ld+json">{faq_schema}</script>
+{faq_schema_tag}
 <style>
   body.dark-mode .mm-kp-box {{ background:#161d28 !important; border-color:#253041 !important; }}
   body.dark-mode .mm-kp-box div, body.dark-mode .mm-kp-box strong {{ color:#f3f4f6 !important; }}
@@ -2814,10 +2819,7 @@ def build_standalone_article_html(
   {sections_html}
   {impact_html}
   {filing_btn_html}
-  <div style="margin:26px 0 18px 0;">
-    <h2 style="color:#0f172a; font-size:20px; margin:0 0 12px 0; border-left:4px solid {accent_col}; padding-left:10px;">{html.escape(ui['faq_title'])}</h2>
-    {faq_cards}
-  </div>
+  {f'<div style="margin:26px 0 18px 0;"><h2 style="color:#0f172a; font-size:20px; margin:0 0 12px 0; border-left:4px solid {accent_col}; padding-left:10px;">{html.escape(ui["faq_title"])}</h2>{faq_cards}</div>' if faq_cards else ''}
   <div style="margin-top:24px; padding:16px 18px; background:#fffafa; border:1px solid #fecaca; border-left:4px solid #b91c1c; border-radius:8px;">
     <div style="font-size:16px; font-weight:800; color:#0f172a; margin-bottom:10px;">{html.escape(ui['also_read'])}</div>
     <ul style="margin:0; padding-left:20px; line-height:1.75;">
