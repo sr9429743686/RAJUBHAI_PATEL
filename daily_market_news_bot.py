@@ -46,10 +46,13 @@ ACTIVE_LANGS = tuple(lc for lc in ALL_SUPPORTED_LANGS if lc in _env_langs) or AL
 if "en" not in ACTIVE_LANGS:
     ACTIVE_LANGS = ("en",) + ACTIVE_LANGS
 
-# Only Large Cap (>=20,000 Cr), Mid Cap (5,000-19,999 Cr), Small Cap (>=500 Cr)
-MIN_MARKET_CAP_CR = float(os.environ.get("MIN_MARKET_CAP_CR", "500.0"))
-MAX_NEW_ITEMS_PER_RUN = int(os.environ.get("MAX_NEW_ITEMS_PER_RUN", "18"))
-MAX_ITEMS_IN_DAILY_POST = int(os.environ.get("MAX_ITEMS_IN_DAILY_POST", "24"))
+# STRICT IMPORTANT-NEWS-ONLY CAPS (Prevents 300-400 daily filing floods; keeps 8-10 top stories at ~100 words each!)
+MIN_MARKET_CAP_CR = float(os.environ.get("MIN_MARKET_CAP_CR", "2000.0"))
+RESULT_DATE_MIN_MCAP_CR = float(os.environ.get("RESULT_DATE_MIN_MCAP_CR", "20000.0"))  # Only Large-Cap result date notices
+MAX_RESULT_DATE_ITEMS_PER_DAY = int(os.environ.get("MAX_RESULT_DATE_ITEMS_PER_DAY", "3"))
+MAX_NEW_ITEMS_PER_RUN = int(os.environ.get("MAX_NEW_ITEMS_PER_RUN", "6"))
+MAX_ITEMS_IN_DAILY_POST = int(os.environ.get("MAX_ITEMS_IN_DAILY_POST", "10"))
+MIN_CARD_WORDS = 55  # Ensures ~85-115 word reporter-style explanation per story for Google News/Discover SEO
 MAX_FIX_ROUNDS = 3
 
 # Dedicated Standalone Breaking Posts — ULTRA-SELECTIVE (MAX 1 truly mega story/day across 5 langs!)
@@ -59,8 +62,8 @@ MAX_STANDALONE_POSTS_PER_DAY = int(os.environ.get("MAX_STANDALONE_POSTS_PER_DAY"
 MAX_STANDALONE_POSTS_PER_RUN = int(os.environ.get("MAX_STANDALONE_POSTS_PER_RUN", "1"))
 STANDALONE_LARGE_CAP_MIN_CR = float(os.environ.get("STANDALONE_LARGE_CAP_MIN_CR", "25000.0"))
 STANDALONE_MIN_DEAL_CR = float(os.environ.get("STANDALONE_MIN_DEAL_CR", "500.0"))
-DAILY_LAYOUT_VERSION = 7       # Bump to trigger 1-time clean refresh of today's Daily Round-Up post on re-run
-STANDALONE_LAYOUT_VERSION = 7  # Bump to trigger 1-time clean refresh of today's Standalone post on re-run
+DAILY_LAYOUT_VERSION = 8       # Bump to trigger 1-time clean refresh of today's Daily Round-Up post on re-run
+STANDALONE_LAYOUT_VERSION = 8  # Bump to trigger 1-time clean refresh of today's Standalone post on re-run
 FORCE_REFRESH = os.environ.get("FORCE_REFRESH", "false").lower() == "true"
 FORCE_NEW_SLUG = os.environ.get("FORCE_NEW_SLUG", "false").lower() == "true"
 
@@ -128,14 +131,12 @@ OFFICIAL_FEEDS = [
     {"name": "BSE Board Meetings",     "url": "https://beta.bseindia.com/Data/XML/BoardMeetingsFeed.xml",            "scope": "stock", "priority": 80},
     {"name": "BSE Notices",            "url": "https://www.bseindia.com/data/xml/notices.xml",                       "scope": "reg",   "priority": 84},
     {"name": "BSE Sensex Updates",     "url": "https://www.bseindia.com/data/xml/sensexrss.xml",                     "scope": "reg",   "priority": 78},
-    {"name": "BSE Insider Trading",    "url": "https://www.bseindia.com/Data/XML/InsiderTradingFeed.aspx",           "scope": "stock", "priority": 74},
-    # --- NSE Official Feeds (Result Date/Board Meeting notifications ALLOWED; Actual Results & Orders excluded) ---
+    # --- NSE Official Feeds (Result Date/Board Meeting notifications ALLOWED; Actual Results, Orders & routine Insider/Shareholding excluded) ---
     {"name": "NSE Announcements",      "url": "https://nsearchives.nseindia.com/content/RSS/Online_announcements.xml", "scope": "stock", "priority": 90},
     {"name": "NSE Corporate Actions",  "url": "https://nsearchives.nseindia.com/content/RSS/Corporate_action.xml",     "scope": "stock", "priority": 86},
     {"name": "NSE Daily Buyback",      "url": "https://nsearchives.nseindia.com/content/RSS/Daily_Buyback.xml",        "scope": "stock", "priority": 85},
     {"name": "NSE Board Meetings",     "url": "https://nsearchives.nseindia.com/content/RSS/Board_Meetings.xml",       "scope": "stock", "priority": 80},
     {"name": "NSE Circulars",          "url": "https://nsearchives.nseindia.com/content/RSS/Circulars.xml",            "scope": "reg",   "priority": 82},
-    {"name": "NSE Shareholding",       "url": "https://nsearchives.nseindia.com/content/RSS/Shareholding_Pattern.xml", "scope": "stock", "priority": 70},
     # --- Official Regulators (SEBI & RBI) ---
     {"name": "SEBI Official",          "url": "https://www.sebi.gov.in/sebirss.xml",                                 "scope": "reg",   "priority": 94},
     {"name": "RBI Press Releases",     "url": "https://rbi.org.in/pressreleases_rss.xml",                            "scope": "reg",   "priority": 92},
@@ -228,15 +229,14 @@ def is_excluded_order_or_declared_result(text: str, feed_name: str = "") -> bool
 STOCK_HIGH_IMPACT_RE = re.compile(
     r"\b("
     r"ipo|drhp|rhp|fpo|ofs|offer\s+for\s+sale|new\s+listing|listing\s+of\s+(?:equity|shares)|"
-    r"fresh\s+issue|qip|qualified\s+institutional|preferential\s+issue|rights\s+issue|fund\s+rais(?:ing|e)|"
-    r"bonus\s+issue|stock\s+split|sub-?division|buyback|dividend|special\s+dividend|"
-    r"merger|demerger|amalgamation|acquisition|acquire|takeover|joint\s+venture|strategic\s+partnership|"
-    r"new\s+(?:company|subsidiary|plant|facility|unit|product)\s+(?:launch|incorporat|commission)|"
-    r"large\s*cap|mid\s*cap|small\s*cap|reclassification|amfi|nifty\s*50|nifty\s*next|sensex|msci|ftse|index\s+(?:inclusion|exclusion|rebalanc)|"
-    r"board\s+meeting\s+(?:intimation|to\s+be\s+held|scheduled)|meeting\s+of\s+the\s+board\s+of\s+directors|"
+    r"qip|qualified\s+institutional|preferential\s+issue|rights\s+issue|fund\s+rais(?:ing|e)|"
+    r"bonus\s+issue|stock\s+split|sub-?division\s+of\s+(?:equity\s+)?shares|buyback|special\s+dividend|interim\s+dividend|final\s+dividend|"
+    r"merger|demerger|amalgamation|scheme\s+of\s+arrangement|acquisition|acquire|takeover|joint\s+venture|strategic\s+partnership|"
+    r"new\s+(?:plant|facility|manufacturing\s+unit)\s+(?:launch|commission)|"
+    r"reclassification|amfi|nifty\s*50|nifty\s*next|sensex|msci|ftse|index\s+(?:inclusion|exclusion|rebalanc)|"
     r"usfda|drug\s+approval|capacity\s+expansion|commercial\s+production|"
-    r"sebi\s+order|show\s+cause|penalty|fine\s+imposed|tax\s+demand|gst\s+demand|gst\s+order|regulatory\s+notice|nclt|court\s+order|"
-    r"promoter\s+(?:stake|buy|sell|acquir|dispos)|bulk\s+deal|block\s+deal|open\s+offer|delisting"
+    r"sebi\s+order|nclt|court\s+order|open\s+offer|delisting|bulk\s+deal|block\s+deal|"
+    r"penalty|fine\s+imposed|tax\s+demand|gst\s+demand|show\s+cause"
     r")\b",
     flags=re.I,
 )
@@ -244,16 +244,54 @@ STOCK_HIGH_IMPACT_RE = re.compile(
 STOCK_ROUTINE_NOISE_RE = re.compile(
     r"\b("
     r"loss\s+of\s+share|duplicate\s+share|trading\s+window|newspaper\s+publication|"
-    r"regulation\s+74\(5\)|reconciliation\s+of\s+share\s+capital|scrutinizer|voting\s+results|"
-    r"postal\s+ballot|notice\s+of\s+agm|notice\s+of\s+egm|esop|esos|registered\s+office|"
+    r"regulation\s+74\(5\)|regulation\s+39|reconciliation\s+of\s+share\s+capital|scrutinizer|voting\s+results|"
+    r"postal\s+ballot|notice\s+of\s+agm|notice\s+of\s+egm|esop|esos|employee\s+stock|registered\s+office|"
     r"compliance\s+certificate|investor\s+complaints|corporate\s+governance\s+report|"
-    r"audio\s+recording|video\s+recording|transcript\s+of|analyst\s+meet|investor\s+meet|"
+    r"audio\s+recording|video\s+recording|transcript\s+of|analyst\s+meet|investor\s+meet|investor\s+presentation|"
     r"schedule\s+of\s+analyst|intimation\s+of\s+schedule|iepf|unclaimed\s+dividend|"
     r"re-?lodgement|change\s+of\s+address|change\s+of\s+rta|sme\s+ipo|emerge\s+platform|"
+    r"credit\s+rating\s+reaffirm|reaffirmation\s+of\s+credit\s+rating|dematerialisation|"
+    r"appointment\s+of\s+(?:company\s+secretary|independent\s+director|secretarial\s+auditor|internal\s+auditor)|"
+    r"resignation\s+of\s+(?:company\s+secretary|independent\s+director)|change\s+in\s+directorate|"
+    r"commercial\s+paper|non-?convertible\s+debenture|\bncd\b|redemption\s+of\s+debenture|interest\s+payment|"
+    r"sast\s+regulations?|regulation\s+29\(1\)|regulation\s+29\(2\)|regulation\s+31|pledge|encumbrance|inter-?se\s+transfer|"
+    r"clarification\s+on\s+price|spurt\s+in\s+volume|movement\s+in\s+price|"
     r"\bxbrl\b|xbrl\s+(?:filing|format|module|submission|utility)|submission\s+in\s+xbrl"
     r")\b",
     flags=re.I,
 )
+
+
+def is_minor_tax_or_penalty_noise(blob: str) -> bool:
+    """Blocks routine small GST/tax/customs penalties (under ₹5 Cr, e.g. ₹2 Lakh / ₹15 Lakh) that clutter daily feeds."""
+    s = str(blob or "")
+    if not re.search(r"\b(gst|tax\s+demand|income\s+tax|customs|excise|penalty|fine\s+imposed|show\s+cause)\b", s, flags=re.I):
+        return False
+    cr_vals = [float(m.group(1).replace(",", "")) for m in re.finditer(r"(?:₹|rs\.?|inr)\s*([0-9,]+(?:\.[0-9]+)?)\s*(?:crores?|cr\b)", s, flags=re.I)]
+    if any(v >= 5.0 for v in cr_vals):
+        return False
+    if cr_vals and max(cr_vals) < 5.0:
+        return True
+    if re.search(r"(?:₹|rs\.?|inr)\s*[0-9,]+(?:\.[0-9]+)?\s*(?:lakhs?|lacs?|thousands?)\b", s, flags=re.I):
+        return True
+    return False
+
+
+def score_news_importance(scope: str, category: str, cap_label: str, mcap_cr: float, blob: str) -> int:
+    """Ranks stories strictly by real investor importance so only the top 8-10 stories make today's post."""
+    s = str(blob or "")
+    if scope == "reg" and re.search(r"\bsebi\b", s, flags=re.I):
+        return 145 if re.search(r"\bboard\s+meeting\b", s, flags=re.I) else 130
+    if scope in ("reg", "macro"):
+        return 125
+    cap_bonus = 24 if (cap_label == "Large Cap" or mcap_cr >= 20000) else (12 if (cap_label == "Mid Cap" or mcap_cr >= 5000) else 0)
+    if re.search(r"\b(bonus\s+issue|stock\s+split|sub-?division|buyback|merger|demerger|amalgamation|usfda|open\s+offer|delisting)\b", s, flags=re.I):
+        return 112 + cap_bonus
+    if category == "IPO & New Listing" or re.search(r"\b(acquisition|takeover|joint\s+venture|qip|rights\s+issue|capacity\s+expansion|nifty\s*50|sensex|msci)\b", s, flags=re.I):
+        return 98 + cap_bonus
+    if category == "Result Date / Board Meeting":
+        return 76 + cap_bonus
+    return 82 + cap_bonus
 
 REG_HIGH_IMPACT_RE = re.compile(
     r"\b("
@@ -635,9 +673,11 @@ STRICT 100% HUMAN-WRITTEN + GOOGLE DISCOVER, GOOGLE NEWS & SEARCH RANKING RULES:
    - BAD (AI Hindi): "नियामक निकाय द्वारा बोर्ड की बैठक में लिए गए महत्वपूर्ण निर्णय प्रकाशित किए गए हैं."
    - GOOD (Human Hindi): "SEBI की बोर्ड बैठक में IPO नियमों, म्यूचुअल फंड फीस और F&O मार्जिन पर कई अहम बदलाव मंजूर किए गए हैं."
    - NEVER write hollow filler like "the company informed the exchange regarding allotment" or dry copy-pasted legalese like "rolling out a comprehensive review and rationalisation to align with the evolving sector". Start straight with the real-world impact and exact numbers (e.g., "SEBI has halved the minimum SME IPO application size to ₹1 lakh and cut SME trading lots to 1 share...").
-6. PLAIN HUMAN EXPLANATION ONLY (ZERO LEGALEASE, ZERO RAW FILING COPY-PASTE):
-   - Explain ONLY what the news actually is in 2-3 simple, everyday sentences — the way a real human reporter tells a reader over morning tea.
-   - NEVER copy-paste raw exchange text like "Announcement under Regulation 30 (LODR)", "CIN:", "Regd. Office:", "Dear Sir/Madam", "inter-alia", "Schedule III", "530643", "Board Meeting Intimation", or Mumbai street addresses!
+6. HUMAN REPORTER STORYTELLING (~90-110 WORDS PER STORY — EXPLAIN THE PDF CLEARLY!):
+   - Write EACH news story like a real senior financial reporter explaining an official PDF/exchange filing to an everyday Indian investor (~90 to 110 words per story, split into 2 short, easy-to-read paragraphs separated by a blank line `\n\n`).
+   - Paragraph 1 (~45-55 words): Straight news lead — who announced what, exact ₹ figure, dates, ratios, or rule changes from the PDF/filing.
+   - Paragraph 2 (~45-55 words): Plain-language human explanation — what does this filing actually mean for the business, shareholders, or common investors? Explain technical terms simply (ZERO buy/sell calls, ZERO target prices, ZERO filler!).
+   - NEVER copy-paste raw exchange headers like "Announcement under Regulation 30 (LODR)", "CIN:", "Regd. Office:", "Dear Sir/Madam", "inter-alia", "Schedule III", scrip codes, or Mumbai street addresses!
    - NEVER force clickbait or artificial question headings; use crisp, straight newspaper headings in the target language.
 7. ZERO TECHNICAL FILING JARGON (NO XBRL / NO ROBOTIC TRANSPARENCY FILLER):
    - NEVER mention "XBRL", "XBRL module", "XBRL format", "submitted in XBRL", or hollow filler like "for maintaining transparency under stock market rules" / "પારદર્શિતા જાળવવાના હેતુથી" / "નિયમનકારી અને કાનૂની માર્ગદર્શિકા મુજબ".
@@ -760,7 +800,9 @@ def clean_human_text(obj):
             s = parts[0] + "—" + " - ".join(parts[1:])
         for pat, rep in AUTO_CLEAN_PATTERNS:
             s = re.sub(pat, rep, s, flags=re.IGNORECASE)
-        s = re.sub(r"\s{2,}", " ", s).strip()
+        s = re.sub(r"[ \t]{2,}", " ", s)
+        s = re.sub(r"[ \t]*\n[ \t]*", "\n", s)
+        s = re.sub(r"\n{3,}", "\n\n", s).strip()
         # Capitalize leading ASCII letter if stripping a filler word left a lowercase start
         if s and "a" <= s[0] <= "z":
             s = s[0].upper() + s[1:]
@@ -1056,11 +1098,15 @@ def load_daily_state(conn=None) -> dict:
         # Purge any previously cached Order Wins, Actual Declared Results, XBRL, or duplicate company entries
         # (Keep upcoming Result Date / Board Meeting notifications!)
         if not _is_priority_regulatory(it):
+            mcap_s = float(it.get("market_cap_cr") or 0)
             if (
                 is_excluded_order_or_declared_result(blob_s, feed_name=src_s)
                 or STOCK_ROUTINE_NOISE_RE.search(blob_s)
+                or is_minor_tax_or_penalty_noise(blob_s)
                 or it.get("category") == "Order / Contract"
                 or (it.get("category") == "Quarterly Results" and not is_result_date_intimation(blob_s, feed_name=src_s))
+                or (mcap_s > 0 and mcap_s < MIN_MARKET_CAP_CR and it.get("category") != "IPO & New Listing")
+                or (is_result_date_intimation(blob_s, feed_name=src_s) and mcap_s > 0 and mcap_s < RESULT_DATE_MIN_MCAP_CR)
             ):
                 continue
             if it.get("category") == "Quarterly Results" and is_result_date_intimation(blob_s, feed_name=src_s):
@@ -1287,12 +1333,17 @@ def enrich_item_details(entry: dict) -> str:
         or "pib" in feed_name
         or "pib.gov.in" in low_link
     )
-    is_short_stock_pdf = (
+    is_stock_doc = (
         scope == "stock"
-        and low_link.endswith(".pdf")
-        and len(base_summary) < 180
+        and (
+            low_link.endswith((".pdf", ".xml"))
+            or ".aspx" in low_link
+            or "attachlive" in low_link
+            or "corpfiling" in low_link
+            or "announcements" in low_link
+        )
     )
-    if not is_reg_or_macro and not is_short_stock_pdf:
+    if not is_reg_or_macro and not is_stock_doc:
         return base_summary
 
     hdrs = dict(HEADERS)
@@ -1311,16 +1362,21 @@ def enrich_item_details(entry: dict) -> str:
         if r.status_code != 200 or not r.content:
             return base_summary
         ctype = (r.headers.get("Content-Type") or "").lower()
-        if low_link.endswith(".pdf") or "application/pdf" in ctype:
-            max_pg = 24 if is_reg_or_macro else 3
-            max_ch = 16000 if is_reg_or_macro else 1800
+        if low_link.endswith(".pdf") or "application/pdf" in ctype or r.content[:4] == b"%PDF":
+            max_pg = 24 if is_reg_or_macro else 4
+            max_ch = 16000 if is_reg_or_macro else 3200
             pdf_txt = _extract_pdf_text_bytes(r.content, max_chars=max_ch, max_pages=max_pg, section_aware=is_reg_or_macro)
             if pdf_txt and len(pdf_txt) > 60:
-                cap_out = 16200 if is_reg_or_macro else 2000
+                cap_out = 16200 if is_reg_or_macro else 3400
                 return f"{base_summary} | Filing points: {pdf_txt}"[:cap_out]
             return base_summary
 
         if not is_reg_or_macro:
+            raw_txt = strip_html(r.text)
+            raw_txt = re.sub(r"\bCIN\s*[:\-]?\s*[A-Z0-9]{15,25}\b", " ", raw_txt, flags=re.I)
+            raw_txt = " ".join(raw_txt.split()).strip()
+            if len(raw_txt) > 100:
+                return f"{base_summary} | Filing points: {raw_txt[:2600]}"[:3000]
             return base_summary
 
         raw_html = r.text
@@ -1680,9 +1736,10 @@ def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: l
             if is_excluded_order_or_declared_result(blob, feed_name=entry["feed_name"]):
                 mark_item_seen(conn, uid, today_str, title, link_key=link_key, title_fp=title_fp)
                 continue
-            if STOCK_ROUTINE_NOISE_RE.search(blob) or not (
-                STOCK_HIGH_IMPACT_RE.search(blob) or is_result_date_intimation(blob, feed_name=entry["feed_name"])
-            ):
+            if STOCK_ROUTINE_NOISE_RE.search(blob) or is_minor_tax_or_penalty_noise(blob):
+                mark_item_seen(conn, uid, today_str, title, link_key=link_key, title_fp=title_fp)
+                continue
+            if not (STOCK_HIGH_IMPACT_RE.search(blob) or is_result_date_intimation(blob, feed_name=entry["feed_name"])):
                 continue
 
         entity = extract_entity_from_entry(entry)
@@ -1690,12 +1747,21 @@ def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: l
         cap_label = "Policy / Macro" if scope == "macro" else ("Regulatory" if scope == "reg" else "Listed")
         mcap_cr = 0.0
 
-        # Strict Large / Mid / Small Cap (>= ₹500 Cr) filter for stock-specific filings
+        # Cap Result Date / Board Meeting notifications to top Large Caps only (max 3/day) so they never flood!
+        result_date_cnt_today = sum(
+            1 for ex in (existing_items + selected)
+            if isinstance(ex, dict) and ex.get("category") == "Result Date / Board Meeting"
+        )
+        if category == "Result Date / Board Meeting" and result_date_cnt_today >= MAX_RESULT_DATE_ITEMS_PER_DAY:
+            continue
+
+        # Strict Market Cap filter (>= ₹2,000 Cr default; >= ₹20,000 Cr Large Cap for Result Date intimations!)
         if scope == "stock" and category != "IPO & New Listing":
             scrip_m = re.search(r"\b(5\d{5})\b", title)
             scrip = entry.get("scrip_code") or (scrip_m.group(1) if scrip_m else "")
             m_info = get_market_cap_info(entity, scrip_code=scrip)
-            if not m_info["found"] or (m_info["mcap_cr"] or 0) < MIN_MARKET_CAP_CR or m_info["category"] not in ("Large Cap", "Mid Cap", "Small Cap"):
+            req_mcap = RESULT_DATE_MIN_MCAP_CR if category == "Result Date / Board Meeting" else MIN_MARKET_CAP_CR
+            if not m_info["found"] or (m_info["mcap_cr"] or 0) < req_mcap or m_info["category"] not in ("Large Cap", "Mid Cap", "Small Cap"):
                 if not m_info.get("transient_error"):
                     mark_item_seen(conn, uid, today_str, title, link_key=link_key, title_fp=title_fp)
                 continue
@@ -1711,6 +1777,15 @@ def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: l
             mark_item_seen(conn, uid, today_str, title, link_key=link_key, title_fp=title_fp)
             continue
 
+        enriched_summary = enrich_item_details(entry)
+        full_check_blob = f"{title} {enriched_summary[:1400]}"
+        if scope == "stock" and (
+            is_excluded_order_or_declared_result(full_check_blob, feed_name=entry["feed_name"])
+            or is_minor_tax_or_penalty_noise(full_check_blob)
+        ):
+            mark_item_seen(conn, uid, today_str, title, link_key=link_key, title_fp=title_fp)
+            continue
+
         seen_entity_cat_today.add((entity_norm_key, category.lower()))
         if title_fp:
             existing_fps.add(title_fp)
@@ -1718,13 +1793,9 @@ def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: l
             existing_links.add(link_key)
         mark_item_seen(conn, uid, today_str, title, link_key=link_key, title_fp=title_fp)
 
-        enriched_summary = enrich_item_details(entry)
-        if scope == "stock" and is_excluded_order_or_declared_result(
-            f"{title} {enriched_summary[:1000]}", feed_name=entry["feed_name"]
-        ):
-            continue
         sentiment = detect_news_sentiment(category, f"{blob} {enriched_summary[:600]}")
         ev_dt = entry.get("dt") or get_ist_now()
+        imp_score = score_news_importance(scope, category, cap_label, mcap_cr, full_check_blob)
         selected.append({
             "id": f"mkt_{uid[:10]}",
             "entity": entity,
@@ -1739,7 +1810,7 @@ def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: l
             "time_ist": ev_dt.strftime("%I:%M %p IST"),
             "event_ts": ev_dt.timestamp(),
             "added_ts": time.time(),
-            "priority": entry["priority"] + (10 if cap_label == "Large Cap" else (6 if cap_label == "Mid Cap" else 0)),
+            "priority": imp_score,
         })
 
     return selected
@@ -1909,6 +1980,7 @@ def validate_discover_and_human_quality(draft: dict, lang_code: str, items: list
         errs.append("Must include 3 concise factual FAQs.")
 
     missing_or_wrong_lang = []
+    too_short_cards = []
     starts = []
     start_counts = {}
     for raw_idx, it in enumerate(items):
@@ -1916,7 +1988,11 @@ def validate_discover_and_human_quality(draft: dict, lang_code: str, items: list
         if not _is_brief_in_target_lang(b, lang_code):
             missing_or_wrong_lang.append(f"#{raw_idx+1} {it.get('entity')} ({it.get('id')})")
             continue
-        w = str(b.get("summary") or "").strip().split()
+        sum_txt = str(b.get("summary") or "").strip()
+        w = sum_txt.split()
+        min_w = MIN_CARD_WORDS if len(str(it.get("raw_summary") or "")) >= 200 else 42
+        if len(w) < min_w:
+            too_short_cards.append(f"#{raw_idx+1} {it.get('entity')} ({len(w)} words)")
         if len(w) >= 2:
             st = " ".join(w[:2]).lower()
             starts.append(st)
@@ -1925,8 +2001,23 @@ def validate_discover_and_human_quality(draft: dict, lang_code: str, items: list
         src_low = str(it.get("source") or "").lower()
         if any(k in src_low for k in ("sebi", "rbi", "pib")) and len(str(it.get("raw_summary") or "")) >= 280:
             kps = [x for x in (b.get("key_points") or []) if str(x).strip()]
-            if len(kps) < 2 and len(str(b.get("summary") or "")) < 180:
+            if len(kps) < 2 and len(sum_txt) < 260:
                 errs.append(f"Regulatory item '{it.get('entity')}' ({it.get('id')}) is too vague. Include 2-4 concrete factual `key_points` from `raw_summary`.")
+
+    if too_short_cards:
+        errs.append(
+            f"{len(too_short_cards)} card(s) are too thin for SEO/Discover ranking: {too_short_cards[:4]}. "
+            f"Expand EACH card's `summary` to ~90-110 words (2 crisp reporter-style paragraphs separated by `\n\n`) clearly explaining what the PDF/filing says and what it means for investors!"
+        )
+
+    generic_faq_re = re.compile(
+        r"(આ\s+માહિતી\s+ક્યાંથી|સત્તાવાર\s+સ્ત્રોત\s+કયા|यह\s+जानकारी\s+कहाँ\s+से|आधिकारिक\s+स्रोत\s+क्या|"
+        r"official\s+sources?\s+for\s+today|where\s+(?:are|is)\s+these\s+updates\s+sourced)",
+        flags=re.I,
+    )
+    bad_faqs = [str(f.get("q") or "")[:60] for f in faqs if isinstance(f, dict) and generic_faq_re.search(str(f.get("q") or ""))]
+    if bad_faqs:
+        errs.append(f"Generic/bot FAQ detected: {bad_faqs[:2]}. Replace with real investor search questions naming today's specific companies or SEBI/RBI updates!")
 
     if missing_or_wrong_lang:
         errs.append(
@@ -1987,7 +2078,7 @@ def generate_market_digest_lang(items: list[dict], lang_code: str, date_display:
             "cap_label": it["cap_label"],
             "source": it["source"],
             "raw_title": it["raw_title"],
-            "raw_summary": str(it["raw_summary"] or "")[:1200],
+            "raw_summary": str(it["raw_summary"] or "")[:2200],
         }
         for idx_i, it in enumerate(items, 1)
     ]
@@ -2016,18 +2107,20 @@ VERIFIED OFFICIAL UPDATES FOR TODAY ({len(items)} ITEMS FROM NSE, BSE, SEBI, RBI
 REQUIREMENTS:
 1. `seo_title`: Natural, human newspaper round-up headline in {lname} (42-76 chars EN / 40-86 chars Indic) leading with the top 2-3 **listed company / regulator names** + concrete event + short date `({short_date_display})` (NO year like 2026 in the title!) — e.g., "OYO (Oravel Stays) Debt Prepayment, HFCL Promoter Buy & BSE Listings ({short_date_display})". NEVER lead with obscure promoter entity names, NEVER start with "SEBI Board Meeting:", and NEVER use robotic words like "Buyup", "Stake Shift", "Under SEBI Rules", or ": Market News".
 2. `meta_description`: ONE crisp, natural newsroom summary sentence (110-148 chars) in {lname} naming 2-3 real companies/regulators and exact figures — ZERO robotic filler like "Read all latest updates" or "in this article".
-3. `intro_paragraph`: Crisp 2-3 sentence human lead starting straight with the #1 headline development.
+3. `intro_paragraph`: Crisp 3-4 sentence (~65-85 words) human newsroom lead starting straight with the #1 headline development and setting clear context for today's top market triggers.
 4. `key_highlights`: 3 to 4 crisp 1-line bullet takeaways covering the biggest updates today (helps mobile/Discover readers scan fast).
 5. `news_briefs`: EXACTLY {len(items)} items in the EXACT SAME order (`item_no` 1 to {len(items)}), copying each `item_no` and `id` verbatim from input:
    - `item_no`: exact integer `item_no` from input (1, 2, 3...)
    - `id`: exact `id` string from input (copy character-for-character!)
-   - `sentiment`: strictly `"positive"` (approvals, IPO/new launches, dividend/buyback/bonus, M&A/expansion, cap upgrade, trade deals, constructive policy) OR `"negative"` (SEBI/tax/GST penalties or notices, promoter selling/pledge, rating downgrade, plant/USFDA issues, adverse court/NCLT orders, cautionary curbs). Keep strictly factual — NO buy/sell tips.
+   - `sentiment`: strictly `"positive"` (approvals, IPO/new launches, dividend/buyback/bonus, M&A/expansion, cap upgrade, trade deals, constructive policy) OR `"negative"` (SEBI/tax/GST penalties or notices, rating downgrade, plant/USFDA issues, adverse court/NCLT orders, cautionary curbs). Keep strictly factual — NO buy/sell tips.
    - `cat_disp`: Natural {lname} label for the category
    - `short_headline`: Crisp 5-9 word plain {lname} headline for the summary table (NEVER copy raw BSE/NSE titles like "Announcement under Regulation 30" or scrip codes!)
    - `heading`: Clean, natural {lname} newspaper heading stating the company/authority name and what happened. Write like a real human reporter — no artificial gimmicks.
-   - `summary`: 2-3 simple, everyday human-written {lname} sentences explaining ONLY what the news actually is (who did what, exact ₹ amount/date/ratio). NEVER copy raw filing headers, CIN, office addresses, "Regulation 30 (LODR)", "inter-alia", or "XBRL".
+   - `summary`: **AROUND 90 TO 110 WORDS (~100 words)** written like a real human financial reporter in **2 clean short paragraphs separated by `\n\n`**:
+     * Paragraph 1 (~45-55 words): Clearly report the core news from the PDF/filing — who announced what, exact ₹ amount, dates, ratios, board/regulator decisions, and key facts.
+     * Paragraph 2 (~45-55 words): Plain-language human explanation — explain to an ordinary retail investor what this actually means for the company, its business operations, or shareholders (simplify any financial/regulatory jargon naturally; ZERO buy/sell calls, ZERO target prices, ZERO raw filing headers like CIN, Regd. Office, Regulation 30, Dear Sir/Madam, or XBRL!).
    - `key_points`: Use `[]` for normal single-event company updates so cards stay clean and human-readable! Include 2-4 short bullet points ONLY for multi-decision SEBI/RBI/PIB releases.
-6. `faqs`: 3 crisp, genuinely useful factual {lname} FAQs about today's biggest market updates.
+6. `faqs`: 3 to 4 real investor search FAQs in {lname} naming TODAY'S SPECIFIC COMPANIES or SEBI/RBI updates (e.g., "<Company Name> ના મર્જર/ડિવિડન્ડ/બોનસ અંગે શું જાહેરાત થઈ છે?" — NEVER write generic bot questions like "આ માહિતી ક્યાંથી લેવામાં આવી છે?" or "What are the official sources?").
 7. MANDATORY {lname} LANGUAGE RULE: Write EVERY SINGLE `seo_title`, `meta_description`, `intro_paragraph`, `key_highlights`, `cat_disp`, `short_headline`, `heading`, `summary`, `key_points`, and `faqs` in natural {lname} script! Keep ONLY official company names, 0-9 digits, and NSE/BSE/SEBI/RBI/PIB/IPO acronyms in English.
 
 Return ONLY valid JSON:
@@ -2113,7 +2206,7 @@ Return ONLY the fixed valid JSON.
                 "category": it["category"],
                 "prelim_sentiment": it.get("sentiment", "positive"),
                 "raw_title": it["raw_title"],
-                "raw_summary": str(it["raw_summary"] or "")[:900],
+                "raw_summary": str(it["raw_summary"] or "")[:1800],
             })
 
     if bad_items:
@@ -2122,7 +2215,7 @@ Return ONLY the fixed valid JSON.
 You are a senior {lname} business journalist. Write plain, simple, 100% human-sounding {lname} news summaries for ONLY these {len(bad_items)} items.
 STRICT RULES:
 1. EVERY `cat_disp`, `short_headline`, `heading`, and `summary` MUST be written in natural everyday {lname} script — ZERO English sentences! Keep only company names, 0-9 digits, and NSE/BSE/SEBI/RBI/IPO acronyms in English.
-2. Explain ONLY what the actual news is in 2-3 simple sentences (NEVER copy CIN, office addresses, Regulation 30, Dear Sir/Madam, or XBRL).
+2. Write ~90-105 words per card in 2 simple reporter-style paragraphs separated by `\n\n` — Paragraph 1 stating the concrete PDF/filing facts (dates, ₹ amounts, ratios), Paragraph 2 explaining plainly what this means for ordinary investors (NEVER copy CIN, office addresses, Regulation 30, Dear Sir/Madam, or XBRL).
 3. Copy each `item_no` and `id` verbatim from the input.
 
 ITEMS:
@@ -2358,13 +2451,18 @@ def build_daily_news_html(
                     f"<ul style='margin:0; padding-left:18px; font-size:14px; color:#1e293b; line-height:1.65;'>{kp_items}</ul>"
                     f"</div>"
                 )
+            summary_paras = [p.strip() for p in re.split(r"\n\s*\n|\n", summary_p) if p.strip()]
+            summary_html = "".join(
+                f'<p style="margin:0 0 11px 0; font-size:15.2px; color:#1e293b; line-height:1.78;">{html.escape(para)}</p>'
+                for para in summary_paras
+            )
             card_blocks.append(f"""
   <div role="region" id="{html.escape(it['id'])}" class="mm-news-card" style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid {accent_border}; border-radius:10px; padding:16px 18px; margin-bottom:16px; box-shadow:0 2px 6px rgba(15,23,42,0.03);">
     <div style="margin-bottom:7px;">
       <span style="display:inline-block; padding:3px 9px; border-radius:5px; background:{badge_bg}; color:{badge_fg}; font-size:11.5px; font-weight:800;">{badge_txt}</span>
     </div>
-    <h3 style="margin:0 0 8px 0; padding:0; border:none !important; font-size:18.5px; color:#0f172a; line-height:1.38;">{idx}. {html.escape(heading)}</h3>
-    <p style="margin:0 0 12px 0; font-size:15px; color:#1e293b; line-height:1.75;">{html.escape(summary_p)}</p>{kp_html}
+    <h3 style="margin:0 0 10px 0; padding:0; border:none !important; font-size:18.5px; color:#0f172a; line-height:1.38;">{idx}. {html.escape(heading)}</h3>
+    {summary_html}{kp_html}
     <div style="font-size:12.5px; color:#64748b; padding-top:8px; border-top:1px dashed #e2e8f0; line-height:1.6;">
       {meta_line_html}{link_inline}
     </div>
@@ -3262,10 +3360,10 @@ def main():
 
         reg_protected = [it for it in combined if _is_priority_regulatory(it)]
         other_items = [it for it in combined if not _is_priority_regulatory(it)]
-        reg_protected.sort(key=lambda x: (1 if "sebi" in str(x.get("source") or "").lower() else 0, float(x.get("event_ts") or 0), float(x.get("priority") or 0)), reverse=True)
-        other_items.sort(key=lambda x: (float(x.get("event_ts") or 0), float(x.get("priority") or 0)), reverse=True)
+        reg_protected.sort(key=lambda x: (1 if "sebi" in str(x.get("source") or "").lower() else 0, float(x.get("priority") or 0), float(x.get("event_ts") or 0)), reverse=True)
+        other_items.sort(key=lambda x: (float(x.get("priority") or 0), float(x.get("market_cap_cr") or 0), float(x.get("event_ts") or 0)), reverse=True)
 
-        max_reg_slots = min(8, MAX_ITEMS_IN_DAILY_POST)
+        max_reg_slots = min(4, MAX_ITEMS_IN_DAILY_POST)
         kept_reg = reg_protected[:max_reg_slots]
         kept_other = other_items[: max(0, MAX_ITEMS_IN_DAILY_POST - len(kept_reg))]
         daily_state["items"] = kept_reg + kept_other
@@ -3282,8 +3380,8 @@ def main():
             any(k in _src.upper() for k in ("SEBI", "RBI", "PIB"))
             or _it.get("category") in ("Regulator / Exchange Notice", "Govt Policy & Economy", "Trade Deal & Exports")
         )
-        _is_short_pdf = str(_it.get("link") or "").lower().endswith(".pdf") and len(_cur_sum) < 180
-        if (_is_reg and len(_cur_sum) < 2400) or _is_short_pdf:
+        _is_stock_pdf_need = (not _is_reg) and len(_cur_sum) < 550
+        if (_is_reg and len(_cur_sum) < 2400) or _is_stock_pdf_need:
             _enriched = enrich_item_details({
                 "feed_name": _src or "SEBI Official",
                 "scope": "reg" if _is_reg else "stock",
