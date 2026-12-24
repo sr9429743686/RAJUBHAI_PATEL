@@ -3,6 +3,54 @@
   "slug": "today-stock-market-news-24-dec-2026",
   "items": [
     {
+      "id": "mkt_b6e2010819",
+      "entity": "ICICI Life Insurance Ltd",
+      "category": "Regulator / Exchange Notice",
+      "sentiment": "positive",
+      "cap_label": "Large Cap",
+      "market_cap_cr": 64967.0,
+      "source": "BSE Announcements",
+      "raw_title": "ICICI Life Insurance Ltd - ICICI Life Insurance Ltd - 540133 - Board Meeting Intimation for Regulation 29(1)(A) And 50(1)(C) Of SEBI LODR Regulations, 2015.",
+      "raw_summary": "Board Meeting | ICICI Life Insurance Ltdhas informed BSE that the meeting of the Board of Directors of the Company is scheduled on 13/01/2027 ,inter alia, to consider and approve the unaudited financial statements and financial results of the Company for the quarter and nine months ended on December 31, 2026. | Filing points: ICICI Life Insurance Limited (Formerly known as: ICICI Prudential Life Insurance Company Limited) Regd. Office: ICICI Life Towers, 1089, Appasaheb Marathe Marg, Prabhadevi, Mumbai - 400025, India. Phone: +91 22 4039 1600 | Email: corporate@icicilife.com | Visit us at www.icicilife.com | CIN: L66010MH2000PLC127837 December 24, 2026 Listing Department BSE Limited, Phiroze Jeejeebhoy Towers, Dalal Street, Mumbai 400 001 Dear Sir/Madam, Listing Department National Stock Exchange of India Limited ‘Exchange Plaza’, Bandra-Kurla Complex, Bandra (East), Mumbai 400 051 Subject: Intimation of Board Meeting under Regulation 29(1)(a) and 50(1)(c) of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 Please be informed that a Meeting of the Board of Directors of the Company is scheduled to be held on Wednesday, January 13, 2027, to, inter alia, consider approval of Un- audited financial statements and financial results of the Company for the quarter and nine months ended December 31, 2026. Pursuant to the SEBI (Prohibition of Insider Trading) Regulations, 2015 and in accordance with the Company's Code of conduct to regulate, monitor and report trades in securities by Designated Persons, the trading window to deal in the securities of the Company will remain closed from Friday, January 1, 2027, to Friday, January 15, 2027 (both days inclusive) for all Designated Persons of the Company and their immediate relatives. Please take the same on records. Thanking you, Yours sincerely, For ICICI Life Insurance Limited Priya Nair Company Secretary ACS 17769 CC: Axis Trustee Services Limited, Debenture Trustee",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/41921ff4-1890-4ce4-a430-9b435fd6987d.pdf",
+      "time_ist": "12:46 PM IST",
+      "event_ts": 1798096563.32,
+      "added_ts": 1798097974.3187227,
+      "priority": 100
+    },
+    {
+      "id": "mkt_93287e7f25",
+      "entity": "Thermax Ltd",
+      "category": "M&A / New Launch",
+      "sentiment": "positive",
+      "cap_label": "Large Cap",
+      "market_cap_cr": 31911.0,
+      "source": "BSE Announcements",
+      "raw_title": "Thermax Ltd - Thermax Ltd - 500411 - Announcement under Regulation 30 (LODR)-Updates on Acquisition",
+      "raw_summary": "Acquisition | Thermax Limited has informed the Exchanges about completion of acquisition of stake by First Energy Private Limited (FEPL), a wholly owned subsidiary of the Company in FSGE Renewable Private Limited (FSGE).",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/786b219d-a0d5-421d-b77c-9ea157e45de9.pdf",
+      "time_ist": "12:41 PM IST",
+      "event_ts": 1798096270.547,
+      "added_ts": 1798097977.8830163,
+      "priority": 100
+    },
+    {
+      "id": "mkt_070d0020a5",
+      "entity": "Panacea Biotec Ltd",
+      "category": "Order / Contract",
+      "sentiment": "positive",
+      "cap_label": "Small Cap",
+      "market_cap_cr": 2290.0,
+      "source": "BSE Announcements",
+      "raw_title": "Panacea Biotec Ltd - Panacea Biotec Ltd - 531349 - Announcement under Regulation 30 (LODR) - Bagging/receiving of order(s) or contract(s)",
+      "raw_summary": "| We are delighted to inform you that the Company has received a Letter of Award from UNICEF for a Long Term Arrangement (\"LTA\") for supply of its WHO pre-qualified fully liquid Pentavalent vaccine in 1 and 10 dose presentation worth ~US$37.68 million (~Rs.350 Crore) during January 01, 2028 to December 31, 2030. The requisite disclosure in this regard is attached herewith.",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/2f177f9a-3a16-4ba2-b280-541b1d8d8783.pdf",
+      "time_ist": "12:23 PM IST",
+      "event_ts": 1798095230.98,
+      "added_ts": 1798097979.565446,
+      "priority": 90
+    },
+    {
       "id": "mkt_f29254ee8b",
       "entity": "Tata Steel Ltd",
       "category": "M&A / New Launch",
@@ -138,8 +186,8 @@
     "ta",
     "te"
   ],
-  "last_published_count": 8,
+  "last_published_count": 11,
   "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/today-stock-market-news-24-dec-2026.jpg",
-  "last_published_hash": "58a244a201a6aae59b3edb95f806741e",
+  "last_published_hash": "c49f2f5c24d96ca8e5351cf300399bca",
   "layout_ver": 5
 }
