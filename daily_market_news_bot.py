@@ -62,8 +62,8 @@ MAX_STANDALONE_POSTS_PER_DAY = int(os.environ.get("MAX_STANDALONE_POSTS_PER_DAY"
 MAX_STANDALONE_POSTS_PER_RUN = int(os.environ.get("MAX_STANDALONE_POSTS_PER_RUN", "1"))
 STANDALONE_LARGE_CAP_MIN_CR = float(os.environ.get("STANDALONE_LARGE_CAP_MIN_CR", "25000.0"))
 STANDALONE_MIN_DEAL_CR = float(os.environ.get("STANDALONE_MIN_DEAL_CR", "500.0"))
-DAILY_LAYOUT_VERSION = 8       # Bump to trigger 1-time clean refresh of today's Daily Round-Up post on re-run
-STANDALONE_LAYOUT_VERSION = 8  # Bump to trigger 1-time clean refresh of today's Standalone post on re-run
+DAILY_LAYOUT_VERSION = 9       # Bump to trigger 1-time clean refresh of today's Daily Round-Up post on re-run
+STANDALONE_LAYOUT_VERSION = 9  # Bump to trigger 1-time clean refresh of today's Standalone post on re-run
 FORCE_REFRESH = os.environ.get("FORCE_REFRESH", "false").lower() == "true"
 FORCE_NEW_SLUG = os.environ.get("FORCE_NEW_SLUG", "false").lower() == "true"
 
@@ -96,6 +96,12 @@ ROBOTIC_TITLE_RE = re.compile(
     r"\bin\s+promoter\s+buy-?up\b|\bkey\s+market\s+moves\b|"
     r"વિગતવાર\s+આદેશ|મહત્વપૂર્ણ\s+નિર્ણયો\s+જાહેર|SEBI\s+ના\s+નિયમો\s+હેઠળ|"
     r"विस्तृत\s+आदेश|अहम\s+फैसले\s+जारी|SEBI\s+नियमों\s+के\s+तहत)",
+    flags=re.I,
+)
+WEAK_BORING_TITLE_RE = re.compile(
+    r"(\bstock\s+updates?\b|\bshare\s+updates?\b|\bmarket\s+round-?up\b|\bdaily\s+market\s+news\b|"
+    r"\btoday'?s\s+stock\s+market\s+news\b|\blatest\s+stock\s+updates?\b|"
+    r"આજના\s+શેરબજાર\s+સમાચાર|આજના\s+સ્ટોક\s+અપડેટ્સ|आज\s+के\s+शेयर\s+बाजार\s+समाचार|आज\s+के\s+स्टॉक\s+अपडेट्स)",
     flags=re.I,
 )
 ROBOTIC_META_RE = re.compile(
@@ -821,6 +827,162 @@ def get_daily_slug(now_ist=None) -> str:
     return f"today-stock-market-news-{dt.strftime('%d-%b-%Y').lower()}"
 
 
+DAILY_SLUG_FILLER_WORDS = {
+    "the", "a", "an", "of", "for", "to", "in", "on", "at", "by", "from", "with", "into", "over",
+    "and", "or", "its", "their", "this", "that", "has", "have", "are", "was", "were", "will",
+    "ltd", "limited", "private", "pvt", "india", "company", "reg", "regulation", "intimation",
+    "disclosure", "under", "bse", "nse", "held", "dated", "date", "today", "todays", "latest",
+    "key", "major", "big", "fresh", "new", "update", "updates", "news", "market", "stock",
+    "stocks", "share", "shares", "roundup", "daily", "highlights", "brief", "report",
+    "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec",
+    "2025", "2026", "2027", "2028", "rs", "inr",
+}
+
+
+def _slugify_entity(name: str, max_words: int = 2) -> str:
+    low = str(name or "").strip().lower()
+    if low == "sebi":
+        return "sebi"
+    if "reserve bank" in low or low == "rbi":
+        return "rbi"
+    if "govt of india" in low or "pib" in low:
+        return "india-govt"
+    if "bse" in low and "exchange" in low:
+        return "bse"
+    if "nse" in low and "exchange" in low:
+        return "nse"
+    s = re.sub(r"\b(?:private\s+limited|pvt\.?\s*ltd\.?|limited|ltd\.?|india)\b", " ", low)
+    toks = [w for w in re.sub(r"[^a-z0-9]+", " ", s).split() if len(w) >= 2]
+    return "-".join(toks[:max_words]).strip("-")
+
+
+def _extract_catalyst_slug_tag(item: dict) -> str:
+    blob = f"{item.get('category', '')} {item.get('raw_title', '')} {str(item.get('raw_summary', ''))[:400]}".lower()
+    checks = [
+        (r"\bsme\s+ipo\b", "sme-ipo-rules"),
+        (r"\bboard\s+meeting\b.*\bsebi\b|\bsebi\b.*\bboard\s+meeting\b", "board-decisions"),
+        (r"\bdemerger\b", "demerger"),
+        (r"\bmerger|amalgamation\b", "merger"),
+        (r"\bbonus\s+issue|\bbonus\b", "bonus-issue"),
+        (r"\bstock\s+split|sub-?division\b", "stock-split"),
+        (r"\bbuyback\b", "buyback"),
+        (r"\busfda\b", "usfda-update"),
+        (r"\bopen\s+offer\b", "open-offer"),
+        (r"\bdelisting\b", "delisting"),
+        (r"\bacquisition|acquire|takeover\b", "acquisition"),
+        (r"\bjoint\s+venture\b", "joint-venture"),
+        (r"\bipo|drhp|rhp|new\s+listing|listing\s+of\b", "ipo-listing"),
+        (r"\bdividend\b", "dividend"),
+        (r"\bqip|rights\s+issue|preferential\s+issue|fund\s+rais\b", "fund-raise"),
+        (r"\brepo\s+rate|mpc|monetary\s+policy\b", "policy-update"),
+        (r"\btrade\s+(?:deal|agreement|pact)|\bfta\b", "trade-deal"),
+        (r"\bnifty|sensex|msci|reclassification|amfi\b", "index-rejig"),
+        (r"\bresult\s+date\b|board\s+meeting\s+(?:intimation|scheduled|to\s+be\s+held)", "result-date"),
+        (r"\bpenalty|gst\s+demand|tax\s+demand|sebi\s+order\b", "regulatory-order"),
+        (r"\bcircular|guidelines|framework|rules\b", "new-rules"),
+    ]
+    for pat, tag in checks:
+        if re.search(pat, blob, flags=re.I):
+            return tag
+    return "news"
+
+
+def rank_best_news_for_seo(items: list[dict]) -> tuple[dict | None, list[dict]]:
+    """
+    Ranks today's news items strictly by investor impact so the BEST story always drives
+    the dynamic URL slug, headline (#1 position), and thumbnail!
+    """
+    valid = [it for it in (items or []) if isinstance(it, dict) and it.get("entity")]
+    if not valid:
+        return None, []
+
+    def _eff_score(it: dict) -> tuple[float, float, float]:
+        prio = float(it.get("priority") or 0)
+        if prio <= 100:
+            src_low = str(it.get("source") or "").lower()
+            sc = "macro" if "pib" in src_low else ("reg" if any(k in src_low for k in ("sebi", "rbi", "notices", "circulars", "sensex")) else "stock")
+            prio = float(score_news_importance(
+                sc,
+                str(it.get("category") or ""),
+                str(it.get("cap_label") or ""),
+                float(it.get("market_cap_cr") or 0),
+                f"{it.get('raw_title', '')} {str(it.get('raw_summary', ''))[:600]}",
+            ))
+        return (prio, float(it.get("market_cap_cr") or 0), float(it.get("event_ts") or 0))
+
+    ranked = sorted(valid, key=_eff_score, reverse=True)
+    return ranked[0], ranked
+
+
+def build_dynamic_daily_news_slug(items: list[dict], now_ist=None, en_draft: dict = None) -> str:
+    """
+    Builds a crisp, human SEO URL slug tailored to today's BEST / BIGGEST news story!
+    Automatically updates whenever a bigger/higher-impact story arrives during the day.
+    Examples:
+      - SEBI SME IPO rules + Tata Steel Merger -> `sebi-sme-ipo-1-lakh-tata-steel-merger-24-dec-2026`
+      - Tata Steel NCLT Merger (top story)     -> `tata-steel-ninl-merger-nclt-approval-24-dec-2026`
+      - Mankind Pharma Q3 Result Date          -> `mankind-pharma-result-date-24-dec-2026`
+    """
+    dt = now_ist or get_ist_now()
+    date_part = dt.strftime("%d-%b-%Y").lower()
+    lead, ranked = rank_best_news_for_seo(items)
+    if not lead:
+        return get_daily_slug(dt)
+
+    lead_slug = _slugify_entity(lead.get("entity", ""), max_words=2)
+    if not lead_slug:
+        return get_daily_slug(dt)
+    lead_first_tok = lead_slug.split("-")[0]
+
+    # 1. Prefer Gemini English `url_slug` (if clean & anchored to today's #1 lead entity!)
+    if isinstance(en_draft, dict):
+        ai_slug = str(en_draft.get("url_slug") or "").strip().lower()
+        if ai_slug:
+            cleaned_ai = re.sub(r"(?<=\d),(?=\d)", "", ai_slug).replace(date_part, " ")
+            raw_toks = re.sub(r"[^a-z0-9\s-]", " ", cleaned_ai).replace("-", " ").split()
+            kept, seen = [], set()
+            for w in raw_toks:
+                if not w or w in seen or w in DAILY_SLUG_FILLER_WORDS:
+                    continue
+                if re.fullmatch(r"20\d{2}", w) or re.fullmatch(r"\d{1,2}(?:st|nd|rd|th)", w):
+                    continue
+                if len(w) < 2 and not w.isdigit():
+                    continue
+                if w.isdigit() and len(w) > 4:
+                    continue
+                next_cand = f"{'-'.join(kept + [w])}-{date_part}"
+                if len(next_cand) > 68:
+                    break
+                seen.add(w)
+                kept.append(w)
+                if len(kept) >= 8:
+                    break
+            if len(kept) >= 2 and lead_first_tok in kept[:3]:
+                cand = f"{'-'.join(kept)}-{date_part}"
+                cand = re.sub(r"-{2,}", "-", cand).strip("-")
+                if len(cand) <= 68:
+                    return cand
+
+    # 2. Deterministic clean slug built straight from #1 best story (+ #2 if different entity)
+    cat_tag = _extract_catalyst_slug_tag(lead)
+    parts = [lead_slug]
+    for t in cat_tag.split("-"):
+        if t and t not in parts[0].split("-"):
+            parts.append(t)
+
+    if len(ranked) >= 2:
+        sec_slug = _slugify_entity(ranked[1].get("entity", ""), max_words=2)
+        if sec_slug and sec_slug != lead_slug and sec_slug.split("-")[0] != lead_first_tok:
+            cand_with_2 = f"{'-'.join(parts)}-{sec_slug}-{date_part}"
+            cand_with_2 = re.sub(r"-{2,}", "-", cand_with_2).strip("-")
+            if len(cand_with_2) <= 66:
+                return cand_with_2
+
+    cand = f"{'-'.join(parts)}-{date_part}"
+    cand = re.sub(r"-{2,}", "-", cand).strip("-")
+    return cand[:68].rstrip("-")
+
+
 def normalize_link_key(url: str) -> str:
     """Builds a stable, date-independent key from official filing URL or attachment filename."""
     s = str(url or "").strip()
@@ -1059,6 +1221,7 @@ def load_daily_state(conn=None) -> dict:
     state = {
         "date": today_str,
         "slug": slug,
+        "prev_slugs": [],
         "items": [],
         "published_langs": [],
         "last_published_count": 0,
@@ -1124,7 +1287,10 @@ def load_daily_state(conn=None) -> dict:
             )
         cleaned_state_items.append(it)
     state["items"] = cleaned_state_items
-    state["slug"] = slug
+    if cleaned_state_items and (not state.get("slug") or state.get("slug") == slug):
+        state["slug"] = build_dynamic_daily_news_slug(cleaned_state_items, now_ist)
+    elif not state.get("slug"):
+        state["slug"] = slug
     return state
 
 
@@ -1959,8 +2125,13 @@ def validate_discover_and_human_quality(draft: dict, lang_code: str, items: list
     max_t = 82 if lang_code == "en" else 98
     if len(title) < 34 or len(title) > max_t:
         errs.append(f"seo_title length ({len(title)}) must be 38-{max_t} chars for Discover/News CTR.")
-    if ROBOTIC_TITLE_RE.search(title):
-        errs.append(f"seo_title sounds robotic/bot-written ('{title[:65]}'). Rewrite with an active human newspaper verb and concrete company/number — avoid ': Market News', 'Overhaul', 'Rules Updated', 'Findings'.")
+    if ROBOTIC_TITLE_RE.search(title) or WEAK_BORING_TITLE_RE.search(title):
+        errs.append(f"seo_title sounds boring/robotic ('{title[:65]}'). Rewrite like a punchy front-page newspaper editor leading with today's #1 company/SEBI event + active verb + concrete number (NEVER use 'Stock Updates', 'Daily Market News', 'Overhaul', 'Rules Updated').")
+    lead_it, _ = rank_best_news_for_seo(items)
+    if lead_it and lead_it.get("entity"):
+        lead_tok = re.sub(r"[^a-z0-9]", "", str(lead_it["entity"]).split()[0].lower())
+        if len(lead_tok) >= 3 and lead_tok not in ("govt", "india") and lead_tok not in title.lower():
+            errs.append(f"seo_title MUST lead with today's #1 biggest story '{lead_it['entity']}' right at the start for maximum Google News/Discover CTR!")
     if len(meta) < 95 or len(meta) > 156:
         errs.append(f"meta_description length ({len(meta)}) must be a complete 100-152 char sentence.")
     if ROBOTIC_META_RE.search(meta):
@@ -2068,6 +2239,11 @@ def validate_discover_and_human_quality(draft: dict, lang_code: str, items: list
 def generate_market_digest_lang(items: list[dict], lang_code: str, date_display: str, trending_kws: list[str]) -> dict:
     lname = LANG_UI[lang_code]["name"]
     short_date_display = re.sub(r"\s+20\d{2}$", "", str(date_display or "").strip())
+    lead_story, ranked_stories = rank_best_news_for_seo(items)
+    lead_title_hint = (
+        f"#1 BIGGEST STORY TO LEAD THE HEADLINE & URL SLUG: {lead_story['entity']} ({lead_story['category']}) — {lead_story['raw_title']}"
+        if lead_story else ""
+    )
     compact = [
         {
             "item_no": idx_i,
@@ -2101,11 +2277,22 @@ LANGUAGE & VOICE INSTRUCTION:
 LIVE GOOGLE INDIA TRENDING / INVESTOR SEARCH QUERIES TO SOLVE NATURALLY (NO STUFFING):
 {", ".join(trending_kws)}
 
+{lead_title_hint}
+
 VERIFIED OFFICIAL UPDATES FOR TODAY ({len(items)} ITEMS FROM NSE, BSE, SEBI, RBI & PIB):
 {json.dumps(compact, ensure_ascii=False, indent=2)}
 
 REQUIREMENTS:
-1. `seo_title`: Natural, human newspaper round-up headline in {lname} (42-76 chars EN / 40-86 chars Indic) leading with the top 2-3 **listed company / regulator names** + concrete event + short date `({short_date_display})` (NO year like 2026 in the title!) — e.g., "OYO (Oravel Stays) Debt Prepayment, HFCL Promoter Buy & BSE Listings ({short_date_display})". NEVER lead with obscure promoter entity names, NEVER start with "SEBI Board Meeting:", and NEVER use robotic words like "Buyup", "Stake Shift", "Under SEBI Rules", or ": Market News".
+1. `seo_title`: Write a **PUNCHY, HIGH-CTR FRONT-PAGE NEWSPAPER HEADLINE** in {lname} (44-76 chars EN / 42-88 chars Indic) that makes an Indian investor instantly want to click!
+   - Put today's **#1 BIGGEST STORY** (exact company/SEBI name + concrete action verb + exact ₹ figure/ratio/decision) RIGHT AT THE START, followed by 1-2 other top updates + short date `({short_date_display})` (NO year like 2026!).
+   - Examples of GREAT punchy headlines:
+     * EN: "Tata Steel Gets NCLT Nod for NINL Merger; Mankind Q3 Date & RBI Update ({short_date_display})"
+     * EN: "SEBI Cuts SME IPO Min Bid to ₹1 Lakh; Tata Steel Merger & New Listings ({short_date_display})"
+     * GU: "Tata Steel ના NINL મર્જરને NCLT ની લીલી ઝંડી, Mankind રિઝલ્ટ ડેટ અને મોટા અપડેટ્સ ({short_date_display})"
+     * GU: "SEBI એ SME IPO ની લિમિટ ₹1 લાખ કરી, Tata Steel મર્જર અને આજના મોટા સમાચાર ({short_date_display})"
+     * HI: "Tata Steel को NINL मर्जर पर NCLT की हरी झंडी, Mankind रिजल्ट डेट और बड़े अपडेट्स ({short_date_display})"
+   - STRICTLY BANNED boring/robotic titles: NEVER write generic titles like "Stock Updates", "Daily Market News", "Market Round-Up", "આજના શેરબજાર સમાચાર", or a dry comma-list of companies without stating the concrete event!
+1B. `url_slug`: (English lowercase hyphenated slug, 3-6 high-intent keywords anchored to today's #1 BIGGEST STORY — NO date/year/filler words like 'today'/'news'/'updates', e.g. `tata-steel-ninl-merger-mankind-pharma` or `sebi-sme-ipo-1-lakh-tata-steel-merger`).
 2. `meta_description`: ONE crisp, natural newsroom summary sentence (110-148 chars) in {lname} naming 2-3 real companies/regulators and exact figures — ZERO robotic filler like "Read all latest updates" or "in this article".
 3. `intro_paragraph`: Crisp 3-4 sentence (~65-85 words) human newsroom lead starting straight with the #1 headline development and setting clear context for today's top market triggers.
 4. `key_highlights`: 3 to 4 crisp 1-line bullet takeaways covering the biggest updates today (helps mobile/Discover readers scan fast).
@@ -2126,6 +2313,7 @@ REQUIREMENTS:
 Return ONLY valid JSON:
 {{
   "seo_title": "...",
+  "url_slug": "lead-company-main-event-second-company",
   "meta_description": "...",
   "intro_paragraph": "...",
   "key_highlights": ["...", "...", "..."],
@@ -3400,6 +3588,22 @@ def main():
         print(f"\nℹ️ No material Large/Mid/Small Cap or Regulator/PIB updates found yet for {date_display}.")
         return
 
+    # Always keep the #1 BEST / HIGHEST-IMPACT story at index 0 so Title, Slug & Thumbnail reflect it!
+    lead_item_now, ranked_items_now = rank_best_news_for_seo(all_items)
+    if ranked_items_now:
+        all_items = ranked_items_now
+        daily_state["items"] = all_items
+
+    old_slug_today = str(daily_state.get("slug") or "").strip()
+    det_slug_now = build_dynamic_daily_news_slug(all_items, now_ist)
+    lead_id_now = str((lead_item_now or {}).get("id") or "")
+    lead_changed = bool(lead_id_now and lead_id_now != str(daily_state.get("last_lead_id") or ""))
+    slug_needs_upgrade = bool(
+        old_slug_today == get_daily_slug(now_ist)
+        or lead_changed
+        or (old_slug_today and old_slug_today != det_slug_now and not str(daily_state.get("last_lead_id") or ""))
+    )
+
     items_digest = hashlib.md5(
         json.dumps(
             [(it.get("id", ""), len(str(it.get("raw_summary") or ""))) for it in all_items],
@@ -3409,6 +3613,7 @@ def main():
 
     needs_publish = (
         FORCE_REFRESH
+        or slug_needs_upgrade
         or int(daily_state.get("layout_ver") or 1) < DAILY_LAYOUT_VERSION
         or len(new_items) > 0
         or enriched_existing
@@ -3417,9 +3622,8 @@ def main():
         or not all(lc in (daily_state.get("published_langs") or []) for lc in ACTIVE_LANGS)
     )
     if not needs_publish:
-        print(f"\n✅ Today's Daily Market News post ({len(all_items)} updates) is already up-to-date in all 5 languages.")
-        # Still check if any SEBI / Large-Cap story today needs its dedicated standalone breaking post!
-        publish_standalone_breaking_posts(all_items, conn, now_ist, today_str, date_display, daily_slug, recent_posts)
+        print(f"\n✅ Today's Daily Market News post ({len(all_items)} updates | /{old_slug_today}) is already up-to-date in all 5 languages.")
+        publish_standalone_breaking_posts(all_items, conn, now_ist, today_str, date_display, old_slug_today or det_slug_now, recent_posts)
         return
 
     if not GEMINI_LIMITER.can_call(len(ACTIVE_LANGS)):
@@ -3430,13 +3634,21 @@ def main():
     print(f"📈 Live Google Trends / Search Intent Keywords: {trending_kws}")
 
     uid_short = hashlib.md5(today_str.encode()).hexdigest()[:8]
-    related_posts = [p for p in recent_posts if daily_slug not in str(p.get("url") or "")][:3]
+    skip_slugs = set([old_slug_today, det_slug_now, get_daily_slug(now_ist)] + list(daily_state.get("prev_slugs") or []))
+    related_posts = [
+        p for p in recent_posts
+        if not any(sk and sk in str(p.get("url") or "") for sk in skip_slugs)
+    ][:3]
 
-    print(f"\n✍️ Writing 100% Human + Discover/News SEO Digest ({len(all_items)} items) in {len(ACTIVE_LANGS)} languages...")
+    print(f"\n✍️ Writing 100% Human + Discover/News SEO Digest ({len(all_items)} items | Lead: {(lead_item_now or {}).get('entity', '')}) in {len(ACTIVE_LANGS)} languages...")
     lang_payloads = {}
-    for lc in ACTIVE_LANGS:
+    en_draft_for_slug = None
+    ordered_lcs = ["en"] + [lc for lc in ACTIVE_LANGS if lc != "en"] if "en" in ACTIVE_LANGS else list(ACTIVE_LANGS)
+    for lc in ordered_lcs:
         print(f"   📝 [{lc.upper()}] Drafting crisp {LANG_UI[lc]['name']} market news brief...")
         draft = generate_market_digest_lang(all_items, lc, date_display, trending_kws)
+        if lc == "en":
+            en_draft_for_slug = draft
         art_html = build_daily_news_html(lc, draft, all_items, now_ist, related_posts, uid_short, trending_kws)
         lang_payloads[lc] = {
             "title": draft["seo_title"],
@@ -3444,6 +3656,17 @@ def main():
             "description": clean_meta_description(draft["meta_description"], max_len=152, lang_code=lc),
         }
         time.sleep(1.2)
+
+    # Finalize dynamic slug matching today's #1 BEST story (updates automatically if a better story arrived!)
+    daily_slug = build_dynamic_daily_news_slug(all_items, now_ist, en_draft=en_draft_for_slug)
+    if old_slug_today and old_slug_today != daily_slug:
+        prev_slugs = list(daily_state.get("prev_slugs") or [])
+        if old_slug_today not in prev_slugs:
+            prev_slugs.append(old_slug_today)
+        daily_state["prev_slugs"] = prev_slugs[-8:]
+        print(f"🔄 Dynamic Best-News Slug updated -> /{daily_slug} (previous: /{old_slug_today})")
+    else:
+        print(f"🔗 Dynamic Best-News Slug: /{daily_slug}")
 
     local_thumb = None
     if create_editorial_news_thumbnail:
@@ -3495,6 +3718,8 @@ def main():
         custom_slug=daily_slug,
     )
 
+    daily_state["slug"] = daily_slug
+    daily_state["last_lead_id"] = lead_id_now
     daily_state["last_published_count"] = len(all_items)
     daily_state["last_published_hash"] = items_digest
     daily_state["layout_ver"] = DAILY_LAYOUT_VERSION
