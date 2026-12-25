@@ -1706,7 +1706,7 @@ class WebPublisher:
 
     def upsert_order_tracker_entry(self, order_entry: dict, max_items: int = 1000) -> None:
         def _norm_comp(s: str) -> str:
-            s = re.sub(r"\b(limited|ltd|india|ind|private|pvt|corporation|corp)\b", "", str(s or "").lower())
+            s = re.sub(r"\b(limited|ltd|india|ind|private|pvt|corporation|corp|enterprises|industries)\b", "", str(s or "").lower())
             return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
         def _safe_round_val(val) -> int:
@@ -1715,29 +1715,62 @@ class WebPublisher:
             except Exception:
                 return 0
 
+        def _richness(item: dict) -> int:
+            sc = 0
+            if item.get("verified"):
+                sc += 5
+            if float(item.get("cmp") or 0) > 0:
+                sc += 3
+            if float(item.get("market_cap_cr") or 0) > 0:
+                sc += 3
+            if item.get("client_name") and item.get("client_name") != "-":
+                sc += 3
+            if item.get("execution_timeline") and item.get("execution_timeline") != "-":
+                sc += 2
+            if item.get("filing_url"):
+                sc += 2
+            if item.get("id"):
+                sc += 1
+            return sc
+
         def _do_update():
             existing = self._read_json_list(ORDERS_DATA_PATH)
             merged = []
+            seen_ids = set()
             seen_urls = set()
+            seen_filings = set()
             seen_fps = set()
             for raw in [order_entry] + existing:
                 if not isinstance(raw, dict) or not raw.get("company_name"):
                     continue
+                id_key = str(raw.get("id") or "").strip().lower()
                 u_key = self._normalize_url_key(raw.get("article_url", ""))
+                f_key = str(raw.get("filing_url") or "").strip().lower()
                 c_key = _norm_comp(raw.get("company_name", ""))
+                if not c_key:
+                    continue
                 val_round = _safe_round_val(raw.get("order_value_cr"))
                 day_key = str(raw.get("iso_date") or "")[:10]
                 fp = f"{c_key}|{val_round}|{day_key}"
+
+                if id_key and id_key in seen_ids:
+                    continue
                 if u_key and u_key in seen_urls:
                     continue
-                if val_round > 0 and fp in seen_fps:
+                if f_key and f"{c_key}|{f_key}" in seen_filings:
                     continue
+                if fp in seen_fps:
+                    continue
+
+                if id_key:
+                    seen_ids.add(id_key)
                 if u_key:
                     seen_urls.add(u_key)
-                if val_round > 0:
-                    seen_fps.add(fp)
+                if f_key:
+                    seen_filings.add(f"{c_key}|{f_key}")
+                seen_fps.add(fp)
                 merged.append(raw)
-            merged.sort(key=lambda x: str(x.get("iso_date") or ""), reverse=True)
+            merged.sort(key=lambda x: (str(x.get("iso_date") or ""), _richness(x)), reverse=True)
             encoded = json.dumps(merged[:max_items], ensure_ascii=False, indent=2).encode("utf-8")
             self._put_file(
                 ORDERS_DATA_PATH,
