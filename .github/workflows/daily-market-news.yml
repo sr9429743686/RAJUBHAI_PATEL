@@ -37,6 +37,10 @@ jobs:
           GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GEMINI_MODEL: "gemini-3.5-flash-lite"
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           WEB_GH_TOKEN: ${{ secrets.WEB_GH_TOKEN }}
           WEB_REPO: "sr9429743686/marketmunafa-web"
           WEB_BRANCH: "main"
@@ -69,7 +73,7 @@ jobs:
         run: |
           git config user.name "Market Munafa Bot"
           git config user.email "bot@marketmunafa.com"
-          for f in market_news_seen.sqlite3 .daily_market_news_state.json .gemini_quota_state.json; do
+          for f in market_news_seen.sqlite3 .daily_market_news_state.json .gemini_quota_state.json .used_thumb_photos.json .screener_thumb_cache.json; do
             if [ -f "$f" ]; then
               git add "$f"
             fi
