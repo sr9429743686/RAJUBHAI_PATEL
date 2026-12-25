@@ -62,8 +62,8 @@ MAX_STANDALONE_POSTS_PER_DAY = int(os.environ.get("MAX_STANDALONE_POSTS_PER_DAY"
 MAX_STANDALONE_POSTS_PER_RUN = int(os.environ.get("MAX_STANDALONE_POSTS_PER_RUN", "1"))
 STANDALONE_LARGE_CAP_MIN_CR = float(os.environ.get("STANDALONE_LARGE_CAP_MIN_CR", "25000.0"))
 STANDALONE_MIN_DEAL_CR = float(os.environ.get("STANDALONE_MIN_DEAL_CR", "500.0"))
-DAILY_LAYOUT_VERSION = 10      # Bump to trigger 1-time clean refresh of today's Daily Round-Up post on re-run
-STANDALONE_LAYOUT_VERSION = 10 # Bump to trigger 1-time clean refresh of today's Standalone post on re-run
+DAILY_LAYOUT_VERSION = 11      # Bump to trigger 1-time clean refresh of today's Daily Round-Up post on re-run
+STANDALONE_LAYOUT_VERSION = 11 # Bump to trigger 1-time clean refresh of today's Standalone post on re-run
 FORCE_REFRESH = os.environ.get("FORCE_REFRESH", "false").lower() == "true"
 FORCE_NEW_SLUG = os.environ.get("FORCE_NEW_SLUG", "false").lower() == "true"
 
@@ -456,7 +456,11 @@ BANNED_AI_AND_SEBI_PHRASES = [
     "buyup", "buy-up", "under sebi rules", "under sebi norms", "discloses stake shift",
     "xbrl", "xbrl module", "xbrl format", "xbrl મોડ્યુલ", "xbrl ફોર્મેટ", "xbrl मॉड्यूल", "xbrl फॉर्मेट",
     "પારદર્શિતા જાળવવાના હેતુથી", "નિયમનકારી અને કાનૂની માર્ગદર્શિકા", "માહિતી સુપરત કરી છે",
+    "ઓપરેશનલ કાર્યક્ષમતામાં સુધારો", "લાંબા ગાળાના વિકાસ માટે મહત્વપૂર્ણ પગલું", "મહત્વપૂર્ણ સીમાચિહ્ન",
     "पारदर्शिता बनाए रखने के उद्देश्य से", "नियामक और कानूनी दिशानिर्देशों के अनुसार",
+    "ऑपरेशनल दक्षता में सुधार", "दीर्घकालिक विकास के लिए महत्वपूर्ण कदम",
+    "listing obligations and disclosure requirements", "disclosure under regulation 30",
+    "read with schedule iii", "receipt of observation letters",
 ]
 
 AUTO_CLEAN_PATTERNS = [
@@ -520,7 +524,7 @@ LANG_UI = {
         "th_entity": "Company / Authority", "th_cat": "Category", "th_headline": "Key Update", "th_source": "Source",
         "briefs_title": "Detailed News Briefs (Quick Facts)",
         "lbl_cat": "Category", "lbl_cap": "Cap / Segment", "lbl_source": "Official Source", "lbl_time": "Reported",
-        "lbl_link": "View Official Filing / Release", "lbl_key_points": "Key Points Discussed:", "sa_impact_default": "What This Means for Investors", "sa_roundup_lbl": "Read Today's Full Market News Round-Up",
+        "lbl_link": "View Official Filing / Release", "lbl_key_points": "Key Takeaways:", "sa_impact_default": "What This Means for Investors", "sa_roundup_lbl": "Read Today's Full Market News Round-Up",
         "faq_title": "Quick FAQs on Today's Market News", "q_prefix": "Q:",
         "also_read": "Also Read on Market Munafa",
         "orders_lbl": "Live Corporate Order Wins Tracker",
@@ -547,7 +551,7 @@ LANG_UI = {
         "th_entity": "કંપની / સંસ્થા", "th_cat": "કેટેગરી", "th_headline": "મુખ્ય અપડેટ", "th_source": "સ્ત્રોત",
         "briefs_title": "વિગતવાર સમાચાર — ટૂંકી હકીકત",
         "lbl_cat": "કેટેગરી", "lbl_cap": "કેપ / સેગમેન્ટ", "lbl_source": "સત્તાવાર સ્ત્રોત", "lbl_time": "સમય",
-        "lbl_link": "સત્તાવાર ફાઈલિંગ / રિલીઝ જુઓ", "lbl_key_points": "મુખ્ય ચર્ચા અને નિર્ણય મુદ્દા:", "sa_impact_default": "રોકાણકારો માટે આનો અર્થ શું થાય?", "sa_roundup_lbl": "આજના તમામ માર્કેટ ન્યૂઝ એકસાથે વાંચો",
+        "lbl_link": "સત્તાવાર ફાઈલિંગ / રિલીઝ જુઓ", "lbl_key_points": "ખાસ મુદ્દા:", "sa_impact_default": "રોકાણકારો માટે આનો અર્થ શું થાય?", "sa_roundup_lbl": "આજના તમામ માર્કેટ ન્યૂઝ એકસાથે વાંચો",
         "faq_title": "આજના માર્કેટ ન્યૂઝ અંગે મુખ્ય સવાલો (FAQs)", "q_prefix": "પ્ર:",
         "also_read": "Market Munafa પર વધુ વાંચો",
         "orders_lbl": "લાઈવ કોર્પોરેટ ઓર્ડર ટ્રેકર",
@@ -574,7 +578,7 @@ LANG_UI = {
         "th_entity": "कंपनी / संस्था", "th_cat": "कैटेगरी", "th_headline": "मुख्य अपडेट", "th_source": "स्रोत",
         "briefs_title": "विस्तृत समाचार — संक्षिप्त तथ्य",
         "lbl_cat": "कैटेगरी", "lbl_cap": "कैप / सेगमेंट", "lbl_source": "आधिकारिक स्रोत", "lbl_time": "समय",
-        "lbl_link": "आधिकारिक फाइलिंग / रिलीज देखें", "lbl_key_points": "मुख्य बिंदु और फैसले:", "sa_impact_default": "निवेशकों के लिए इसका क्या मतलब है?", "sa_roundup_lbl": "आज की सभी बड़ी मार्केट खबरें एक साथ पढ़ें",
+        "lbl_link": "आधिकारिक फाइलिंग / रिलीज देखें", "lbl_key_points": "खास बातें:", "sa_impact_default": "निवेशकों के लिए इसका क्या मतलब है?", "sa_roundup_lbl": "आज की सभी बड़ी मार्केट खबरें एक साथ पढ़ें",
         "faq_title": "आज की मार्केट खबरों से जुड़े मुख्य सवाल (FAQs)", "q_prefix": "प्र:",
         "also_read": "Market Munafa पर यह भी पढ़ें",
         "orders_lbl": "लाइव कॉर्पोरेट ऑर्डर ट्रैकर",
@@ -601,7 +605,7 @@ LANG_UI = {
         "th_entity": "நிறுவனம் / அமைப்பு", "th_cat": "பிரிவு", "th_headline": "முக்கிய தகவல்", "th_source": "ஆதாரம்",
         "briefs_title": "விரிவான செய்தி சுருக்கம்",
         "lbl_cat": "பிரிவு", "lbl_cap": "சந்தை பிரிவு", "lbl_source": "அதிகாரப்பூர்வ ஆதாரம்", "lbl_time": "நேரம்",
-        "lbl_link": "அதிகாரப்பூர்வ அறிவிப்பைப் பார்க்க", "lbl_key_points": "முக்கிய அம்சங்கள்:", "sa_impact_default": "முதலீட்டாளர்களுக்கான முக்கிய அம்சங்கள்", "sa_roundup_lbl": "இன்றைய அனைத்து சந்தை செய்திகளையும் படிக்க",
+        "lbl_link": "அதிகாரப்பூர்வ அறிவிப்பைப் பார்க்க", "lbl_key_points": "முக்கிய தகவல்கள்:", "sa_impact_default": "முதலீட்டாளர்களுக்கான முக்கிய அம்சங்கள்", "sa_roundup_lbl": "இன்றைய அனைத்து சந்தை செய்திகளையும் படிக்க",
         "faq_title": "இன்றைய சந்தை செய்திகள் குறித்த கேள்விகள் (FAQs)", "q_prefix": "கே:",
         "also_read": "Market Munafa-வில் மேலும் படிக்க",
         "orders_lbl": "கார்ப்பரேட் ஆர்டர் டிராக்கர்",
@@ -628,7 +632,7 @@ LANG_UI = {
         "th_entity": "కంపెనీ / సంస్థ", "th_cat": "విభాగం", "th_headline": "ముఖ్య అప్‌డేట్", "th_source": "మూలం",
         "briefs_title": "వివరమైన వార్తలు — సంక్షిప్త సమాచారం",
         "lbl_cat": "విభాగం", "lbl_cap": "మార్కెట్ క్యాప్", "lbl_source": "అధికారిక మూలం", "lbl_time": "సమయం",
-        "lbl_link": "అధికారిక ఫైలింగ్ / ప్రకటన చూడండి", "lbl_key_points": "ముఖ్య అంశాలు:", "sa_impact_default": "ఇన్వెస్టర్లకు దీని ప్రభావం ఏమిటి?", "sa_roundup_lbl": "నేటి అన్ని మార్కెట్ వార్తలను ఒకే చోట చదవండి",
+        "lbl_link": "అధికారిక ఫైలింగ్ / ప్రకటన చూడండి", "lbl_key_points": "ముఖ్య విశేషాలు:", "sa_impact_default": "ఇన్వెస్టర్లకు దీని ప్రభావం ఏమిటి?", "sa_roundup_lbl": "నేటి అన్ని మార్కెట్ వార్తలను ఒకే చోట చదవండి",
         "faq_title": "నేటి మార్కెట్ వార్తలపై ముఖ్య ప్రశ్నలు (FAQs)", "q_prefix": "ప్ర:",
         "also_read": "Market Munafa లో మరిన్ని వార్తలు",
         "orders_lbl": "కార్పొరేట్ ఆర్డర్ ట్రాకర్",
@@ -806,6 +810,11 @@ def clean_human_text(obj):
             s = parts[0] + "—" + " - ".join(parts[1:])
         for pat, rep in AUTO_CLEAN_PATTERNS:
             s = re.sub(pat, rep, s, flags=re.IGNORECASE)
+        # Strip broken Indic Unicode halant+vowel glitches (e.g. ્ો / ્ા / ્્)
+        s = re.sub(r"\u0ACD+(?=[\u0ABE-\u0ACC])", "", s)
+        s = re.sub(r"\u094D+(?=[\u093E-\u094C])", "", s)
+        s = re.sub(r"\u0ACD{2,}", "\u0ACD", s)
+        s = re.sub(r"\u094D{2,}", "\u094D", s)
         s = re.sub(r"[ \t]{2,}", " ", s)
         s = re.sub(r"[ \t]*\n[ \t]*", "\n", s)
         s = re.sub(r"\n{3,}", "\n\n", s).strip()
@@ -2045,11 +2054,64 @@ def call_gemini_json(prompt: str, temperature: float = 0.35, label: str = "JSON"
 
 
 RAW_FILING_DUMP_RE = re.compile(
-    r"(?:Filing\s+points\s*:|Announcement\s+under\s+Regulation\s+30|\bCIN\s*:\s*[A-Z0-9]{12,}|"
+    r"(?:Filing\s+points\s*:|Announcement\s+under\s+Regulation\s+30|Disclosure\s+under\s+Regulation\s+30|\bCIN\s*:\s*[A-Z0-9]{12,}|"
     r"Dear\s+Sir\s*/?\s*Madam|Regd\.?\s+Office\s*:|Phiroze\s+Jeejeebhoy\s+Towers|"
-    r"Disclosure\s+under\s+Part\s+A|Schedule\s+III\s+read\s+with\s+Regulation)",
+    r"Disclosure\s+under\s+Part\s+A|Schedule\s+III\s+read\s+with\s+Regulation|read\s+with\s+Schedule\s+III|"
+    r"Listing\s+Obligations\s+and\s+Disclosure\s+Requirements|Receipt\s+of\s+Observation\s+Letters)",
     flags=re.I,
 )
+
+LEGAL_BOILERPLATE_KP_RE = re.compile(
+    r"(?:regulation\s+\d+|schedule\s+iii|listing\s+obligations\s+and\s+disclosure|lodr|"
+    r"receipt\s+of\s+observation\s+letter|disclosure\s+under|intimation\s+under|pursuant\s+to|"
+    r"sebi\s*\([^\)]*regulations[^\)]*\)|regulations,?\s*2015|hereby\s+inform|"
+    r"રેગ્યુલેશન\s*30|શેડ્યૂલ\s*iii|रेगुलेशन\s*30|शेड्यूल\s*iii)",
+    flags=re.I,
+)
+
+
+def _is_multi_decision_regulatory_item(item: dict) -> bool:
+    """Only multi-decision SEBI / RBI / PIB releases should display a separate bullet takeaway box."""
+    if not isinstance(item, dict):
+        return False
+    src_low = str(item.get("source") or "").lower()
+    ent_low = str(item.get("entity") or "").lower()
+    return (
+        any(k in src_low for k in ("sebi", "rbi", "pib"))
+        or ent_low in ("sebi", "reserve bank of india", "govt of india (pib)")
+    )
+
+
+def _is_kp_in_target_lang(kp: str, lang_code: str) -> bool:
+    s = str(kp or "").strip()
+    if len(s) < 8:
+        return False
+    if RAW_FILING_DUMP_RE.search(s) or LEGAL_BOILERPLATE_KP_RE.search(s):
+        return False
+    if lang_code == "en":
+        return True
+    rng = SCRIPT_RANGES[lang_code]
+    ind = len(re.findall(f"[{rng}]", s))
+    lat = len(re.findall(r"[A-Za-z]", s))
+    # Strictly block English sentences leaking into Gujarati/Hindi/Tamil/Telugu key_points!
+    return (ind >= 8) and ((ind / max(ind + lat, 1)) >= 0.45)
+
+
+def clean_and_filter_key_points(raw_kps, lang_code: str, item: dict) -> list[str]:
+    """
+    Guarantees clean, human-style cards:
+      1) Normal company announcements NEVER show a robotic 'Key Points' box (returns []).
+      2) For SEBI/RBI/PIB multi-decision releases, strips legal boilerplate and drops any
+         English-leaked bullet on Indic pages.
+    """
+    if not _is_multi_decision_regulatory_item(item):
+        return []
+    cleaned = []
+    for kp in (raw_kps or []):
+        s = " ".join(str(kp or "").split()).strip(" •-*")
+        if _is_kp_in_target_lang(s, lang_code):
+            cleaned.append(s)
+    return cleaned[:4]
 
 
 def resolve_brief_for_item(item: dict, raw_idx: int, briefs_list: list, total_items: int) -> dict:
@@ -2169,11 +2231,19 @@ def validate_discover_and_human_quality(draft: dict, lang_code: str, items: list
             starts.append(st)
             if len(st) >= 4:
                 start_counts[st] = start_counts.get(st, 0) + 1
-        src_low = str(it.get("source") or "").lower()
-        if any(k in src_low for k in ("sebi", "rbi", "pib")) and len(str(it.get("raw_summary") or "")) >= 280:
-            kps = [x for x in (b.get("key_points") or []) if str(x).strip()]
-            if len(kps) < 2 and len(sum_txt) < 260:
-                errs.append(f"Regulatory item '{it.get('entity')}' ({it.get('id')}) is too vague. Include 2-4 concrete factual `key_points` from `raw_summary`.")
+        raw_kps_v = [str(x).strip() for x in (b.get("key_points") or []) if str(x).strip()]
+        if _is_multi_decision_regulatory_item(it):
+            bad_kps_v = [kp[:55] for kp in raw_kps_v if not _is_kp_in_target_lang(kp, lang_code)]
+            if bad_kps_v:
+                errs.append(
+                    f"Regulatory item '{it.get('entity')}' ({it.get('id')}) has English or legal-jargon `key_points`: {bad_kps_v[:2]}. "
+                    f"Write EVERY `key_points` bullet 100% in plain natural {lname} — ZERO Regulation 30 / Schedule III legalese!"
+                )
+            elif len(str(it.get("raw_summary") or "")) >= 280 and len(raw_kps_v) < 2 and len(sum_txt) < 260:
+                errs.append(f"Regulatory item '{it.get('entity')}' ({it.get('id')}) is too vague. Include 2-4 plain {lname} factual `key_points` from `raw_summary`.")
+        elif raw_kps_v:
+            # Strip any unwanted bot-like key_points from normal company cards immediately
+            b["key_points"] = []
 
     if too_short_cards:
         errs.append(
@@ -2306,7 +2376,8 @@ REQUIREMENTS:
    - `summary`: **AROUND 90 TO 110 WORDS (~100 words)** written like a real human financial reporter in **2 clean short paragraphs separated by `\n\n`**:
      * Paragraph 1 (~45-55 words): Clearly report the core news from the PDF/filing — who announced what, exact ₹ amount, dates, ratios, board/regulator decisions, and key facts.
      * Paragraph 2 (~45-55 words): Plain-language human explanation — explain to an ordinary retail investor what this actually means for the company, its business operations, or shareholders (simplify any financial/regulatory jargon naturally; ZERO buy/sell calls, ZERO target prices, ZERO raw filing headers like CIN, Regd. Office, Regulation 30, Dear Sir/Madam, or XBRL!).
-   - `key_points`: Use `[]` for normal single-event company updates so cards stay clean and human-readable! Include 2-4 short bullet points ONLY for multi-decision SEBI/RBI/PIB releases.
+   - `key_points`: MUST BE `[]` (empty array) for ALL company stock announcements (BSE/NSE corporate filings)! Include 2-4 short, plain-language {lname} bullets ONLY for multi-decision SEBI/RBI/PIB policy/board releases — NEVER dump English text, NEVER write "Regulation 30", "Schedule III", "Listing Obligations", or "Observation Letters"!
+   - AVOID generic AI corporate endings like "ઓપરેશનલ કાર્યક્ષમતામાં સુધારો થશે, જે લાંબા ગાળાના વિકાસ માટે મહત્વપૂર્ણ પગલું છે" or "important step for long-term growth". Instead, state only concrete next steps or factual details actually present in the filing!
 6. `faqs`: 3 to 4 real investor search FAQs in {lname} naming TODAY'S SPECIFIC COMPANIES or SEBI/RBI updates (e.g., "<Company Name> ના મર્જર/ડિવિડન્ડ/બોનસ અંગે શું જાહેરાત થઈ છે?" — NEVER write generic bot questions like "આ માહિતી ક્યાંથી લેવામાં આવી છે?" or "What are the official sources?").
 7. MANDATORY {lname} LANGUAGE RULE: Write EVERY SINGLE `seo_title`, `meta_description`, `intro_paragraph`, `key_highlights`, `cat_disp`, `short_headline`, `heading`, `summary`, `key_points`, and `faqs` in natural {lname} script! Keep ONLY official company names, 0-9 digits, and NSE/BSE/SEBI/RBI/PIB/IPO acronyms in English.
 
@@ -2438,7 +2509,13 @@ Return ONLY valid JSON:
         except Exception as rexc:
             print(f"   ⚠️ [{lang_code.upper()}] Card rescue warning: {rexc}")
 
-    draft["news_briefs"] = [fixed_map[it["id"]] for it in items if it["id"] in fixed_map]
+    sanitized_briefs = []
+    for it in items:
+        if it["id"] in fixed_map:
+            cb = dict(fixed_map[it["id"]])
+            cb["key_points"] = clean_and_filter_key_points(cb.get("key_points"), lang_code, it)
+            sanitized_briefs.append(cb)
+    draft["news_briefs"] = sanitized_briefs
     return draft
 
 
@@ -2626,7 +2703,7 @@ def build_daily_news_html(
                     f" &nbsp;|&nbsp; <a href='{html.escape(it['link'], quote=True)}' target='_blank' rel='nofollow noopener' style='color:{accent_border}; font-weight:700; text-decoration:none;'>"
                     f"{html.escape(ui['lbl_link'])} &#8599;</a>"
                 )
-            raw_kps = [str(kp).strip() for kp in (b.get("key_points") or []) if str(kp).strip()][:4]
+            raw_kps = clean_and_filter_key_points(b.get("key_points"), lang_code, it)
             kp_html = ""
             if raw_kps:
                 kp_items = "".join(
