@@ -247,7 +247,7 @@ class WebPublisher:
         low = str(url or "").strip().lower()
         if not low:
             return True
-        if any(bad in low for bad in ("?cat=", "?search=", "?q=", "index.json", "/ipo-upload", "/page-")):
+        if any(bad in low for bad in ("?cat=", "?search=", "?q=", "index.json", "/ipo-upload", "/page-", "-etf-nav-", "-mf-nav-", "-nav-as-on-")):
             return True
         if re.search(r"(intraday-levels|intraday-pivot|intraday-technical|pivot-zones|pivot-data|-pivots-|technical-data|active-stocks-intraday)", low):
             ref_today = today_date or datetime.datetime.now(IST_TZ).date()
@@ -266,6 +266,84 @@ class WebPublisher:
             if dt_parsed is None or (ref_today - dt_parsed).days > 2:
                 return True
         return False
+
+    @staticmethod
+    def _detect_daily_digest_kind(slug: str, labels: list[str] | None, day_tag: str) -> str:
+        """
+        Identifies whether a post belongs to one of the 3 consolidated daily-digest posts
+        for `day_tag` (e.g. '25-dec-2026'). Returns '' for standalone/IPO/pulse posts so
+        two distinct standalone stories on the same day are NEVER merged or redirected.
+        """
+        sl = str(slug or "").strip().lower()
+        if not sl or not day_tag or not sl.endswith(f"-{day_tag}"):
+            return ""
+        up_lbls = [str(x).strip().upper() for x in (labels or []) if str(x).strip()]
+        primary = up_lbls[0] if up_lbls else ""
+        if primary == "ORDER WINS" and "order-win" in sl:
+            return "daily_orders"
+        if primary == "STOCKS RESULT" and "result" in sl:
+            return "daily_results"
+        if primary == "MARKET NEWS" and "INTRADAY" in up_lbls:
+            return "daily_market_news"
+        return ""
+
+    @staticmethod
+    def _build_redirect_html(target_url: str, title: str, lang_code: str = "en") -> str:
+        """Lightweight, search-engine-safe instant redirect stub for superseded daily slugs."""
+        lc = lang_code if lang_code in LANG_META else "en"
+        html_lang = LANG_META[lc]["html_lang"]
+        safe_url = html.escape(target_url, quote=True)
+        safe_title = html.escape(title or "Market Munafa", quote=True)
+        js_url = json.dumps(target_url)
+        return (
+            f'<!DOCTYPE html>\n'
+            f'<html lang="{html_lang}">\n'
+            f'<head>\n'
+            f'  <meta charset="UTF-8" />\n'
+            f'  <meta name="robots" content="noindex, follow" />\n'
+            f'  <link rel="canonical" href="{safe_url}" />\n'
+            f'  <meta http-equiv="refresh" content="0; url={safe_url}" />\n'
+            f'  <title>{safe_title} | Market Munafa</title>\n'
+            f'  <script>window.location.replace({js_url});</script>\n'
+            f'</head>\n'
+            f'<body style="font-family:system-ui,sans-serif;padding:24px;text-align:center;">\n'
+            f'  <p>Redirecting to the latest updated report: <a href="{safe_url}">{safe_title}</a></p>\n'
+            f'</body>\n'
+            f'</html>\n'
+        )
+
+    def _find_superseded_daily_slugs(
+        self,
+        existing_items: list[dict],
+        new_slug: str,
+        labels: list[str] | None,
+        now_ist: datetime.datetime,
+    ) -> list[str]:
+        """Auto-detects earlier same-day dynamic slugs for the same daily digest."""
+        day_tag = now_ist.strftime("%d-%b-%Y").lower()
+        today_iso = now_ist.strftime("%Y-%m-%d")
+        kind = self._detect_daily_digest_kind(new_slug, labels, day_tag)
+        if not kind:
+            return []
+        superseded: list[str] = []
+        seen: set[str] = {str(new_slug).strip().lower()}
+        for item in (existing_items or []):
+            if not isinstance(item, dict):
+                continue
+            item_day = str(item.get("iso_date") or "")[:10]
+            if item_day and item_day != today_iso:
+                continue
+            old_sl = str(item.get("slug") or "").strip().lower()
+            if not old_sl:
+                raw_u = str(item.get("url") or "").strip().rstrip("/")
+                old_sl = re.sub(r"\.html$", "", raw_u.rsplit("/", 1)[-1], flags=re.I).lower()
+            if not old_sl or old_sl in seen:
+                continue
+            item_lbls = item.get("labels") if isinstance(item.get("labels"), list) else [item.get("category") or ""]
+            if self._detect_daily_digest_kind(old_sl, item_lbls, day_tag) == kind:
+                seen.add(old_sl)
+                superseded.append(old_sl)
+        return superseded
 
     @staticmethod
     def _extract_writing_style(body_html: str) -> str:
@@ -1216,14 +1294,15 @@ class WebPublisher:
         normalized["description"] = desc_val
         return normalized
 
-    def _dedup_post_list(self, raw_items: list[dict]) -> list[dict]:
+    def _dedup_post_list(self, raw_items: list[dict], exclude_urls: set[str] | None = None) -> list[dict]:
         merged = []
         seen_urls = set()
+        excl = exclude_urls or set()
         for raw_item in raw_items:
             if not isinstance(raw_item, dict):
                 continue
             u_key = self._normalize_url_key(raw_item.get("url", ""))
-            if not u_key or u_key in seen_urls:
+            if not u_key or u_key in seen_urls or u_key in excl:
                 continue
             seen_urls.add(u_key)
             merged.append(self._normalize_post_entry(raw_item))
@@ -1381,6 +1460,8 @@ class WebPublisher:
         post_entry: dict,
         page_size: int = INDEX_PAGE_SIZE,
         max_archive_pages: int = MAX_ARCHIVE_PAGES,
+        remove_urls: list[str] | None = None,
+        preloaded_primary: list[dict] | None = None,
     ) -> dict[str, bytes]:
         """
         ઓટોમેટિક આર્કાઇવ પેજિનેશન:
@@ -1388,12 +1469,13 @@ class WebPublisher:
         - જ્યારે લિમિટ ફુલ થાય ત્યારે જૂની પોસ્ટ્સ ગાયબ થવાને બદલે આપમેળે `posts/page-2.json`, `posts/page-3.json` માં શિફ્ટ થાય છે.
         - `posts/meta.json` માં `total_pages` અને `page_size` સેવ થાય છે જેથી હોમપેજ પર Load More બટન સ્મૂધ ચાલે.
         """
-        primary_items = self._read_json_list(PRIMARY_INDEX_PATH)
+        primary_items = preloaded_primary if preloaded_primary is not None else self._read_json_list(PRIMARY_INDEX_PATH)
         backup_items = self._read_json_list(BACKUP_INDEX_PATH)
         meta_old = self._read_json_dict(INDEX_META_PATH)
         existing_total_pages = max(1, int(meta_old.get("total_pages") or 1))
+        excl_keys = {self._normalize_url_key(u) for u in (remove_urls or []) if u}
 
-        page1_merged = self._dedup_post_list([post_entry] + primary_items + backup_items)
+        page1_merged = self._dedup_post_list([post_entry] + primary_items + backup_items, exclude_urls=excl_keys)
         page1_slice = page1_merged[:page_size]
         overflow = page1_merged[page_size:]
 
@@ -1407,7 +1489,7 @@ class WebPublisher:
         while overflow and page_no <= max_archive_pages:
             arch_path = f"posts/page-{page_no}.json"
             existing_arch = self._read_json_list(arch_path)
-            combined_arch = self._dedup_post_list(overflow + existing_arch)
+            combined_arch = self._dedup_post_list(overflow + existing_arch, exclude_urls=excl_keys)
             page_slice = combined_arch[:page_size]
             overflow = combined_arch[page_size:]
             files_out[arch_path] = json.dumps(page_slice, ensure_ascii=False, indent=2).encode("utf-8")
@@ -1432,7 +1514,12 @@ class WebPublisher:
         merged = self._dedup_post_list([post_entry] + primary_items + backup_items)
         return json.dumps(merged[:max_items], ensure_ascii=False, indent=2).encode("utf-8")
 
-    def _build_updated_sitemap_bytes(self, urls: list[str], lastmod: str | None = None) -> bytes:
+    def _build_updated_sitemap_bytes(
+        self,
+        urls: list[str],
+        lastmod: str | None = None,
+        remove_urls: list[str] | None = None,
+    ) -> bytes:
         """
         SELF-HEALING CANONICAL SITEMAP BUILDER:
           - Normalizes ALL existing `<url>` entries (non-www + clean URLs without `.html`).
@@ -1459,13 +1546,14 @@ class WebPublisher:
 
         entries_by_key: dict[str, dict] = {}
         ordered_keys: list[str] = []
+        removed_keys = {self._normalize_url_key(u) for u in (remove_urls or []) if u}
 
         def _upsert_entry(raw_u: str, lm_str: str, prio: str, overwrite_lastmod: bool = False):
             canon_u = self._canonicalize_public_url(raw_u)
             if not canon_u or self._is_junk_or_expired_sitemap_url(canon_u, lm_str, today_date=today_d):
                 return
             k = self._normalize_url_key(canon_u)
-            if not k:
+            if not k or (not overwrite_lastmod and k in removed_keys):
                 return
             lm_clean = str(lm_str or today).strip()[:10] or today
             if k not in entries_by_key:
@@ -1530,11 +1618,13 @@ class WebPublisher:
         self,
         new_items: list[dict],
         pub_dt: datetime.datetime | None = None,
+        remove_urls: list[str] | None = None,
     ) -> bytes:
         now_ist = pub_dt or datetime.datetime.now(IST_TZ)
         cutoff = now_ist - datetime.timedelta(hours=48)
         pub_iso = now_ist.isoformat(timespec="seconds")
         new_keys = {self._normalize_url_key(it.get("url", "")) for it in new_items if it.get("url")}
+        new_keys.update(self._normalize_url_key(u) for u in (remove_urls or []) if u)
         existing_xml = self._read_text_file("news-sitemap.xml", default="")
         existing_xml = re.sub(r"https?://[a-zA-Z0-9.-]*workers\.dev", self.site_base_url, existing_xml)
         entries = []
@@ -1806,6 +1896,7 @@ class WebPublisher:
         thumb_bytes: bytes | None = None,
         thumb_ext: str = "jpg",
         custom_slug: str | None = None,
+        replace_slugs: list[str] | None = None,
     ) -> dict:
         if "en" not in lang_payloads or not lang_payloads["en"].get("title"):
             raise ValueError("publish_multilingual_post requires at least an 'en' payload with 'title'.")
@@ -1921,17 +2012,55 @@ class WebPublisher:
         if detected_style:
             post_index_entry["writing_style"] = detected_style
 
+        redirected_slugs_used: list[str] = []
+
         def _do_atomic_multilingual_publish():
+            primary_existing = self._read_json_list(PRIMARY_INDEX_PATH)
+            auto_old = self._find_superseded_daily_slugs(primary_existing, slug, labels, now)
+            explicit_old = [
+                re.sub(r"\.html$", "", str(s or "").strip().strip("/").rsplit("/", 1)[-1], flags=re.I).lower()
+                for s in (replace_slugs or [])
+                if str(s or "").strip()
+            ]
+            old_slugs_clean = [
+                s for s in dict.fromkeys(explicit_old + auto_old)
+                if s and s != str(slug).strip().lower()
+            ]
+            redirected_slugs_used[:] = old_slugs_clean
+
             files_map = {}
             if thumb_rel_path and thumb_raw_bytes:
                 files_map[thumb_rel_path] = thumb_raw_bytes
             for lc in active_langs:
                 _, page_html = built_pages[lc]
                 files_map[file_paths[lc]] = page_html.encode("utf-8")
-            files_map.update(self._build_paginated_index_files(post_index_entry))
+
+            remove_urls: list[str] = []
+            for old_sl in old_slugs_clean:
+                for lc in active_langs:
+                    prefix = "" if lc == "en" else f"{lc}/"
+                    old_fpath = f"{prefix}posts/{now.year}/{now.month:02d}/{old_sl}.html"
+                    old_pub_rel = f"{prefix}posts/{now.year}/{now.month:02d}/{old_sl}" if self.use_clean_urls else old_fpath
+                    old_pub_url = urljoin(self.site_base_url + "/", old_pub_rel)
+                    remove_urls.append(old_pub_url)
+                    l_title_for_rd = built_pages[lc][0]
+                    files_map[old_fpath] = self._build_redirect_html(
+                        target_url=public_urls[lc],
+                        title=l_title_for_rd,
+                        lang_code=lc,
+                    ).encode("utf-8")
+
+            files_map.update(
+                self._build_paginated_index_files(
+                    post_index_entry,
+                    remove_urls=remove_urls,
+                    preloaded_primary=primary_existing,
+                )
+            )
             files_map["sitemap.xml"] = self._build_updated_sitemap_bytes(
                 [public_urls[lc] for lc in ready_langs],
                 lastmod=now.strftime("%Y-%m-%d"),
+                remove_urls=remove_urls,
             )
             files_map["news-sitemap.xml"] = self._build_updated_news_sitemap_bytes(
                 [
@@ -1943,12 +2072,15 @@ class WebPublisher:
                     for lc in ready_langs
                 ],
                 pub_dt=now,
+                remove_urls=remove_urls,
             )
             langs_tag = "/".join(lc.upper() for lc in active_langs)
             self._commit_files_atomic(
                 files_map,
                 f"Publish [{langs_tag}] post: {en_title[:50]}",
             )
+            if old_slugs_clean:
+                print(f"   🔄 Auto-redirected {len(old_slugs_clean)} superseded slug(s) -> /{slug}: {', '.join(old_slugs_clean)}")
 
         self._run_with_conflict_retry(_do_atomic_multilingual_publish)
         self._ping_websub_hub()
@@ -1959,6 +2091,7 @@ class WebPublisher:
             "urls": public_urls,
             "paths": file_paths,
             "thumbnail": final_thumb_url,
+            "redirected_slugs": redirected_slugs_used,
         }
 
 
@@ -2001,6 +2134,7 @@ def publish_multilingual_to_website(
     thumb_url: str = "",
     local_thumb_path: str | None = None,
     custom_slug: str | None = None,
+    replace_slugs: list[str] | None = None,
 ) -> dict:
     return _get_publisher().publish_multilingual_post(
         lang_payloads=lang_payloads,
@@ -2008,6 +2142,7 @@ def publish_multilingual_to_website(
         thumb_url=thumb_url,
         local_thumb_path=local_thumb_path,
         custom_slug=custom_slug,
+        replace_slugs=replace_slugs,
     )
 
 
