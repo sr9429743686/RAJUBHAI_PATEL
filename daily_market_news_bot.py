@@ -62,8 +62,8 @@ MAX_STANDALONE_POSTS_PER_DAY = int(os.environ.get("MAX_STANDALONE_POSTS_PER_DAY"
 MAX_STANDALONE_POSTS_PER_RUN = int(os.environ.get("MAX_STANDALONE_POSTS_PER_RUN", "1"))
 STANDALONE_LARGE_CAP_MIN_CR = float(os.environ.get("STANDALONE_LARGE_CAP_MIN_CR", "25000.0"))
 STANDALONE_MIN_DEAL_CR = float(os.environ.get("STANDALONE_MIN_DEAL_CR", "500.0"))
-DAILY_LAYOUT_VERSION = 9       # Bump to trigger 1-time clean refresh of today's Daily Round-Up post on re-run
-STANDALONE_LAYOUT_VERSION = 9  # Bump to trigger 1-time clean refresh of today's Standalone post on re-run
+DAILY_LAYOUT_VERSION = 10      # Bump to trigger 1-time clean refresh of today's Daily Round-Up post on re-run
+STANDALONE_LAYOUT_VERSION = 10 # Bump to trigger 1-time clean refresh of today's Standalone post on re-run
 FORCE_REFRESH = os.environ.get("FORCE_REFRESH", "false").lower() == "true"
 FORCE_NEW_SLUG = os.environ.get("FORCE_NEW_SLUG", "false").lower() == "true"
 
@@ -2539,7 +2539,7 @@ def build_daily_news_html(
     if highlights:
         hl_li = "".join(f"<li style='margin-bottom:7px;'>{html.escape(h)}</li>" for h in highlights)
         highlights_html = f"""
-  <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #b91c1c; border-radius:9px; padding:14px 18px; margin-bottom:22px;">
+  <div class="mm-kp-box" style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #b91c1c; border-radius:9px; padding:14px 18px; margin-bottom:22px;">
     <div style="font-size:15.5px; font-weight:800; color:#0f172a; margin-bottom:8px;">{html.escape(ui['highlights_title'])}</div>
     <ul style="margin:0; padding-left:20px; font-size:14.5px; color:#1e293b; line-height:1.72;">{hl_li}</ul>
   </div>"""
@@ -2660,13 +2660,13 @@ def build_daily_news_html(
     sections_html_parts = []
     if pos_entries:
         sections_html_parts.append(f"""
-  <div id="mm-pos-news-{uid_short}" style="margin:26px 0 14px 0; padding:11px 14px; background:#ecfdf5; border:1px solid #86efac; border-left:5px solid #15803d; border-radius:8px;">
+  <div id="mm-pos-news-{uid_short}" class="mm-pos-banner" style="margin:26px 0 14px 0; padding:11px 14px; background:#ecfdf5; border:1px solid #86efac; border-left:5px solid #15803d; border-radius:8px;">
     <h2 style="margin:0; padding:0; border:none !important; font-size:19.5px; color:#14532d; line-height:1.35;">&#9650; {html.escape(ui['pos_sec_title'])} ({len(pos_entries)})</h2>
   </div>
   {_render_cards_group(pos_entries, False)}""")
     if neg_entries:
         sections_html_parts.append(f"""
-  <div id="mm-neg-news-{uid_short}" style="margin:28px 0 14px 0; padding:11px 14px; background:#fef2f2; border:1px solid #fca5a5; border-left:5px solid #b91c1c; border-radius:8px;">
+  <div id="mm-neg-news-{uid_short}" class="mm-neg-banner" style="margin:28px 0 14px 0; padding:11px 14px; background:#fef2f2; border:1px solid #fca5a5; border-left:5px solid #b91c1c; border-radius:8px;">
     <h2 style="margin:0; padding:0; border:none !important; font-size:19.5px; color:#7f1d1d; line-height:1.35;">&#9660; {html.escape(ui['neg_sec_title'])} ({len(neg_entries)})</h2>
   </div>
   {_render_cards_group(neg_entries, True)}""")
@@ -2678,7 +2678,7 @@ def build_daily_news_html(
             continue
         q_clean = re.sub(r"^(?:Q|પ્ર|प्र|கே|ప్ర)\s*[:：]\s*", "", str(f["q"]), flags=re.I).strip()
         faq_cards_list.append(
-            f"<div style='background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:13px 15px; margin-bottom:10px;'>"
+            f"<div class='mm-kp-box' style='background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:13px 15px; margin-bottom:10px;'>"
             f"<h3 style='margin:0 0 6px 0; font-size:15.5px; font-weight:700; color:#0f172a;'>{html.escape(ui['q_prefix'])} {html.escape(q_clean)}</h3>"
             f"<p style='margin:0; color:#334155; font-size:14.5px; line-height:1.7;'>{html.escape(str(f['a']))}</p></div>"
         )
@@ -2701,10 +2701,25 @@ def build_daily_news_html(
 <script type="application/ld+json">{breadcrumb_schema}</script>
 {faq_schema_tag}
 <style>
-  body.dark-mode .mm-news-card, body.dark-mode .mm-kp-box {{ background:#161d28 !important; border-color:#253041 !important; }}
-  body.dark-mode .mm-news-card a[href^="#"], body.dark-mode .mm-kp-box div {{ color:#f3f4f6 !important; }}
+  body.dark-mode .mm-news-art {{ color:#e2e8f0 !important; }}
+  body.dark-mode .mm-news-art p, body.dark-mode .mm-news-art li {{ color:#cbd5e1 !important; }}
+  body.dark-mode .mm-news-art h2, body.dark-mode .mm-news-art h3 {{ color:#f8fafc !important; }}
+  body.dark-mode .mm-news-art .mm-langbar {{ background:#161d28 !important; border-color:#253041 !important; }}
+  body.dark-mode .mm-news-art .mm-langbar a {{ background:#0f141c !important; color:#e2e8f0 !important; border-color:#334155 !important; }}
+  body.dark-mode .mm-news-art .mm-langbar span[aria-current="page"] {{ background:#ef4444 !important; border-color:#ef4444 !important; color:#ffffff !important; }}
+  body.dark-mode .mm-news-art table a {{ color:#93c5fd !important; }}
+  body.dark-mode .mm-news-art .mm-news-card, body.dark-mode .mm-news-art .mm-kp-box, body.dark-mode .mm-news-art .mm-disclaimer {{ background:#161d28 !important; border-color:#253041 !important; color:#cbd5e1 !important; }}
+  body.dark-mode .mm-news-art .mm-news-card h3, body.dark-mode .mm-news-art .mm-kp-box div, body.dark-mode .mm-news-art .mm-kp-box h3, body.dark-mode .mm-news-art .mm-kp-box strong {{ color:#f8fafc !important; }}
+  body.dark-mode .mm-news-art .mm-news-card a {{ color:#93c5fd !important; }}
+  body.dark-mode .mm-news-art .mm-pos-banner {{ background:#0f291e !important; border-color:#166534 !important; border-left-color:#22c55e !important; }}
+  body.dark-mode .mm-news-art .mm-pos-banner h2 {{ color:#86efac !important; }}
+  body.dark-mode .mm-news-art .mm-neg-banner {{ background:#2a1215 !important; border-color:#7f1d1d !important; border-left-color:#ef4444 !important; }}
+  body.dark-mode .mm-news-art .mm-neg-banner h2 {{ color:#fca5a5 !important; }}
+  body.dark-mode .mm-news-art .mm-also-read {{ background:#1b151a !important; border-color:#4c1d24 !important; border-left-color:#ef4444 !important; }}
+  body.dark-mode .mm-news-art .mm-also-read div {{ color:#f8fafc !important; }}
+  body.dark-mode .mm-news-art .mm-also-read a {{ color:#f87171 !important; }}
 </style>
-<article id="mm-market-news-{uid_short}-{lang_code}" style="font-family: {ui['font_css']}; line-height: 1.82; color: #1e293b;">
+<article id="mm-market-news-{uid_short}-{lang_code}" class="mm-news-art" style="font-family: {ui['font_css']}; line-height: 1.82; color: #1e293b;">
   <figure style="text-align:center; margin:0 0 16px 0;">
     <img src="{hero_ph}" alt="{esc_title}" title="{esc_title}" width="1280" height="720" loading="eager" fetchpriority="high" style="width:100%; max-width:820px; height:auto; border-radius:12px; box-shadow:0 4px 16px rgba(15,23,42,0.10);" />
     <figcaption style="font-size:12.5px; color:#64748b; margin-top:6px;">{esc_title} | Market Munafa</figcaption>
@@ -2737,7 +2752,7 @@ def build_daily_news_html(
   </div>
   {grouped_sections_html}
   {f'<div style="margin:26px 0 18px 0;"><h2 style="color:#0f172a; font-size:20px; margin:0 0 12px 0; border-left:4px solid #b91c1c; padding-left:10px;">{html.escape(ui["faq_title"])}</h2>{faq_cards}</div>' if faq_cards else ''}
-  <div style="margin-top:24px; padding:16px 18px; background:#fffafa; border:1px solid #fecaca; border-left:4px solid #b91c1c; border-radius:8px;">
+  <div class="mm-also-read" style="margin-top:24px; padding:16px 18px; background:#fffafa; border:1px solid #fecaca; border-left:4px solid #b91c1c; border-radius:8px;">
     <div style="font-size:16px; font-weight:800; color:#0f172a; margin-bottom:10px;">{html.escape(ui['also_read'])}</div>
     <ul style="margin:0; padding-left:20px; line-height:1.75;">
       {"".join(rel_links)}
@@ -2747,7 +2762,7 @@ def build_daily_news_html(
     </ul>
   </div>
   <hr style="margin:22px 0; border:0; border-top:1px solid #e2e8f0;" />
-  <div style="background:#f8fafc; padding:13px 16px; border-radius:8px; border:1px solid #e2e8f0; font-size:13px; color:#475569;">
+  <div class="mm-disclaimer" style="background:#f8fafc; padding:13px 16px; border-radius:8px; border:1px solid #e2e8f0; font-size:13px; color:#475569;">
     <strong>{html.escape(ui['disclaimer_lbl'])}:</strong> {html.escape(ui['disclaimer_txt'])}
   </div>
 </article>
@@ -3322,10 +3337,19 @@ def build_standalone_article_html(
 <script type="application/ld+json">{breadcrumb_schema}</script>
 {faq_schema_tag}
 <style>
-  body.dark-mode .mm-kp-box {{ background:#161d28 !important; border-color:#253041 !important; }}
-  body.dark-mode .mm-kp-box div, body.dark-mode .mm-kp-box strong {{ color:#f3f4f6 !important; }}
+  body.dark-mode .mm-sa-art {{ color:#e2e8f0 !important; }}
+  body.dark-mode .mm-sa-art p, body.dark-mode .mm-sa-art li {{ color:#cbd5e1 !important; }}
+  body.dark-mode .mm-sa-art h2, body.dark-mode .mm-sa-art h3 {{ color:#f8fafc !important; }}
+  body.dark-mode .mm-sa-art .mm-langbar {{ background:#161d28 !important; border-color:#253041 !important; }}
+  body.dark-mode .mm-sa-art .mm-langbar a {{ background:#0f141c !important; color:#e2e8f0 !important; border-color:#334155 !important; }}
+  body.dark-mode .mm-sa-art .mm-langbar span[aria-current="page"] {{ background:#ef4444 !important; border-color:#ef4444 !important; color:#ffffff !important; }}
+  body.dark-mode .mm-sa-art .mm-kp-box, body.dark-mode .mm-sa-art .mm-disclaimer {{ background:#161d28 !important; border-color:#253041 !important; color:#cbd5e1 !important; }}
+  body.dark-mode .mm-sa-art .mm-kp-box div, body.dark-mode .mm-sa-art .mm-kp-box h3, body.dark-mode .mm-sa-art .mm-kp-box strong {{ color:#f8fafc !important; }}
+  body.dark-mode .mm-sa-art .mm-also-read {{ background:#1b151a !important; border-color:#4c1d24 !important; border-left-color:#ef4444 !important; }}
+  body.dark-mode .mm-sa-art .mm-also-read div {{ color:#f8fafc !important; }}
+  body.dark-mode .mm-sa-art .mm-also-read a, body.dark-mode .mm-sa-art .mm-kp-box a {{ color:#f87171 !important; }}
 </style>
-<article id="mm-standalone-{uid_short}-{lang_code}" style="font-family: {ui['font_css']}; line-height: 1.82; color: #1e293b;">
+<article id="mm-standalone-{uid_short}-{lang_code}" class="mm-sa-art" style="font-family: {ui['font_css']}; line-height: 1.82; color: #1e293b;">
   <figure style="text-align:center; margin:0 0 16px 0;">
     <img src="{hero_ph}" alt="{esc_title}" title="{esc_title}" width="1280" height="720" loading="eager" fetchpriority="high" style="width:100%; max-width:820px; height:auto; border-radius:12px; box-shadow:0 4px 16px rgba(15,23,42,0.10);" />
     <figcaption style="font-size:12.5px; color:#64748b; margin-top:6px;">{esc_title} | Market Munafa</figcaption>
@@ -3342,7 +3366,7 @@ def build_standalone_article_html(
   {impact_html}
   {filing_btn_html}
   {f'<div style="margin:26px 0 18px 0;"><h2 style="color:#0f172a; font-size:20px; margin:0 0 12px 0; border-left:4px solid {accent_col}; padding-left:10px;">{html.escape(ui["faq_title"])}</h2>{faq_cards}</div>' if faq_cards else ''}
-  <div style="margin-top:24px; padding:16px 18px; background:#fffafa; border:1px solid #fecaca; border-left:4px solid #b91c1c; border-radius:8px;">
+  <div class="mm-also-read" style="margin-top:24px; padding:16px 18px; background:#fffafa; border:1px solid #fecaca; border-left:4px solid #b91c1c; border-radius:8px;">
     <div style="font-size:16px; font-weight:800; color:#0f172a; margin-bottom:10px;">{html.escape(ui['also_read'])}</div>
     <ul style="margin:0; padding-left:20px; line-height:1.75;">
       {"".join(rel_links)}
@@ -3352,7 +3376,7 @@ def build_standalone_article_html(
     </ul>
   </div>
   <hr style="margin:22px 0; border:0; border-top:1px solid #e2e8f0;" />
-  <div style="background:#f8fafc; padding:13px 16px; border-radius:8px; border:1px solid #e2e8f0; font-size:13px; color:#475569;">
+  <div class="mm-disclaimer" style="background:#f8fafc; padding:13px 16px; border-radius:8px; border:1px solid #e2e8f0; font-size:13px; color:#475569;">
     <strong>{html.escape(ui['disclaimer_lbl'])}:</strong> {html.escape(ui['disclaimer_txt'])}
   </div>
 </article>
