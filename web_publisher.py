@@ -21,6 +21,9 @@ RSS_FEED_PATH = "rss.xml"
 RSS_MAX_ITEMS = max(10, min(100, int(os.getenv("RSS_MAX_ITEMS", "30"))))
 ENABLE_WEBSUB_PING = os.getenv("ENABLE_WEBSUB_PING", "true").strip().lower() not in ("0", "false", "no")
 WEBSUB_HUB_URL = os.getenv("WEBSUB_HUB_URL", "https://pubsubhubbub.appspot.com/").strip('"\' ')
+ENABLE_INDEXNOW_PING = os.getenv("ENABLE_INDEXNOW_PING", "true").strip().lower() not in ("0", "false", "no")
+INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "e46d9c76d8b2f204780548f20a189e79").strip('"\' ')
+INDEXNOW_ENDPOINT = os.getenv("INDEXNOW_ENDPOINT", "https://api.indexnow.org/indexnow").strip('"\' ')
 INDEX_PAGE_SIZE = int(os.getenv("INDEX_PAGE_SIZE", "150"))
 MAX_ARCHIVE_PAGES = int(os.getenv("MAX_ARCHIVE_PAGES", "30"))
 AUTHOR_NAME = os.getenv("AUTHOR_NAME", "Sachin Patel").strip('"\' ')
@@ -336,7 +339,7 @@ class WebPublisher:
         )
         base_esc = re.escape(self.site_base_url)
         body_html = re.sub(
-            rf"({base_esc}/(?:results|orders|tools|ipo-fundamental|about|contact|privacy|disclaimer))\.html(?=[\"'#?])",
+            rf"({base_esc}/(?:results|orders|live-buying|tools|ipo-fundamental|about|contact|privacy|disclaimer))\.html(?=[\"'#?])",
             r"\1",
             body_html,
             flags=re.IGNORECASE,
@@ -710,6 +713,7 @@ class WebPublisher:
         )
 
         url_ipo_hub = html.escape(self._static_page_url("ipo-fundamental"), quote=True)
+        url_live_buying = html.escape(self._static_page_url("live-buying"), quote=True)
         url_results = html.escape(self._static_page_url("results"), quote=True)
         url_orders = html.escape(self._static_page_url("orders"), quote=True)
         url_tools = html.escape(self._static_page_url("tools"), quote=True)
@@ -875,6 +879,7 @@ class WebPublisher:
       --sans: {lm['font_css']};
     }}
     body.dark-mode {{
+      color-scheme: dark;
       --paper: #0f141c;
       --paper-alt: #161d28;
       --ink: #f3f4f6;
@@ -882,7 +887,7 @@ class WebPublisher:
       --muted: #9ca3af;
       --rule: #253041;
       --rule-strong: #f3f4f6;
-      --accent: #ef4444;
+      --accent: #f87171;
       --accent-blue: #60a5fa;
       --accent-green: #34d399;
       --up: #4ade80;
@@ -973,9 +978,27 @@ class WebPublisher:
     .content a:not(.mm-langbar a) {{ color: var(--accent); }}
     .content a[style*="#0f766e"], .content a[style*="#047857"], .content a[style*="#15803d"], .content a[style*="#1d4ed8"] {{ color: var(--accent) !important; }}
     .content a:not(.mm-langbar a):hover {{ text-decoration: underline; }}
-    body.dark-mode .content, body.dark-mode .content p, body.dark-mode .content li, body.dark-mode .content td {{ color: var(--ink-soft) !important; }}
-    body.dark-mode .content h2, body.dark-mode .content h3, body.dark-mode .content strong {{ color: var(--ink) !important; }}
-    body.dark-mode .content div[style*="background:#fff"], body.dark-mode .content div[style*="background: #fff"], body.dark-mode .content div[style*="background:#f8fafc"], body.dark-mode .content div[style*="background: #f8fafc"], body.dark-mode .content div[style*="background:#fffafa"], body.dark-mode .content div[style*="background: #fffafa"] {{ background: var(--paper-alt) !important; border-color: var(--rule) !important; }}
+    body.dark-mode .icon-btn {{ border-color: #334155; }}
+    body.dark-mode .content, body.dark-mode .content article, body.dark-mode .content p, body.dark-mode .content li, body.dark-mode .content td {{ color: var(--ink-soft) !important; }}
+    body.dark-mode .content h2, body.dark-mode .content h3, body.dark-mode .content h4, body.dark-mode .content strong {{ color: var(--ink) !important; }}
+    body.dark-mode .content section[style*="background:#fff"], body.dark-mode .content section[style*="background: #fff"], body.dark-mode .content section[style*="background:#f8fafc"], body.dark-mode .content section[style*="background: #f8fafc"], body.dark-mode .content div[style*="background:#fff"], body.dark-mode .content div[style*="background: #fff"], body.dark-mode .content div[style*="background:#f8fafc"], body.dark-mode .content div[style*="background: #f8fafc"], body.dark-mode .content div[style*="background:#f1f5f9"], body.dark-mode .content div[style*="background: #f1f5f9"], body.dark-mode .content p[style*="background:#f8fafc"] {{ background: var(--paper-alt) !important; border-color: var(--rule) !important; }}
+    body.dark-mode .content div[style*="background:#fffafa"], body.dark-mode .content div[style*="background: #fffafa"] {{ background: #1b151a !important; border-color: #4c1d24 !important; border-left-color: #ef4444 !important; }}
+    body.dark-mode .content div[style*="background:#ecfdf5"], body.dark-mode .content div[style*="background:#f0fdf4"] {{ background: #0f291e !important; border-color: #166534 !important; }}
+    body.dark-mode .content div[style*="background:#fef2f2"] {{ background: #2a1215 !important; border-color: #7f1d1d !important; }}
+    body.dark-mode .content div[style*="background:#eff6ff"] {{ background: #132238 !important; border-color: #1e40af !important; }}
+    body.dark-mode .content div[style*="background:#fffbeb"] {{ background: #292011 !important; border-color: #92400e !important; }}
+    body.dark-mode .content section[style*="background:#fff"] div[style*="background:#f8fafc"], body.dark-mode .content .mm-order-card div[style*="background:#f8fafc"], body.dark-mode .content .mm-res-card div[style*="background:#f8fafc"] {{ background: #0f141c !important; border-color: var(--rule) !important; }}
+    body.dark-mode .content div[style*="color:#0f172a"], body.dark-mode .content div[style*="color: #0f172a"], body.dark-mode .content div[style*="color:#111827"], body.dark-mode .content div[style*="color:#1e293b"], body.dark-mode .content span[style*="color:#0f172a"], body.dark-mode .content span[style*="color:#1e293b"] {{ color: #f8fafc !important; }}
+    body.dark-mode .content div[style*="color:#64748b"], body.dark-mode .content div[style*="color:#475569"], body.dark-mode .content span[style*="color:#64748b"] {{ color: #94a3b8 !important; }}
+    body.dark-mode .content div[style*="color:#78350f"], body.dark-mode .content div[style*="color:#92400e"] {{ color: #fde68a !important; }}
+    body.dark-mode .content table a, body.dark-mode .content td a, body.dark-mode .content a[style*="color:#0f172a"], body.dark-mode .content a[style*="color: #0f172a"], body.dark-mode .content a[style*="color:#111827"] {{ color: #93c5fd !important; }}
+    body.dark-mode .content .mm-langbar {{ background: var(--paper-alt) !important; border-color: var(--rule) !important; }}
+    body.dark-mode .content .mm-langbar a, body.dark-mode .content .mm-langbar button {{ background: #0f141c !important; color: #e2e8f0 !important; border-color: #334155 !important; }}
+    body.dark-mode .content .mm-langbar span[aria-current="page"] {{ background: #ef4444 !important; border-color: #ef4444 !important; color: #ffffff !important; }}
+    body.dark-mode .content svg text[fill="#0f172a"], body.dark-mode .content svg text[fill="#1e293b"] {{ fill: #f1f5f9 !important; }}
+    body.dark-mode .content svg text[fill="#64748b"] {{ fill: #94a3b8 !important; }}
+    body.dark-mode .content svg line[stroke="#e2e8f0"] {{ stroke: #334155 !important; }}
+    body.dark-mode .content hr {{ border-top-color: var(--rule) !important; }}
     body.dark-mode .content .mm-table-wrap {{ border-color: var(--rule) !important; background: var(--paper) !important; }}
     body.dark-mode .content td {{ border-color: var(--rule) !important; background: var(--paper) !important; }}
     body.dark-mode .content tbody tr:nth-child(even) td {{ background: var(--paper-alt) !important; }}
@@ -1001,6 +1024,7 @@ class WebPublisher:
   </style>
 </head>
 <body>
+  <script>if (localStorage.getItem("mm_dark") === "1") {{ document.body.classList.add("dark-mode"); }}</script>
   <!-- Slide-out Navigation Drawer -->
   <div class="drawer-backdrop" id="drawer-backdrop"></div>
   <aside class="side-drawer" id="side-drawer" aria-label="All Sections">
@@ -1011,6 +1035,7 @@ class WebPublisher:
     <div class="drawer-grp-title">Live Dashboards &amp; Tools</div>
     <ul class="drawer-links">
       <li><a href="{url_ipo_hub}">IPO Fundamental Hub</a></li>
+      <li><a href="{url_live_buying}">Live Buying Tracker</a></li>
       <li><a href="{url_orders}">Corporate Order Wins Tracker</a></li>
       <li><a href="{url_results}">Quarterly Results Dashboard</a></li>
       <li><a href="{url_tools}">Free Stock Market Calculators</a></li>
@@ -1018,6 +1043,7 @@ class WebPublisher:
     <div class="drawer-grp-title">News Sections</div>
     <ul class="drawer-links">
       <li><a href="{self.site_base_url}/">Top Headlines</a></li>
+      <li><a href="{self.site_base_url}/?cat=MARKET%20NEWS" rel="nofollow">Market News</a></li>
       <li><a href="{self.site_base_url}/?cat=ORDER%20WINS" rel="nofollow">Order Wins</a></li>
       <li><a href="{self.site_base_url}/?cat=STOCKS%20RESULT" rel="nofollow">Quarterly Results</a></li>
       <li><a href="{self.site_base_url}/?cat=INTRADAY" rel="nofollow">Intraday &amp; Nifty Pivots</a></li>
@@ -1059,7 +1085,7 @@ class WebPublisher:
         <span class="mast-name">Market <span>Munafa</span></span>
       </a>
       <div class="mast-right">
-        <a class="icon-btn" href="{self.site_base_url}/" aria-label="Search">&#128269;</a>
+        <a class="icon-btn" href="{self.site_base_url}/" aria-label="Search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></a>
         <button class="icon-btn" id="dark-mode-btn" type="button" aria-label="Toggle Dark Mode">&#9790;</button>
       </div>
     </div>
@@ -1069,6 +1095,7 @@ class WebPublisher:
   <nav class="section-strip" aria-label="News Sections">
     <div class="sec-nav-in">
       <a href="{self.site_base_url}/">Top News</a>
+      <a href="{self.site_base_url}/?cat=MARKET%20NEWS" rel="nofollow">Market News</a>
       <a href="{self.site_base_url}/?cat=ORDER%20WINS" rel="nofollow">Order Wins</a>
       <a href="{self.site_base_url}/?cat=STOCKS%20RESULT" rel="nofollow">Results</a>
       <a href="{self.site_base_url}/?cat=INTRADAY" rel="nofollow">Nifty &amp; Intraday</a>
@@ -1079,6 +1106,7 @@ class WebPublisher:
       <a href="{self.site_base_url}/?cat=GOLD" rel="nofollow">Gold</a>
       <a href="{self.site_base_url}/?cat=SILVER" rel="nofollow">Silver</a>
       <a class="sec-tool-link" href="{url_ipo_hub}">IPO Hub &#8599;</a>
+      <a class="sec-tool-link" href="{url_live_buying}">Live Buying &#8599;</a>
       <a class="sec-tool-link" href="{url_orders}">Order Tracker &#8599;</a>
       <a class="sec-tool-link" href="{url_results}">Results Hub &#8599;</a>
       <a class="sec-tool-link" href="{url_tools}">Calculators &#8599;</a>
@@ -1114,6 +1142,7 @@ class WebPublisher:
     <p>&copy; {pub_year} Market Munafa &bull; Independent Indian Equity News &amp; Financial Data</p>
     <div class="ftr-links">
       <a href="{url_ipo_hub}">IPO Hub</a>
+      <a href="{url_live_buying}">Live Buying</a>
       <a href="{url_orders}">Order Tracker</a>
       <a href="{url_results}">Results Hub</a>
       <a href="{url_tools}">Calculators</a>
@@ -1133,16 +1162,22 @@ class WebPublisher:
       document.getElementById("drawer-close").addEventListener("click", closeDr);
       bd.addEventListener("click", closeDr);
 
+      var SUN_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+      var MOON_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
       var darkBtn = document.getElementById("dark-mode-btn");
+      function syncDarkBtn() {{
+        var isDark = document.body.classList.contains("dark-mode");
+        darkBtn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+        darkBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+      }}
       if (localStorage.getItem("mm_dark") === "1") {{
         document.body.classList.add("dark-mode");
-        darkBtn.innerHTML = "&#9728;";
       }}
+      syncDarkBtn();
       darkBtn.addEventListener("click", function () {{
         document.body.classList.toggle("dark-mode");
-        var isDark = document.body.classList.contains("dark-mode");
-        localStorage.setItem("mm_dark", isDark ? "1" : "0");
-        darkBtn.innerHTML = isDark ? "&#9728;" : "&#9790;";
+        localStorage.setItem("mm_dark", document.body.classList.contains("dark-mode") ? "1" : "0");
+        syncDarkBtn();
       }});
 
       var istNow = new Date(new Date().toLocaleString("en-US", {{ timeZone: "Asia/Kolkata" }}));
@@ -1310,6 +1345,37 @@ class WebPublisher:
         except Exception:
             pass
 
+    def _ping_indexnow(self, urls: list[str] | None) -> bool:
+        """Non-blocking, failure-safe IndexNow ping for Bing, Yandex, Seznam & Naver."""
+        if not ENABLE_INDEXNOW_PING or not INDEXNOW_KEY:
+            return False
+        host = re.sub(r"^https?://", "", self.site_base_url, flags=re.IGNORECASE).split("/")[0].strip()
+        clean_urls = [
+            str(u).strip()
+            for u in dict.fromkeys(urls or [])
+            if str(u).strip().startswith(self.site_base_url)
+        ]
+        if not clean_urls:
+            return False
+        payload = {
+            "host": host,
+            "key": INDEXNOW_KEY,
+            "keyLocation": f"{self.site_base_url}/{INDEXNOW_KEY}.txt",
+            "urlList": clean_urls[:10000],
+        }
+        try:
+            r = requests.post(
+                INDEXNOW_ENDPOINT,
+                json=payload,
+                headers={"Content-Type": "application/json; charset=utf-8"},
+                timeout=12,
+            )
+            print(f"   ℹ️ IndexNow ping: HTTP {r.status_code} ({len(clean_urls)} URL(s))")
+            return r.status_code in (200, 202)
+        except Exception as exc:
+            print(f"   ⚠️ IndexNow ping warning (publish unaffected): {exc}")
+            return False
+
     def _build_paginated_index_files(
         self,
         post_entry: dict,
@@ -1381,6 +1447,7 @@ class WebPublisher:
         core_urls = [
             (f"{self.site_base_url}/", "1.0"),
             (self._static_page_url("ipo-fundamental"), "0.9"),
+            (self._static_page_url("live-buying"), "0.9"),
             (self._static_page_url("orders"), "0.8"),
             (self._static_page_url("results"), "0.8"),
             (self._static_page_url("tools"), "0.8"),
@@ -1722,6 +1789,7 @@ class WebPublisher:
 
         self._run_with_conflict_retry(_do_atomic_publish)
         self._ping_websub_hub()
+        self._ping_indexnow([post_url])
         return {
             "ok": True,
             "url": post_url,
@@ -1884,6 +1952,7 @@ class WebPublisher:
 
         self._run_with_conflict_retry(_do_atomic_multilingual_publish)
         self._ping_websub_hub()
+        self._ping_indexnow([public_urls[lc] for lc in ready_langs])
         return {
             "ok": True,
             "url": public_urls["en"],
