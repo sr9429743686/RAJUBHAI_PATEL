@@ -1,11 +1,28 @@
 {
   "date": "2026-12-26",
-  "slug": "fujiyama-power-sebi-sast-pg-electroplast-compressor-26-dec-2026",
+  "slug": "max-estates-subsidiaries-pg-electroplast-expansion-26-dec-2026",
   "prev_slugs": [
     "today-stock-market-news-26-dec-2026",
-    "fujiyama-power-systems-promoter-stake-acquisition-26-dec-2026"
+    "fujiyama-power-systems-promoter-stake-acquisition-26-dec-2026",
+    "fujiyama-power-sebi-sast-pg-electroplast-compressor-26-dec-2026"
   ],
   "items": [
+    {
+      "id": "mkt_283a94d0f0",
+      "entity": "Max Estates Ltd",
+      "category": "M&A / New Launch",
+      "sentiment": "positive",
+      "cap_label": "Mid Cap",
+      "market_cap_cr": 9604.0,
+      "source": "BSE Announcements",
+      "raw_title": "Max Estates Ltd - Max Estates Ltd - 544008 - Announcement under Regulation 30 (LODR)-Updates on Acquisition",
+      "raw_summary": "Acquisition | Max Estates Ltd - 544008 - Announcement under Regulation 30 (LODR)-Updates on Acquisition | Filing points: Max Estates Limited Corporate Oﬃce: Max Towers, L-20, C-001/A/1, Sector-16B, Noida-201301, Uttar Pradesh, India, | P: +91 120-4743222 | | December 26, 2026 BSE Limited Mumbai – 400 001 Scrip Code: 544008 Bandra (East) Mumbai – 400 051 SYMBOL: MAXESTATES Sub: Incorporation of two wholly owned subsidiaries - Disclosure under Regulation 30 of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 Dear Sir/Ma’am, We refer to our intimation dated December 12, 2026, regarding the approval of the Board of Directors for the incorporation of two wholly owned subsidiaries of Max Estates Limited (the “Company”) and pursuant to Regulation 30 of the Securities and Exchange Board of India (Listing Obligations and Disclosure Requirements) Regulations, 2015, as amended from time to time, we hereby inform you that the following companies have been incorporated in India as wholly owned subsidiaries of the Company under the Companies Act, 2013. The Company received the respective Certificates of Incorporation issued by the Registrar of Companies, Ministry of Corporate Affairs, today, i.e., December 26, 2026: Name of the wholly owned subsidiary Date of incorporation Corporate Identity Number (CIN) Max Estates Habitat Limited December 23, 2026 U68100DL2026PLC473662 Max Estates Spaces Limited December 23, 2026 U68100DL2026PLC473661 Both subsidiaries will undertake real estate development. The Company, together with its nominees, holds 100% of the equity share capital of each wholly owned subsidiary, comprising 10,000 equity shares of INR 10 each subscribed at par for cash. The date and time of occurrence of the event is December 26, 2026 at 19:50 hrs. (IST). Thanking you, For Max Estates Limited Abhishek Mishra Company Secretary & Compliance Officer",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/f7dda121-e351-4007-b279-c72dded243bc.pdf",
+      "time_ist": "08:58 PM IST",
+      "event_ts": 1798298929.923,
+      "added_ts": 1798302738.2439392,
+      "priority": 110
+    },
     {
       "id": "mkt_aaf5e41108",
       "entity": "Fujiyama Power Systems Ltd",
@@ -46,9 +63,9 @@
     "ta",
     "te"
   ],
-  "last_published_count": 2,
-  "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/fujiyama-power-sebi-sast-pg-electroplast-compressor-26-dec-2026.jpg",
-  "last_lead_id": "mkt_aaf5e41108",
-  "last_published_hash": "3482dbe72a8130b56c2be3d21a797c8f",
+  "last_published_count": 3,
+  "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/max-estates-subsidiaries-pg-electroplast-expansion-26-dec-2026.jpg",
+  "last_lead_id": "mkt_283a94d0f0",
+  "last_published_hash": "1a1fa33629589ea237695aad5cfd72b3",
   "layout_ver": 11
 }
