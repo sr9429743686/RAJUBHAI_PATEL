@@ -1,8 +1,9 @@
 {
   "date": "2026-12-26",
-  "slug": "fujiyama-power-systems-promoter-stake-acquisition-26-dec-2026",
+  "slug": "fujiyama-power-sebi-sast-pg-electroplast-compressor-26-dec-2026",
   "prev_slugs": [
-    "today-stock-market-news-26-dec-2026"
+    "today-stock-market-news-26-dec-2026",
+    "fujiyama-power-systems-promoter-stake-acquisition-26-dec-2026"
   ],
   "items": [
     {
@@ -20,6 +21,22 @@
       "event_ts": 1798267779.83,
       "added_ts": 1798275416.9258602,
       "priority": 110
+    },
+    {
+      "id": "mkt_323744186c",
+      "entity": "PG Electroplast Ltd",
+      "category": "Corporate Update",
+      "sentiment": "positive",
+      "cap_label": "Mid Cap",
+      "market_cap_cr": 15465.0,
+      "source": "NSE Announcements",
+      "raw_title": "PG Electroplast Limited",
+      "raw_summary": "PG Electroplast Limited has informed the Exchange about Commencement of commercial production/operations |SUBJECT: Commencement of commercial production/operations | Filing points: December 26, 2026 Subject: Intimation under Regulation 30 of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 - Commencement of Commercial Operations / Production In furtherance to the intimation dated May 27, 2026, and pursuant to Regulation 30 of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015, we wish to inform you that PG Electroplast Limited (the \"Company\"), through its wholly owned subsidiary - PG Technoplast Private Limited (“PGTL”) and step-down wholly owned subsidiary - Next Generation Manufacturers Private Limited (“NGM”), has commenced manufacturing of Refrigerator and AC Compressors at its newly established facility in PGTL Sri City, Andra Pradesh and NGM Supa, Maharashtra, respectively. Key Highlights: The facilities have a manufacturing capacity of 2 million compressors per annum and 1.2 million refrigerators per annum. This development is aligned with the Government of India's 'Make in India' initiative, contributing towards reducing import dependence in the Indian compressor market. The new facility will further enhance the Company's position as a vertically integrated OEM/ODM in consumer appliances, strengthening end-to-end manufacturing capabilities. This initiative is expected to create additional opportunities for the Company in B2B segments, positively impacting revenue growth and margins over the long term. To, The Manager (Listing) BSE Limited, Mumbai – 400 001 Scrip Code: 533581 To, The Manager (Listing) Bandra (East), Mumbai - 400 051 Scrip Symbol: PGEL The detailed disclosures as required under the Regulation 30 of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 read with the SEBI Circular are enclosed herewith as Annexure - A. We request you to kindly take the above information on record. Thanking you, Yours faithfully, For PG Electroplast Limited Vishal Gupta Managing Director DIN: 00184809 Annexure - A DISCLOSURE AS PER THE SEBI MASTER CIRCULAR - HO/49/14/14(7)2025- CFD-POD2/I/3762/2026 ISSUED ON: JULY 11, 2023, LAST UPDATED ON: JANUARY 30, 2026 COMMENCEMENT OF COMMERCIAL PRODUCTION / OPERATIONS IN THE UNIT OF PG TECHNOPLAST PRIVATE LIMITED (“PGTL”) A WHOLLY OWNED SUBSIDIARY OF PG ELECTROPLAST LIMITED SITUATED AT SRICITY, ANDRA PRADESH AND STEP-DOWN WHOLLY OWNED SUBSIDIARY - NEXT GENERATION MANUFACTURERS PRIVATE LIMITED (“NGM”) SITUATED AT SUPA, MAHARASHTRA S.N. PARTICULARS DETAILS DETAILS 1 Disclosure is for Unit/ Division of the Company; PGTL Unit situated at Sri City Andra Pradesh NGM Unit situated at Supa, Maharashtra 2 Disclosure is for commencement of commercial production or commercial operations of the Company; Commencement of Commercial operations Commencement of Commercial operations 3 Name of the Unit/Division; PGTL SRICITY NGM SUPA 4 Date of commencement; 26.12.2026 26.12.2026 5 Details of the commencement; Commencement of Trial Production Commencement of Trial Production 6 Whether prior intimation of date of commencement of commercial production or operations was given; No No 7 Details in case of postponement of the date of commencement along with reason; Not Applicable Not Applicable 8 Initial Date of intimation for",
+      "link": "https://nsearchives.nseindia.in/corporate/PGEL_26122026163724_DisclosureReg30PGTLNGM26122026.pdf",
+      "time_ist": "04:37 PM IST",
+      "event_ts": 1798283261.0,
+      "added_ts": 1798286310.005378,
+      "priority": 94
     }
   ],
   "published_langs": [
@@ -29,9 +46,9 @@
     "ta",
     "te"
   ],
-  "last_published_count": 1,
-  "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/fujiyama-power-systems-promoter-stake-acquisition-26-dec-2026.jpg",
+  "last_published_count": 2,
+  "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/fujiyama-power-sebi-sast-pg-electroplast-compressor-26-dec-2026.jpg",
   "last_lead_id": "mkt_aaf5e41108",
-  "last_published_hash": "c27f0ac097c4e9bda14bf9db4c1b4bec",
+  "last_published_hash": "3482dbe72a8130b56c2be3d21a797c8f",
   "layout_ver": 11
 }
