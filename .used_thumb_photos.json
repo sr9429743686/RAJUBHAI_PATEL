@@ -1,12 +1,15 @@
 {
   "used_ids": [
-    "cf_ai:flux-1-schnell:2eafc239"
+    "cf_ai:flux-1-schnell:2eafc239",
+    "cf_ai:flux-1-schnell:d4e0812f"
   ],
   "used_queries": [
-    "share_news:negative:v0"
+    "share_news:negative:v0",
+    "share_news:positive:v1"
   ],
   "used_scenes": [
-    "share_news:negative:v0"
+    "share_news:negative:v0",
+    "share_news:positive:v1"
   ],
-  "updated_at": "2026-12-25T23:43:48+05:30"
+  "updated_at": "2026-12-26T14:27:29+05:30"
 }
