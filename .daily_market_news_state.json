@@ -1,25 +1,41 @@
 {
-  "date": "2026-12-27",
-  "slug": "yes-bank-board-meeting-fund-raising-december-27-dec-2026",
+  "date": "2026-12-28",
+  "slug": "anjali-labtech-apar-advertisers-listing-28-dec-2026",
   "prev_slugs": [
-    "today-stock-market-news-27-dec-2026"
+    "today-stock-market-news-28-dec-2026"
   ],
   "items": [
     {
-      "id": "mkt_078fff1af2",
-      "entity": "Yes Bank Ltd",
-      "category": "Corporate Action / Share Issue",
+      "id": "mkt_0ff85472c1",
+      "entity": "Anjali LabTech Ltd",
+      "category": "IPO & New Listing",
       "sentiment": "positive",
-      "cap_label": "Large Cap",
-      "market_cap_cr": 61813.0,
+      "cap_label": "Listed",
+      "market_cap_cr": 0.0,
       "source": "BSE Announcements",
-      "raw_title": "Yes Bank Ltd - Yes Bank Ltd - 532648 - Board Meeting Intimation for Prior Intimation Under Regulation 29(1)(D) Of The Securities And Exchange Board Of India (Listing Obligations And Disclosure Requirements) Regulations, 2015, As Amended, For The Board Meeting ",
-      "raw_summary": "Board Meeting | Yes Bank Ltdhas informed BSE that the meeting of the Board of Directors of the Company is scheduled on 30/12/2026 ,inter alia, to consider and approve To consider and if thought fit, approve the proposal for raising of funds by way of issue of eligible securities of the Bank, including equity shares or any equity linked instruments or securities, by way of preferential allotment or through any other permissible mode and/or combina | Filing points: YBL/CS/2026-27/153 December 27, 2026 BSE Limited Corporate Relations Department P.J. Towers, Mumbai – 400 001 BSE Scrip Code: 532648 Bandra - Kurla Complex, Bandra (E) Mumbai - 400 051 NSE Symbol: YESBANK Sub.: Prior intimation under Regulation 29(1)(d) of the Securities and Exchange Board of India (Listing Obligations and Disclosure Requirements) Regulations, 2015, as amended (“SEBI Listing Regulations”) for the Board Meeting to be held on December 30, 2026. Pursuant to Regulation 29(1)(d) of the SEBI Listing Regulations, we wish to inform you that a meeting of the Board of Directors of YES Bank Limited (the “Bank” and together with the foregoing, the “Board”) is scheduled to be held on Wednesday, December 30, 2026, to consider and if thought fit, approve the proposal for raising of funds by way of issue of eligible securities of the Bank, including equity shares or any equity linked instruments or securities, by way of preferential allotment or through any other permissible mode and/or combination thereof as may be considered appropriate by the Board subject to such regulatory / statutory approvals as may be required, in accordance with the provisions of the Companies Act, 2013, applicable SEBI regulations and such other applicable acts, rules, regulations, laws and statutes, and on such terms and conditions as may be deemed appropriate by the Board. Further, the Trading Window for dealing in securities of the Bank shall be closed for the Designated Persons (including their immediate relatives) of the Bank and its subsidiary in terms of the provisions of SEBI (Prohibition of Insider Trading) Regulations, 2015 and the Code of Conduct of the Bank for Prohibition of Insider Trading from Monday, December 28, 2026 till the declaration of Financial Results for the quarter and nine months ending on December 31, 2026 and 2 days thereafter. The date of the Board Meeting of the Bank for declaration of financial results for the quarter and nine months ending on December 31, 2026 will be intimated in due course. The weblink of BSE Limited and above information is being hosted on the Bank’s website www.yes.bank.in pursuant to the SEBI Listing Regulations. Kindly take the same on record and disseminate to all concerned. Thanking you, Yours faithfully, For YES BANK LIMITED Sanjay Abhyankar Company Secretary",
-      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/038f581b-93a0-4abd-813a-a9749deedeca.pdf",
-      "time_ist": "03:17 PM IST",
-      "event_ts": 1798364830.973,
-      "added_ts": 1798373771.719896,
-      "priority": 106
+      "raw_title": "Anjali LabTech Ltd - Anjali LabTech Ltd - 545086 - Listing of Equity Shares of Anjali LabTech Ltd",
+      "raw_summary": "New Listing | Trading Members of the Exchange are hereby informed that effective from December 28, 2026, the Equity Shares of Anjali LabTech Ltd (Scrip Code: 545086) are listed and admitted to dealings on the Exchange in the list of ''B'' Group Securities. For further details please refer to the notice no. 20261224-36 dated December 24, 2026.",
+      "link": "",
+      "time_ist": "09:18 AM IST",
+      "event_ts": 1798429727.673,
+      "added_ts": 1798433293.4519646,
+      "priority": 98
+    },
+    {
+      "id": "mkt_2c463c14ee",
+      "entity": "Apar Advertisers Ltd",
+      "category": "IPO & New Listing",
+      "sentiment": "positive",
+      "cap_label": "Listed",
+      "market_cap_cr": 0.0,
+      "source": "BSE Announcements",
+      "raw_title": "Apar Advertisers Ltd - Apar Advertisers Ltd - 545084 - Listing of Equity Shares of Apar Advertisers Ltd",
+      "raw_summary": "New Listing | Trading Members of the Exchange are hereby informed that effective from December 28, 2026, the Equity Shares of Apar Advertisers Ltd (Scrip Code: 545084) are listed and admitted to dealings on the Exchange in the list of ''MT'' Group Securities. For further details please refer to the notice no. 20261224-46 dated December 24, 2026.",
+      "link": "",
+      "time_ist": "09:18 AM IST",
+      "event_ts": 1798429707.457,
+      "added_ts": 1798433293.453428,
+      "priority": 98
     }
   ],
   "published_langs": [
@@ -29,9 +45,9 @@
     "ta",
     "te"
   ],
-  "last_published_count": 1,
-  "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/yes-bank-board-meeting-fund-raising-december-27-dec-2026.jpg",
-  "last_lead_id": "mkt_078fff1af2",
-  "last_published_hash": "81722ba529460b8d1d47872869e4540e",
+  "last_published_count": 2,
+  "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/anjali-labtech-apar-advertisers-listing-28-dec-2026.jpg",
+  "last_lead_id": "mkt_0ff85472c1",
+  "last_published_hash": "f5b43a6d8b57c46c6e185082c5b4e685",
   "layout_ver": 11
 }
