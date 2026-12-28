@@ -1,12 +1,93 @@
 {
   "date": "2026-12-28",
-  "slug": "nse-new-rules-greenply-industries-28-dec-2026",
+  "slug": "nse-new-rules-28-dec-2026",
   "prev_slugs": [
     "today-stock-market-news-28-dec-2026",
     "anjali-labtech-apar-advertisers-listing-28-dec-2026",
-    "greenply-industries-singapore-amalgamation-max-financial-28-dec-2026"
+    "greenply-industries-singapore-amalgamation-max-financial-28-dec-2026",
+    "nse-new-rules-greenply-industries-28-dec-2026"
   ],
   "items": [
+    {
+      "id": "mkt_a51e7ab5cc",
+      "entity": "NSE Exchange",
+      "category": "Regulator / Exchange Notice",
+      "sentiment": "positive",
+      "cap_label": "Regulatory",
+      "market_cap_cr": 0.0,
+      "source": "NSE Circulars",
+      "raw_title": "Mandatory DOB/DOI Validation for UCC/FATCA in Non-Demat transactions",
+      "raw_summary": "Mandatory DOB/DOI Validation for UCC/FATCA in Non-Demat transactions | Filing points: National Stock Exchange of India Non-Confidential Circular Department: NMF TM Segment Download Ref No: NSE/NMFTM/78243 Date: December 28, 2026 Circular Ref. No: 1965/2026 To All Members, Subject: Mandatory DOB/DOI Validation for UCC/FATCA in Non-Demat transactions on the NSE MF Invest Platform Members are hereby informed that, pursuant to the communication received from the RTAs regarding the mandatory requirement of PAN and Date of Birth (DOB)/Date of Incorporation (DOI), the following fields shall be mandatory in non-Demat transactions the applicable tax statuses to facilitate successful processing of fresh purchase and SIP registration transactions, with effect from January 1, 2027, on the NSE MF Invest Platform. The Following fields shall be mandatory for the respective modules and tax statuses: Field Module Applicable Tax Status DOB/DOI UCC Non-Individual/Individual - First holder DOB UCC Individual - Joint holders/Anyone & Survivors DOB UCC Individual - Minor tax Gurdian DOB/DOI FATCA Non-Individual/Individual UBO_DOB FATCA Non-Individual Members are requested to ensure that the applicable DOB/DOI details are provided while creating new UCCs and updating existing UCC records, wherever required, to facilitate successful processing of fresh purchase and SIP registration transactions. Members are also requested to take note of the above changes and ensure compliance with the revised mandatory field requirements to avoid transaction rejections at the RTA's end. For and on behalf of Milton Dias Mutual Fund Operations Continuation Sheet Non-Confidential Toll Free No Email id 1800 2100 940 support@nseinvest.com | Filing points: National Stock Exchange of India Non-Confidential Circular Department: NMF TM Segment Download Ref No: NSE/NMFTM/78243 Date: December 28, 2026 Circular Ref. No: 1965/2026 To All Members, Subject: Mandatory DOB/DOI Validation for UCC/FATCA in Non-Demat transactions on the NSE MF Invest Platform Members are hereby informed that, pursuant to the communication received from the RTAs regarding the mandatory requirement of PAN and Date of Birth (DOB)/Date of Incorporation (DOI), the following fields shall be mandatory in non-Demat transactions the applicable tax statuses to facilitate successful processing of fresh purchase and SIP registration transactions, with effect from January 1, 2027, on the NSE MF Invest Platform. The Following fields shall be mandatory for the respective modules and tax statuses: Field Module Applicable Tax Status DOB/DOI UCC Non-Individual/Individual - First holder DOB UCC Individual - Joint holders/Anyone & Survivors DOB UCC Individual - Minor tax Gurdian DOB/DOI FATCA Non-Individual/Individual UBO_DOB FATCA Non-Individual Members are requested to ensure that the applicable DOB/DOI details are provided while creating new UCCs and updating existing UCC records, wherever required, to facilitate successful processing of fresh purchase and SIP registration transactions. Members are also requested to take note of the above changes and ensure compliance with the revised mandatory field requirements to avoid transaction rejections at the RTA's end. For and on behalf of Milton Dias Mutual Fund Operations Continuation Sheet Non-Confidential Toll Free No Email id 1800 2100 940 support@nseinvest.com",
+      "link": "https://nsearchives.nseindia.com/content/circulars/NMF78243.pdf",
+      "time_ist": "12:00 AM IST",
+      "event_ts": 1798396200.0,
+      "added_ts": 1798463519.362989,
+      "priority": 125
+    },
+    {
+      "id": "mkt_56355ab001",
+      "entity": "NSE Exchange",
+      "category": "IPO & New Listing",
+      "sentiment": "negative",
+      "cap_label": "Regulatory",
+      "market_cap_cr": 0.0,
+      "source": "NSE Circulars",
+      "raw_title": "Revised Settlement Calendar for Delisting Offer under Tender Offer scheme by Consolidated Finvest & Holdings Limited",
+      "raw_summary": "Revised Settlement Calendar for Delisting Offer under Tender Offer scheme by Consolidated Finvest & Holdings Limited | Filing points: NSE Clearing Limited Non-Confidential Circular Department: CAPITAL MARKET SEGMENT Download Ref No: NCL/CMPT/78241 Date: DEC 28,2026 Circular Ref. No: 0465/2026 All Members/Custodians/PCMs, Sub: Revised Settlement Calendar for Delisting Offer under Tender Offer scheme by Consolidated Finvest & Holdings Limited. With reference to circular NCL/CMPT/73996 dated April 30,2026, and circular no. NCL/CMPT/ 78014 dated Dec 17, 2026, regarding “Delisting Offer under Tender Offer scheme by Consolidated Finvest & Holdings Limited”. Members are requested to note the Settlement Calendar for the above offer: * In case of delay in receipt of Acceptance details from RTA or delay in funds pay-in by buying trading member, Clearing Corporation may notify revised settlement schedule. Instructions: 1. Demat shares will be tendered only by placing Early Pay-in of Shares, through the early pay-in mechanism of the depositories for Market Type Buyback. 2. On the trade end date, Early pay-in of shares shall be made well in advance for order acceptance up to 03:30 p.m. 3. Securities and Funds pay-out shall be made post receipt of pay-in of funds on Settlement Day. 4. Tender Offer Acceptance Report will be provided to members detailing out the orders that are accepted, partially accepted and rejected. Reason codes for Rejection / Partial Allocation will also be provided in the report. The list of rejection reasons is provided in Annexure I. 5. The applicable Securities Transaction Tax (STT) shall be collected on respective settlement day. Settlement Type Settlement No. Trade Start date Trade End date Obligation Download* Settlement Date* X 2026152 18-DEC-2026 24-DEC-2026 30-DEC-2026 31-DEC-2026 NSE Clearing Limited Non-Confidential For all other details, members are requested to refer to the scheme document as referred above in the first paragraph. For any further clarifications and queries kindly contact the help desk team. For and on behalf of NSE Clearing Limited Supriya Salian Associate Vice President Telephone No Email id Toll Free no: 1800 266 00 50(Option 2) ncl_tenderoffer@nseclearing.co.in NSE Clearing Limited Non-Confidential Annexure I List of rejection code for partial or non-acceptance of orders in Tender Offer NSCCL CODE REASON APPLICABILITY 01 JOINT HOLDER NOT SIGNED ON TRANSFER DEED ALL OFFERs 02 OTHER COMPANY CERTIFICATE ALL OFFERs 03 SIGNATURE DIFFER SOLE / FIRST HOLDER ALL OFFERs 04 SIGNATURE DIFFER JOINT HOLDER /S ALL OFFERs 05 TRANSMISSION NOT COMPLETED ALL OFFERs 06 TRANSFER DEED NOT RECEIVED ALL OFFERs 07 INVALID TRANSFER DEED ALL OFFERs 08 MARKET PURCHASE WITHOUTVALID BROKER NOTE ALL OFFERs 09 ORIGINAL SHARE CERTIFICATE NOT RECEIVED ALL OFFERs 10 DEATH CERTIFICATE NOT RECEIVED ALL OFFERs 11 DEATH CERTIFICATE NOT ATTESTED ALL OFFERs 12 POA NOT REGISTERED WITH REGISTRAR ALL OFFERs 13 STOP TRANSFER ALL OFFERs 14 OLD SHARE CERTIFICATE ALL OFFERs 15 ALLOTMENT ON PROPORTIONATE BASIS ALL OFFERs EXCEPT DELISTING 16 SHARES NOT ELIGIBLE AS ON RECORD DATE BUY BACK OFFER 17 DEMAT A/C & NAME MISMATCH BUY BACK OFFER 18 EXCESS SHARES TENDER THAN ELIGIBILITY BUY BACK OFFER 19 BIDDED ABOVE EXIT PRICE DELISTING OFFER 20 DUPLICATE BID ALL OFFERs NSE Clearing Limited Non-Confidential 21 BIDDED QUANTITY MORE THAN PHYSICAL QUANTITY RECEIVED ALL OFFERs 22 PHYSICAL SHARES BIDDED BUT CERTIFICATE NOT RECEIVED ALL OFFERs 23 PHYSICAL SHARES RECEIVED AFTER CLOSE OF BID WINDOW ALL OFFERs 24 FORM NOT RECEIVED ALL OFFERs 25 PAN MISMATCH ALL OFFERs 26 MISCELLANEOUS ALL OFFERs",
+      "link": "https://nsearchives.nseindia.com/content/circulars/CMPT78241.pdf",
+      "time_ist": "12:00 AM IST",
+      "event_ts": 1798396200.0,
+      "added_ts": 1798463519.8633475,
+      "priority": 125
+    },
+    {
+      "id": "mkt_144b99126c",
+      "entity": "NSE Exchange",
+      "category": "Regulator / Exchange Notice",
+      "sentiment": "positive",
+      "cap_label": "Regulatory",
+      "market_cap_cr": 0.0,
+      "source": "NSE Circulars",
+      "raw_title": "Settlement Calendar for Takeover Offer under Tender Offer scheme by Technojet Consultants Ltd.",
+      "raw_summary": "Settlement Calendar for Takeover Offer under Tender Offer scheme by Technojet Consultants Ltd. | Filing points: NSE Clearing Limited Non-Confidential Circular Department: CAPITAL MARKET SEGMENT Download Ref No: NCL/CMPT/78231 Date: DEC 28, 2026 Circular Ref. No: 0464/2026 All Members/Custodians/PCMs, Sub: Settlement Calendar for Takeover Offer under Tender Offer scheme by Technojet Consultants Ltd. With reference to below circulars issued to market participants , members are requested to note that the above Tender Offer will be a part of the Tender Offer interoperability mechanism. DATE CIRCULAR NO SUBJECT 10-Dec-26 NCL/CMPT/77891 Introduction of Interoperability among Clearing Corporations for Tender Offer (OTB) 25-Nov-26 NCL/CMPT/77591 Guidelines on Interoperability among Clearing Corporations for Tender Offer (OTB). 18-Nov-26 NCL/CMPT/77460 Confirmation facility on NMASS to Custodians for bids executed in Tender Offer (OTB). 05-Nov-26 NCL/CMPT/77316 Guidelines on Interoperability among Clearing Corporations for Tender Offer (OTB). 30-Oct-26 NCL/CMPT/77168 Introduction of Interoperability among Clearing Corporations for Tender Offer (OTB) The settlement calendar for the offer is provided below: * In case of delay in receipt of Acceptance details from Exchange or delay in funds pay-in by buying trading member, Clearing Corporation may notify revised settlement schedule. Settlement Type Settlement No. Trade Start date Trade End date Obligation Download* Settlement Date* X 2026158 30-DEC-2026 12-JAN-2027 15-JAN-2027 18-JAN-2027 NSE Clearing Limited Non-Confidential Instructions: 1. Demat shares will be tendered only by placing Early Pay-in of Shares, through the early pay-in mechanism of the depositories for Market Type Buyback. 2. On the trade end date, Early pay-in of shares shall be made well in advance for order acceptance up to 03:30 p.m. 3. Securities and Funds pay-out shall be made post receipt of pay-in of funds on Settlement Day. 4. Tender Offer Acceptance Report will be provided to members detailing out the orders that are accepted, partially accepted and rejected. 5. The applicable Securities Transaction Tax (STT) shall be collected on respective settlement day. For any further clarifications and queries kindly contact the help desk team. For and on behalf of NSE Clearing Limited Supriya Salian Associate Vice President Telephone No Email id Toll Free no: 1800 266 00 50(Option 2) ncl_tenderoffer@nseclearing.co.in",
+      "link": "https://nsearchives.nseindia.com/content/circulars/CMPT78231.pdf",
+      "time_ist": "12:00 AM IST",
+      "event_ts": 1798396200.0,
+      "added_ts": 1798463520.3574445,
+      "priority": 125
+    },
+    {
+      "id": "mkt_89ba9a294f",
+      "entity": "NSE Exchange",
+      "category": "Regulator / Exchange Notice",
+      "sentiment": "positive",
+      "cap_label": "Regulatory",
+      "market_cap_cr": 0.0,
+      "source": "NSE Circulars",
+      "raw_title": "Settlement Calendar for Takeover Offer under Tender Offer scheme by Oseaspre Consultants Ltd.",
+      "raw_summary": "Settlement Calendar for Takeover Offer under Tender Offer scheme by Oseaspre Consultants Ltd. | Filing points: NSE Clearing Limited Non-Confidential Circular Department: CAPITAL MARKET SEGMENT Download Ref No: NCL/CMPT/78228 Date: DEC 28, 2026 Circular Ref. No: 0463/2026 All Members/Custodians/PCMs, Sub: Settlement Calendar for Takeover Offer under Tender Offer scheme by Oseaspre Consultants Ltd. With reference to below circulars issued to market participants , members are requested to note that the above Tender Offer will be a part of the Tender Offer interoperability mechanism. DATE CIRCULAR NO SUBJECT 10-Dec-26 NCL/CMPT/77891 Introduction of Interoperability among Clearing Corporations for Tender Offer (OTB) 25-Nov-26 NCL/CMPT/77591 Guidelines on Interoperability among Clearing Corporations for Tender Offer (OTB). 18-Nov-26 NCL/CMPT/77460 Confirmation facility on NMASS to Custodians for bids executed in Tender Offer (OTB). 05-Nov-26 NCL/CMPT/77316 Guidelines on Interoperability among Clearing Corporations for Tender Offer (OTB). 30-Oct-26 NCL/CMPT/77168 Introduction of Interoperability among Clearing Corporations for Tender Offer (OTB) The settlement calendar for the offer is provided below: * In case of delay in receipt of Acceptance details from Exchange or delay in funds pay-in by buying trading member, Clearing Corporation may notify revised settlement schedule. Settlement Type Settlement No. Trade Start date Trade End date Obligation Download* Settlement Date* X 2026157 30-DEC-2026 12-JAN-2027 15-JAN-2027 18-JAN-2027 NSE Clearing Limited Non-Confidential Instructions: 1. Demat shares will be tendered only by placing Early Pay-in of Shares, through the early pay-in mechanism of the depositories for Market Type Buyback. 2. On the trade end date, Early pay-in of shares shall be made well in advance for order acceptance up to 03:30 p.m. 3. Securities and Funds pay-out shall be made post receipt of pay-in of funds on Settlement Day. 4. Tender Offer Acceptance Report will be provided to members detailing out the orders that are accepted, partially accepted and rejected. 5. The applicable Securities Transaction Tax (STT) shall be collected on respective settlement day. For any further clarifications and queries kindly contact the help desk team. For and on behalf of NSE Clearing Limited Supriya Salian Associate Vice President Telephone No Email id Toll Free no: 1800 266 00 50(Option 2) ncl_tenderoffer@nseclearing.co.in",
+      "link": "https://nsearchives.nseindia.com/content/circulars/CMPT78228.pdf",
+      "time_ist": "12:00 AM IST",
+      "event_ts": 1798396200.0,
+      "added_ts": 1798463520.8807142,
+      "priority": 125
+    },
+    {
+      "id": "mkt_0acab0a50a",
+      "entity": "NSE Exchange",
+      "category": "Regulator / Exchange Notice",
+      "sentiment": "negative",
+      "cap_label": "Regulatory",
+      "market_cap_cr": 0.0,
+      "source": "NSE Circulars",
+      "raw_title": "List of Securities Moving to Stage I of Graded Surveillance Measure (GSM)",
+      "raw_summary": "List of Securities Moving to Stage I of Graded Surveillance Measure (GSM) | Filing points: Non-Confidential Circular Department: SURVEILLANCE Download Ref No: NSE/SURV/78227 Date: December 28, 2026 Circular Ref. No: 992/2026 To All NSE Members Sub: List of Securities Moving to Stage I of Graded Surveillance Measure (GSM) In continuation to Exchange circular(s) NSE/SURV/34262, NSE/SURV/38389, NSE/SURV/42790, NSE/SURV/59425, NSE/SURV/64066, NSE/SURV/74254, and NSE/SURV/77784, dated February 23, 2017, July 20, 2018, November 29, 2019, November 17, 2023, September 20, 2024, May 15, 2026, and December 04, 2026, respectively, members are hereby requested to note that the following securities shall be moved to Stage I of GSM with effect from December 29, 2026. Sr. No Symbol Security Name ISIN 1 DSKULKARNI DS KULKARNI DEVELOPERS LIMITED INE891A01022 Trading in the above-mentioned securities shall be available with applicable margin rate of 100% and price band of 5% or lower as applicable. Members are requested to take adequate precaution while trading in the above securities. Please refer Annexure for stage wise Surveillance actions as per GSM framework. In case of any further queries, members might write to us on surveillance@nse.co.in For Sareesh Koroth Associate Vice President Surveillance Non-Confidential Annexure: Stage wise Surveillance actions as per GSM framework Stage Surveillance Actions I Applicable margin rate shall be 100% and price band of 5% or lower as applicable. II Trade for Trade with price band of 5% or lower as applicable and Additional Surveillance Deposit (ASD) of 50% of trade value to be deposited by buyers. III Trade for Trade with price band of 5% or lower as applicable and Trading permitted once a week (Every Monday / 1st trading day of the week) and ASD (100% of trade value) to be deposited by the buyers. IV Trade for Trade with price band of 5% or lower as applicable and Trading permitted once a week (Every Monday / 1st trading day of the week) and ASD (100% of trade value) to be deposited by the buyers with no upward movement. For more information on Graded Surveillance Measure please refer to our Frequently Asked Questions (FAQs) - https://www.nseindia.com/regulations/graded-surveillance-measure | Filing points: Non-Confidential Circular Department: SURVEILLANCE Download Ref No: NSE/SURV/78227 Date: December 28, 2026 Circular Ref. No: 992/2026 To All NSE Members Sub: List of Securities Moving to Stage I of Graded Surveillance Measure (GSM) In continuation to Exchange circular(s) NSE/SURV/34262, NSE/SURV/38389, NSE/SURV/42790, NSE/SURV/59425, NSE/SURV/64066, NSE/SURV/74254, and NSE/SURV/77784, dated February 23, 2017, July 20, 2018, November 29, 2019, November 17, 2023, September 20, 2024, May 15, 2026, and December 04, 2026, respectively, members are hereby requested to note that the following securities shall be moved to Stage I of GSM with effect from December 29, 2026. Sr. No Symbol Security Name ISIN 1 DSKULKARNI DS KULKARNI DEVELOPERS LIMITED INE891A01022 Trading in the above-mentioned securities shall be available with applicable margin rate of 100% and price band of 5% or lower as applicable. Members are requested to take adequate precaution while trading in the above securities. Please refer Annexure for stage wise Surveillance actions as per GSM framework. In case of any further queries, members might write to us on surveillance@nse.co.in For Sareesh Koroth Associate Vice President Surveillance Non-Confidential Annexure: Stage wise Surveillance actions as per GSM framework Stage Surveillance Actions I Applicable margin rate shall be 100% and price band of 5% or lower as applicable. II Trade for Trade with price band of 5% or lower as applicable and Additional Surveillance Deposit (ASD) of 50% of trade value to be deposited by buyers. III Trade for Trade with price band of 5% or lower as applicable and Trading permitted once a week (Every Monday / 1st trading day of the week) and ASD (100% of trade value) to be deposited by the buyers. IV Trade for Trade with price band of 5% or lower as applicable and Trading permitted once a week (Every Monday / 1st trading day of the week) and ASD (100% of trade value) to be deposited by the buyers with no upward movement. For more information on Graded Surveillance Measure please refer to our Frequently Asked Questions (FAQs) - https://www.nseindia.com/regulations/graded-surveillance-measure",
+      "link": "https://nsearchives.nseindia.com/content/circulars/SURV78227.pdf",
+      "time_ist": "12:00 AM IST",
+      "event_ts": 1798396200.0,
+      "added_ts": 1798463521.4041183,
+      "priority": 125
+    },
     {
       "id": "mkt_6d97adb66b",
       "entity": "NSE Exchange",
@@ -22,6 +103,22 @@
       "event_ts": 1798396200.0,
       "added_ts": 1798452510.7050245,
       "priority": 125
+    },
+    {
+      "id": "mkt_75da15b1b3",
+      "entity": "Lloyds Metals & Energy Ltd",
+      "category": "M&A / New Launch",
+      "sentiment": "positive",
+      "cap_label": "Large Cap",
+      "market_cap_cr": 87008.0,
+      "source": "BSE Announcements",
+      "raw_title": "Lloyds Metals and Energy Ltd - Lloyds Metals and Energy Ltd - 512455 - Update On Acquisition Of Equity Stake In Thriveni Earthmovers And Infra Private Limited.",
+      "raw_summary": "General | Lloyds Metals and Energy Ltd - 512455 - Update On Acquisition Of Equity Stake In Thriveni Earthmovers And Infra Private Limited. | Filing points: 28th December, 2026 To, BSE Limited Corporate Services Department Corporate Communications Department BSE Scrip Code: 512455 NSE Symbol: LLOYDSME Sub: Update on Acquisition of Equity Stake in Thriveni Earthmovers and Infra Private Limited Pursuant to Regulation 30(7) of the Securities and Exchange Board of India (“SEBI”) (Listing Obligations and Disclosure Requirements) Regulations, 2015 (“Listing Regulations”), and in continuation of our earlier intimation dated 03rd November, 2026, regarding the investment in Thriveni Earthmovers and Infra Private Limited (“TEIL”), Subsidiary of the Company, by way of Subscription to Rights Issue / Further Issue of Capital. We wish to inform you that based on Intimation received from TEIL on 28th December, 2026, the Company has been allotted 3,50,00,000 (Three Crore Fifty Lakh Only) equity shares of TEIL, at an issue price of Rs. 173.36/- (Rupees One Hundred Seventy-Three and Thirty-Six paise only), for a total consideration of Rs. 6,06,76,00,000 (Rupees Six Hundred and Six Crores and Seventy-six lakhs only) after this subscription the total holding of the Company in TEIL will be 77,00,00,000 (Seventy-Seven Crore Only) equity shares representing total of 71.69% of the issued and paid-up equity share capital of TEIL. The details required pursuant to Regulation 30 of the Listing Regulations read with Clause A(1)(1.1) of Annexure 18 of the SEBI Circular No. SEBI/HO/CFD/PoD2/CIR/P/0155 dated 11th November, 2024 (“Disclosure Circular”), has already been provided in the Outcome dated 03rd November, 2026. The same is also available on the Company’s website at www.lloyds.in. The same may please be taken on record and suitably disseminated to all concerned. Thanking you, Yours Sincerely, For Lloyds Metals and Energy Limited Akshay Vora Company Secretary",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/97228f57-8015-4c5f-99f5-99e9dc5aacd5.pdf",
+      "time_ist": "05:57 PM IST",
+      "event_ts": 1798460863.013,
+      "added_ts": 1798463516.921901,
+      "priority": 122
     },
     {
       "id": "mkt_45bfd50755",
@@ -40,6 +137,22 @@
       "priority": 112
     },
     {
+      "id": "mkt_e51f420de1",
+      "entity": "PC Jeweller Ltd",
+      "category": "Corporate Update",
+      "sentiment": "positive",
+      "cap_label": "Mid Cap",
+      "market_cap_cr": 13174.0,
+      "source": "BSE Announcements",
+      "raw_title": "PC Jeweller Ltd - PC Jeweller Ltd - 534809 - Announcement under Regulation 30 (LODR)-Qualified Institutional Placement",
+      "raw_summary": "Qualified Institutional Placement | PC Jeweller Ltd - 534809 - Announcement under Regulation 30 (LODR)-Qualified Institutional Placement | Filing points: PC Jeweller Limited info@pcjeweller.com • www.pcjeweller.com • Date: December 28, 2026 To, To, The Listing Compliance Department, The Listing Compliance Department, BSE Limited, P. J. Tower, Mumbai – 400001 Bandra (East), Mumbai - 400051 Scrip Code: 534809 Symbol: PCJEWELLER Sub: Outcome of the meeting of Qualified Institutions Placement Committee (“QIP Committee”) Re: Qualified institutions placement of equity shares of face value ₹ 1 each (“Equity Shares”) by PC Jeweller Limited (the “Company”) under the provisions of Chapter VI of the SEBI (Issue of Capital and Disclosure Requirements) Regulations, 2018 (“ICDR Regulations”) and Sections 23(1)(b), 42 and 62(1)(c) of the Companies Act, 2013 including the rules made thereunder (the “Issue”) Pursuant to Regulation 30 of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015, we wish to inform you that pursuant to the approval accorded by the Board of Directors of the Company (the “Board”) at its meeting held on July 16, 2026 and the special resolution passed by Members through Postal Ballot on August 23, 2026, QIP Committee of the Company at its meeting held today i.e. December 28, 2026, inter alia, has considered and approved the following in relation to the proposed Issue: i) opening of the proposed Issue today, i.e. December 28, 2026; ii) the floor price for the Issue, being ₹ 13.41 per Equity Share (“Floor Price”) based on the pricing formula as prescribed under Regulation 176 of the ICDR Regulations; and iii) adopted the preliminary placement document dated December 28, 2026 together with the draft application form to be sent to eligible qualified institutional buyers inviting bids and for the purpose of receiving filled in application forms along with application amounts for subscription of Equity Shares, in connection with the Issue. We further wish to inform you that the QIP Committee has fixed December 28, 2026, as the ‘Relevant Date’ for the purpose of the Issue, in terms of Regulation 171(b)(i) of the ICDR Regulations, and accordingly the Floor Price in respect of the Issue, based on the pricing formula as prescribed under Regulation 176(1) of the SEBI ICDR Regulations is ₹ 13.41 per Equity Share. Pursuant to Regulation 176(1) of the ICDR Regulations and in accordance with the approval of the members of the Company accorded through a special resolution on August 23, 2026, the Company may at its discretion offer a discount of not more than 5% on the Floor Price so calculated for the Issue. The Issue price will be determined by the Company in consultation with the book running lead manager appointed for the Issue. In relation to the Issue, the Company shall file the preliminary placement document dated December 28, 2026 with the BSE Limited and also be made available on the website of our Company at www.pcjeweller.com. PC Jeweller Limited info@pcjeweller.com • www.pcjeweller.com • The meeting of the QIP Committee commenced at 5:45 P.M. and concluded at 6:12 P.M. Pursuant to the provisions of the SEBI (Prohibition of Insider Trading) Regulations, 2015 and the Code of Conduct to Regulate, Monitor and Report Trading by Designated Persons, in connection with the proposed Issue, the Trading Window for dealing in the shares of the Company, which is already closed with effect from October 1, 2026, shall remain closed for all Designated Persons and their immediate relatives till 48 hours after the determination of the Issue Price or the announcement of un-audited financial results for the quarter and nine months ended December 31, 2026, whichever is later. We request you to take the above on record and treat the same as compliance under the applicable provisions of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015, as amended. Thanking you, Yours faithfully, For PC Jeweller Limited (VISHAN DEO) Executive Director (Finance) & CFO DIN: 07634994",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/8c6016e8-5391-430b-8bd9-6af644270f71.pdf",
+      "time_ist": "06:24 PM IST",
+      "event_ts": 1798462442.237,
+      "added_ts": 1798463510.9868596,
+      "priority": 110
+    },
+    {
       "id": "mkt_cb011ac170",
       "entity": "Varroc Engineering Ltd",
       "category": "M&A / New Launch",
@@ -53,6 +166,22 @@
       "time_ist": "02:16 PM IST",
       "event_ts": 1798447596.033,
       "added_ts": 1798452510.1959674,
+      "priority": 110
+    },
+    {
+      "id": "mkt_8a4a30de27",
+      "entity": "Social Worth Technologies Ltd",
+      "category": "M&A / New Launch",
+      "sentiment": "positive",
+      "cap_label": "Mid Cap",
+      "market_cap_cr": 7664.0,
+      "source": "BSE Announcements",
+      "raw_title": "Social Worth Technologies Ltd - Social Worth Technologies Ltd - 545067 - Announcement under Regulation 30 (LODR)-Acquisition",
+      "raw_summary": "Acquisition | Social Worth Technologies Limited has informed the Exchange about further investment in Earlysalary Services Private Limited, a Wholly Owned Subsidiary of the Company in line with the Disclosure under Regulation 30 of SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 ('SEBI LODR Regulations') | Filing points: SOCIAL WORTH TECHNOLOGIES LIMITED (Formerly Known as Social Worth Technologies Private Limited) December 28, 2026 To, BSE Limited The Listing Department, Maharashtra, India BSE Scrip Code: 545067 To, The Listing Department Plot No. C/1, G Block, (East), Mumbai 400051 Maharashtra, India NSE Symbol: FIBE Subject: Disclosure under Regulation 30 of SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 (“SEBI LODR Regulations”) – Further investment in Earlysalary Services Private Limited, a Wholly Owned Subsidiary of the Company. Pursuant to Regulation 30 read with Para A of Part A of Schedule III of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 (“Listing Regulations”), we wish to inform you that the Board of Directors of Social Worth Technologies Limited (“the Company”), at its meeting held today, i.e. on December, 28, 2026 has approved, pursuant to the object of Initial Public Offering (“IPO”) of the Company, the utilization of the net proceeds received from the fresh issue portion of the IPO towards augmentation of the capital base of Earlysalary Services Private Limited (“ESPL”), a wholly owned subsidiary of the Company, by way of an investment aggregating to INR 2,99,99,99,970/- (Indian Rupees Two Hundred Ninety-Nine Crore Ninety-Nine Lakh Ninety-Nine Thousand Nine Hundred and Seventy Only). The said investment has been made by way of subscription to 2,18,97,810 (Two Crore Eighteen Lakh Ninety-Seven Thousand Eight Hundred and Ten) equity shares, having a face value of INR 10/- (Indian Rupees Ten Only) each, at a premium of INR 127/- (Indian Rupees One Hundred and Twenty-Seven Only) per equity share, aggregating to INR 137/- (Indian Rupees One Hundred and Thirty-Seven Only) per equity share. Further, the disclosures as required under Regulation 30 read with Para A of Part A of Schedule III of the Listing Regulations and SEBI Circular No. SEBI/HO/49/14/14(7)2025-CFD-POD2/I/3762/2026 dated January 30, 2026, are enclosed herewith as Annexure-I. In compliance with these regulations, the above information is also available on the company's website at: https://www.fibe.in/investor-relations/ We request you to take this on record. Thanking you. Yours sincerely, For Social Worth Technologies Limited (Formerly known as Social Worth Technologies Private Limited) Chetan Agarwal Company Secretary and Compliance Officer Membership No: A53308 SOCIAL WORTH TECHNOLOGIES LIMITED (Formerly Known as Social Worth Technologies Private Limited) Annexure-I Sr. No Particulars Details a) Name of the target entity, details in brief such as size, turnover etc. Earlysalary Services Private Limited (“ESPL”) is a non- deposit taking non-banking financial company currently engaged in the business of providing credit facility to its customer. ESPL is an existing Wholly Owned Subsidiary (“WOS”) of Social Worth Technologies Limited (Formerly known as Social Worth Technologies Private Limited) (the “Company/Holding Company”). The turnover of ESPL for the financial year ended March 31, 2026, was ₹1,288.05 Crores. b) Whether the acquisition would fall within related party transaction(s) and whether the promoter/ promoter group/ group companies have any interest in the entity being acquired? If yes, nature of interest and details thereof and whether the same is done at “arm’s length”. ESPL, being a Wholly Owned Subsidiary of the Company, is a related party of the Company. The transaction involves subscription of equity shares of ESPL, which is an existing Wholly Owned Subsidiary of the Company. Accordingly, pursuant to the provisions of Reg. 23(5)(b) of the SEBI LODR Regulations, the transactions between a holding company and its WOS whose accounts are consolidated with such holding company are exempt under related party transactions. Save and except what is mentioned above, the Promoter/ Promoter Group/ Group Companies are not interested in ESPL. Further, the transaction is being undertaken pursuant to the objects of the Initial Public Offering (“IPO”) of the Company as stated in the offer document of the Company and in the ordinary course of business and on an arm’s length basis. c) Industry to which the entity being acquired belongs Financial Services. d) Objects and impact of acquisition (including but not limited to, disclosure of reasons for acquisition of target entity, if its business is outside the main line of business of the listed entity) Pursuant to the objects of the Initial Public Offering (“IPO”) of the Company, the said investment is intended to augment the ESPL’s capital base and to meet its onward lending requirement. e) Brief details of any governmental or regulatory approvals required for the acquisition Not applicable. f) Indicative time period for completion of the acquisition ESPL is already a WOS of the Company and further investment by way of subscription to the Equity Share Capital of ESPL is completed on December 28, 2026. g) Consideration - whether cash consideration or share swap or any other form and details of the same Cash Consideration. h) Cost of acquisition and/or the price at which the shares are acquired For an aggregate investment amount of up to INR 2,99,99,99,970/- (Indian Rupees Two Hundred Ninety-Nine Crore Ninety-Nine Lakh Ninety-Nine Thousand Nine Hundred and Seventy Only), towards subscription to 2,18,97,810 (Two Crore Eighteen Lakh Ninety-Seven Thousand Eight Hundred and Ten Only) Equity Shares, having a face value of INR 10/- (Indian Rupees Ten Only) SOCIAL WORTH TECHNOLOGIES LIMITED (Formerly Known as Social Worth Technologies Private Limited) Sr. No Particulars Details each, at a premium of INR 127/- (Indian Rupees One Hundred and Twenty-Seven Only) per Equity Share. i) Percentage of shareholding / control acquired and / or number of shares acquired There will be no change in the percentage of shareholding of the Company in ESPL. ESPL will continue to remain a WOS of the Company. j) Brief background about the entity acquired in terms of products/line of business acquired, date of incorporation, history of last 3 years turnover N.A. ESPL is an existing wholly owned subsidiary of the Company, originally incorporated on September 06, 1994, under the name ‘Ashish Securities Private Limited’ and subsequently acquired by the Company on March 15, 2017. Thereafter, pursuant to a Certificate of Incorporation pursuant to change of name dated August 03, 2020, issued by the Registrar of Companies, Maharashtra, Pune, the name of our wholly owned subsidiary was changed from ‘Ashish Securities Private Limited’ to ‘Earlysalary Services Private Limited’. k) Country in which the acquired entity has presence India l) Any other significant information (in brief) N.A.",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/62a1af20-7089-4eb9-bce3-21a257af8941.pdf",
+      "time_ist": "06:26 PM IST",
+      "event_ts": 1798462614.723,
+      "added_ts": 1798463507.8437803,
       "priority": 110
     },
     {
@@ -72,6 +201,22 @@
       "priority": 100
     },
     {
+      "id": "mkt_7ff6f4624f",
+      "entity": "Blue Star Ltd",
+      "category": "Result Date / Board Meeting",
+      "sentiment": "positive",
+      "cap_label": "Large Cap",
+      "market_cap_cr": 33721.0,
+      "source": "NSE Board Meetings",
+      "raw_title": "Blue Star Limited",
+      "raw_summary": "Board Meeting Intimation |Meeting Date: 28-Jan-2027 | Filing points: 500067 2026-12-28 500067 2026-12-28 2026-12-28 xbrli:pure BLUESTARCO BLUE STAR LIMITED false INE472A01039 Board Meeting New 2027-01-28 true 2027-01-01 30-01-2027 2026-12-28 Financial results Unaudited Standalone And Consolidated Quarterly December 2026 NA | Filing points: 500067 2026-12-28 500067 2026-12-28 2026-12-28 xbrli:pure BLUESTARCO BLUE STAR LIMITED false INE472A01039 Board Meeting New 2027-01-28 true 2027-01-01 30-01-2027 2026-12-28 Financial results Unaudited Standalone And Consolidated Quarterly December 2026 NA",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/PRIOR_INTIMATION_1898_WebXMLFile_20261228_174040589.xml",
+      "time_ist": "05:40 PM IST",
+      "event_ts": 1798459842.0,
+      "added_ts": 1798463528.6794186,
+      "priority": 100
+    },
+    {
       "id": "mkt_c6e51cdeee",
       "entity": "Grauer & Weil (India) Ltd",
       "category": "M&A / New Launch",
@@ -85,6 +230,22 @@
       "time_ist": "11:54 AM IST",
       "event_ts": 1798439078.13,
       "added_ts": 1798440638.7099915,
+      "priority": 98
+    },
+    {
+      "id": "mkt_5a03ffe277",
+      "entity": "Sarveshwar Foods Ltd",
+      "category": "IPO & New Listing",
+      "sentiment": "positive",
+      "cap_label": "Listed",
+      "market_cap_cr": 0.0,
+      "source": "BSE Announcements",
+      "raw_title": "Sarveshwar Foods Ltd - Sarveshwar Foods Ltd - 543688 - Sarveshwar Foods Limited Has Informed The Exchange About Participation In Offer For Sale Of Equity Shares By Sarveshwar Foods Limited ('The Company') In The Proposed Initial Public Offering ('IPO') Of Hima",
+      "raw_summary": "General | Sarveshwar Foods Limited has informed the Exchange about Participation in Offer for Sale of Equity Shares by Sarveshwar Foods Limited(''''the Company'''') in the proposed initial Public Offering(''''IPO\") of Himalayan Bio Organic Foods Limited (''''HBOFL''''), a Wholly-Owned-Subsidiary of the Company. | Filing points: SARVESHWAR FOODS LIMITED Regd. Off. : Sarveshwar House, Below Gumat, Jammu, (J&K) – 180001 E-mail:cs@sarveshwarrice.comWebsite:https://sarveshwarfoods.com/ContactNo.:01923-220962 December 28, 2026 Listing Compliance Department Bandra (E), Mumbai 400051 Symbol: SARVESHWAR Listing Compliance Department BSE Limited Phirozee Jeejeebhoy Towers, Scrip Code : 543688 Sub: Intimation as per Regulation 30 of SEBI (Listing Obligation and Disclosure Requirements) Regulations,2015 (“SEBI Listing Regulations”). Sub: Intimation under Regulation 30 of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 (“Listing Regulations”) - Participation in Offer for Sale of Equity Shares by Sarveshwar Foods Limited (“the Company”) in the proposed Initial Public Offering (“IPO”) of Himalayan Bio Organic Foods Limited (“HBOFL”), a Wholly-Owned-Subsidiary of the Company. Dear Sir/Ma’am, In terms of Regulation 30 of the Listing Regulations, we wish to inform you that the Board of Directors of the Company has today i.e. December 28, 2026, considered and approved the participation in the Offer for Sale up to such number of equity shares of face value of Rs. 10/- each of HBOFL, a Wholly-Owned-Subsidiary of the Company, for an amount aggregating up to Rs. 3,000 Lakhs, held by the Company (subject to any revisions to such amount as may be permissible under applicable law), pursuant to the fund raising by way of an IPO of the equity shares of face value of Rs. 10/- each, proposed to be undertaken by HBOFL, and subject to market conditions, receipt of applicable approvals including that of the Securities and Exchange Board of India, BSE Limited, as required and commercial and other considerations. The price and other details of the proposed IPO will be determined in due course by the competent body, however, HBOFL shall continue to be the Subsidiary of the Company, in compliance with the provisions of the applicable regulations. The meeting commenced at 3:00 pm and concluded at 5:00 P.M . We request you to kindly take the aforesaid information on record. Thanking you, Yours Faithfully, for Sarveshwar Foods Limited Sadhvi Sharma Company Secretary and Compliance Officer",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/fe8006c2-3014-42db-92f4-d127a9cd8819.pdf",
+      "time_ist": "06:17 PM IST",
+      "event_ts": 1798462042.91,
+      "added_ts": 1798463511.4307148,
       "priority": 98
     },
     {
@@ -134,6 +295,22 @@
       "event_ts": 1798450408.203,
       "added_ts": 1798452500.8341312,
       "priority": 82
+    },
+    {
+      "id": "mkt_9ad5e8d161",
+      "entity": "Sagar Cements Ltd",
+      "category": "Corporate Update",
+      "sentiment": "positive",
+      "cap_label": "Small Cap",
+      "market_cap_cr": 1701.0,
+      "source": "NSE Board Meetings",
+      "raw_title": "Sagar Cements Limited",
+      "raw_summary": "Fund Raising |Meeting Date: 08-Jan-2027 | Filing points: tit SAGAR CEMENTS LIMITED SCL: SEC: NSE: BSE: 2026-27 The National Stock Exchange of India Ltd., \" Bandra - Kurla Complex Bandra (East) Mumbai- 400 051 Symbol Series ISIN Dear Sir, SAGCEM EQ INE 229C01021 281h December, 2026 The Secretary BSE Limited P J Towers Mumbai -400 001 Scrip Code: 502090 Notice of the Board Meeting- Intimation under Regulation 29 of SEBI (LODR) Regulations, 2015 We wish to inform you that a meeting of the Board of Directors of our Company will be held at the Registered Office at Plot No.111 , Road No. l 0, Jubilee Hills, Hyderabad- 500 033 on Friday, the 08th January, 2027 to consider a proposal for raising of funds by way of issuance of equity shares on rights basis under applicable laws or issue of any other permissible securities of the Company, subject to approval of regulatory, statutory and other authorities, as may be required. Further, the Trading Window for the shares of our company will remain closed with immediate affect till 48 hours after the date of the said meeting for all the Directors, key management personnel, connected persons, and all the designated persons and their immediate relatives of our company and its subsidiaries _have been advised not to enter into any transactions involving the shares of the company during the above said trading window closure period. We request you to kindly take the above information on record. Thanking you Yours faithfully Fo~ ements Limited , J.Raja Redd~ Company Secretary M.No: A31113 Registered Offi ce : Plot No. 111 , Road No. I 0, Jubilee Hills, Hyderabad - 500033,Telangana Stace, India. E-mail : info@sagarcemencs.i n Factories: CERTIFIED I SO 9001 : 2015 ISO 1 4 001 : 2015 I SO 4 5001 : 2018 ISO 5000 1 :2018 I) MatcampallyVi ll age & Mandal, Suryapec District, Telangana Scace• 508204. 2) Bayyava ram Vill age, Kasim koca Mandal, Anakapally District, Andhra Pradesh Scace - 531031 . GSTIN : 37 AACCS8680H I Z X 3) Gudipadu Vill age, Yadi ki Manda I, Ananch apur District, Andhra Pradesh Seate· 515408. Pho ne: 08558 200272 GSTI N : 37 AACCS8680H I ZX ~=Jl~~=~ 4) Kalinga naga i; Industrial Complex,Tahsil-Dangadi, Dist - Jajpur, Odisha Sca ce. ~ 0 U K AS MAU AG EMEfH SYS TEMS 0008",
+      "link": "https://nsearchives.nseindia.com/corporate/SAGCEM_28122026183150_SCLNoticeofBM08012027.pdf",
+      "time_ist": "06:32 PM IST",
+      "event_ts": 1798462927.0,
+      "added_ts": 1798463524.9433045,
+      "priority": 82
     }
   ],
   "published_langs": [
@@ -143,9 +320,9 @@
     "ta",
     "te"
   ],
-  "last_published_count": 8,
-  "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/nse-new-rules-greenply-industries-28-dec-2026.jpg",
-  "last_lead_id": "mkt_6d97adb66b",
-  "last_published_hash": "88010e632fceeffdf8cd4f00767d81c7",
+  "last_published_count": 19,
+  "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/nse-new-rules-28-dec-2026.jpg",
+  "last_lead_id": "mkt_a51e7ab5cc",
+  "last_published_hash": "4b0a3eeec5c5dffd4f971a70e7032279",
   "layout_ver": 12
 }
