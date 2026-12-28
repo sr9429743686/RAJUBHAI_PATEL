@@ -62,8 +62,9 @@ MAX_STANDALONE_POSTS_PER_DAY = int(os.environ.get("MAX_STANDALONE_POSTS_PER_DAY"
 MAX_STANDALONE_POSTS_PER_RUN = int(os.environ.get("MAX_STANDALONE_POSTS_PER_RUN", "1"))
 STANDALONE_LARGE_CAP_MIN_CR = float(os.environ.get("STANDALONE_LARGE_CAP_MIN_CR", "25000.0"))
 STANDALONE_MIN_DEAL_CR = float(os.environ.get("STANDALONE_MIN_DEAL_CR", "500.0"))
-DAILY_LAYOUT_VERSION = 11      # Bump to trigger 1-time clean refresh of today's Daily Round-Up post on re-run
-STANDALONE_LAYOUT_VERSION = 11 # Bump to trigger 1-time clean refresh of today's Standalone post on re-run
+DAILY_LAYOUT_VERSION = 12      # Clean full-detail newspaper layout (zero PDF links + cross-bot dedup)
+STANDALONE_LAYOUT_VERSION = 12 # Full-detail newspaper standalone layout (zero PDF links + cross-bot dedup)
+MIN_STANDALONE_SOURCE_CHARS = int(os.environ.get("MIN_STANDALONE_SOURCE_CHARS", "220"))
 FORCE_REFRESH = os.environ.get("FORCE_REFRESH", "false").lower() == "true"
 FORCE_NEW_SLUG = os.environ.get("FORCE_NEW_SLUG", "false").lower() == "true"
 
@@ -689,7 +690,10 @@ STRICT 100% HUMAN-WRITTEN + GOOGLE DISCOVER, GOOGLE NEWS & SEARCH RANKING RULES:
    - Paragraph 2 (~45-55 words): Plain-language human explanation — what does this filing actually mean for the business, shareholders, or common investors? Explain technical terms simply (ZERO buy/sell calls, ZERO target prices, ZERO filler!).
    - NEVER copy-paste raw exchange headers like "Announcement under Regulation 30 (LODR)", "CIN:", "Regd. Office:", "Dear Sir/Madam", "inter-alia", "Schedule III", scrip codes, or Mumbai street addresses!
    - NEVER force clickbait or artificial question headings; use crisp, straight newspaper headings in the target language.
-7. ZERO TECHNICAL FILING JARGON (NO XBRL / NO ROBOTIC TRANSPARENCY FILLER):
+7. FULL-DETAIL NEWSPAPER STYLE & ZERO PDF / EXTERNAL LINKS:
+   - Read ALL extracted numbers, tables, ₹ amounts, dates, ratios, and clauses from `raw_summary` and weave EVERY concrete fact cleanly into natural newspaper prose.
+   - NEVER insert URLs, `.pdf` links, or tell readers to "download the PDF" / "click official link". Attribute naturally in plain text like a real journalist ("BSE/NSE ફાઈલિંગ મુજબ...", "SEBI ના સત્તાવાર આદેશ મુજબ...").
+8. ZERO TECHNICAL FILING JARGON (NO XBRL / NO ROBOTIC TRANSPARENCY FILLER):
    - NEVER mention "XBRL", "XBRL module", "XBRL format", "submitted in XBRL", or hollow filler like "for maintaining transparency under stock market rules" / "પારદર્શિતા જાળવવાના હેતુથી" / "નિયમનકારી અને કાનૂની માર્ગદર્શિકા મુજબ".
    - Always attribute naturally like a real newspaper: "કંપનીએ BSE/NSE ને જણાવ્યું છે કે..." / "कंपनी ने BSE/NSE को बताया कि..." / "In a BSE/NSE filing, the company said...".
 """.strip()
@@ -1538,11 +1542,11 @@ def enrich_item_details(entry: dict) -> str:
             return base_summary
         ctype = (r.headers.get("Content-Type") or "").lower()
         if low_link.endswith(".pdf") or "application/pdf" in ctype or r.content[:4] == b"%PDF":
-            max_pg = 24 if is_reg_or_macro else 4
-            max_ch = 16000 if is_reg_or_macro else 3200
-            pdf_txt = _extract_pdf_text_bytes(r.content, max_chars=max_ch, max_pages=max_pg, section_aware=is_reg_or_macro)
+            max_pg = 24 if is_reg_or_macro else 10
+            max_ch = 16000 if is_reg_or_macro else 8500
+            pdf_txt = _extract_pdf_text_bytes(r.content, max_chars=max_ch, max_pages=max_pg, section_aware=True)
             if pdf_txt and len(pdf_txt) > 60:
-                cap_out = 16200 if is_reg_or_macro else 3400
+                cap_out = 16200 if is_reg_or_macro else 8800
                 return f"{base_summary} | Filing points: {pdf_txt}"[:cap_out]
             return base_summary
 
@@ -1576,17 +1580,26 @@ def enrich_item_details(entry: dict) -> str:
             except Exception:
                 pass
 
-        # 2. Extract cleaned main text from HTML press release (e.g., SEBI HTML press release, RBI, PIB)
+        # 2. Extract cleaned main text + HTML tables from official press release (SEBI, RBI, PIB, DRDO, MoD)
         body_m = re.search(r"<body[^>]*>(.*?)</body>", raw_html, flags=re.I | re.S)
         body_src = body_m.group(1) if body_m else raw_html
-        body_src = re.sub(r"<(script|style|nav|header|footer|noscript|aside)[^>]*>.*?</\1>", " ", body_src, flags=re.I | re.S)
+        body_src = re.sub(r"<(script|style|nav|header|footer|noscript|aside|form)[^>]*>.*?</\1>", " ", body_src, flags=re.I | re.S)
+        tbl_rows_txt = []
+        for tbl_m in re.findall(r"<table\b[^>]*>(.*?)</table>", body_src, flags=re.I | re.S)[:5]:
+            for tr_m in re.findall(r"<tr\b[^>]*>(.*?)</tr>", tbl_m, flags=re.I | re.S)[:18]:
+                cells = [strip_html(c).strip() for c in re.findall(r"<t[hd]\b[^>]*>(.*?)</t[hd]>", tr_m, flags=re.I | re.S)]
+                cells = [c for c in cells if c]
+                if len(cells) >= 2:
+                    tbl_rows_txt.append(" | ".join(cells[:7]))
+        tbl_blob = (" [DATA TABLE: " + " ; ".join(tbl_rows_txt)[:3200] + "] ") if tbl_rows_txt else ""
         clean_txt = strip_html(body_src)
         clean_txt = re.sub(r"\b(skip to main content|screen reader access|home|about us|legal|sitemap|archive|print this page)\b", " ", clean_txt, flags=re.I)
         clean_txt = " ".join(clean_txt.split()).strip()
-        if len(clean_txt) > 120:
+        if len(clean_txt) > 100 or tbl_blob:
             idx = clean_txt.lower().find(title[:35].lower()) if len(title) >= 35 else -1
-            snippet = clean_txt[idx:idx + 6000] if idx >= 0 else clean_txt[:6000]
-            return f"{base_summary} | Key details: {snippet}"[:6400]
+            snippet = clean_txt[idx:idx + 6500] if idx >= 0 else clean_txt[:6500]
+            combined_out = f"{base_summary} | Key details: {snippet}{tbl_blob}".strip()
+            return combined_out[:9000]
     except Exception:
         pass
     return base_summary
@@ -1848,7 +1861,58 @@ def extract_entity_from_entry(entry: dict) -> str:
     return clean_short_name(part or title[:28], max_len=30)
 
 
-def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: list[dict]) -> list[dict]:
+
+def _tokenize_story_for_dedup(text: str) -> set[str]:
+    stop = {
+        "the", "and", "for", "with", "from", "into", "that", "this", "what", "how", "why",
+        "today", "latest", "official", "update", "updates", "news", "market", "stock", "stocks",
+        "share", "shares", "india", "indian", "limited", "ltd", "private", "pvt", "dec", "jan",
+        "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "2025", "2026", "2027",
+        "rs", "inr", "crore", "lakh", "under", "rules", "data", "report", "brief",
+    }
+    return {w for w in re.findall(r"[a-z0-9]+", str(text or "").lower()) if len(w) >= 3 and w not in stop}
+
+
+def is_story_already_on_live_website(entity: str, raw_title: str, recent_posts: list[dict], exclude_slugs: set = None) -> tuple[bool, str]:
+    """
+    CROSS-BOT LIVE WEBSITE DUPLICATE CHECK ("પહેલા જુવે પછી પોસ્ટ કરે"):
+    Checks recent live posts on marketmunafa.com (from BOTH daily_market_news_bot & market_pulse_bot)
+    so the exact same SEBI / RBI / PIB / Stock story is NEVER published twice!
+    """
+    if not recent_posts:
+        return False, ""
+    excl = {str(s or "").strip().lower() for s in (exclude_slugs or set()) if s}
+    cand_toks = _tokenize_story_for_dedup(f"{entity} {raw_title}")
+    ent_clean = re.sub(r"[^a-z0-9]+", "", re.sub(r"\b(limited|ltd|india|private|pvt)\b", "", str(entity or "").lower()))
+    cand_norm = re.sub(r"[^a-z0-9]+", " ", f"{entity} {raw_title}".lower()).strip()
+    if len(cand_toks) < 2:
+        return False, ""
+
+    for rp in recent_posts[:100]:
+        if not isinstance(rp, dict):
+            continue
+        rp_slug = re.sub(r"\.html?$", "", str(rp.get("slug") or rp.get("url") or "").strip().lower().rstrip("/").rsplit("/", 1)[-1])
+        if rp_slug and rp_slug in excl:
+            continue
+        rp_title = str(rp.get("title") or "").strip()
+        rp_blob = f"{rp_title} {rp_slug.replace('-', ' ')}"
+        rp_toks = _tokenize_story_for_dedup(rp_blob)
+        if not rp_toks:
+            continue
+        overlap = cand_toks & rp_toks
+        sim_ratio = difflib.SequenceMatcher(None, cand_norm[:90], re.sub(r"[^a-z0-9]+", " ", rp_title.lower())[:90]).ratio()
+        # Same specific headline or strong multi-token topic match (e.g. RBI Money Market / Yes Bank Fund Raise / SEBI Board Meeting)
+        if sim_ratio >= 0.62:
+            return True, rp_title[:75]
+        if len(overlap) >= 4 and (len(overlap) / max(1, min(len(cand_toks), len(rp_toks)))) >= 0.55:
+            return True, rp_title[:75]
+        if ent_clean and len(ent_clean) >= 4 and ent_clean in re.sub(r"[^a-z0-9]+", "", rp_blob.lower()):
+            if len(overlap) >= 3:
+                return True, rp_title[:75]
+    return False, ""
+
+
+def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: list[dict], recent_posts: list[dict] = None) -> list[dict]:
     today_str = get_ist_now().strftime("%Y-%m-%d")
     today_date = get_ist_now().date()
     existing_fps = {make_title_fingerprint(str(ex.get("raw_title") or "")) for ex in existing_items if ex.get("raw_title")}
@@ -1960,6 +2024,14 @@ def filter_and_select_new_items(raw_entries: list[dict], conn, existing_items: l
         ):
             mark_item_seen(conn, uid, today_str, title, link_key=link_key, title_fp=title_fp)
             continue
+
+        # Cross-bot live-website duplicate shield for RBI/PIB/SEBI & stock stories already posted separately
+        if recent_posts:
+            dup_live, dup_ref = is_story_already_on_live_website(entity, title, recent_posts, exclude_slugs={get_daily_slug()})
+            if dup_live and _is_priority_regulatory(entry):
+                print(f"   ⏭️ Cross-bot live check skipped already-published regulatory story: {title[:65]} (live: {dup_ref[:55]})")
+                mark_item_seen(conn, uid, today_str, title, link_key=link_key, title_fp=title_fp)
+                continue
 
         seen_entity_cat_today.add((entity_norm_key, category.lower()))
         if title_fp:
@@ -2324,7 +2396,7 @@ def generate_market_digest_lang(items: list[dict], lang_code: str, date_display:
             "cap_label": it["cap_label"],
             "source": it["source"],
             "raw_title": it["raw_title"],
-            "raw_summary": str(it["raw_summary"] or "")[:2200],
+            "raw_summary": str(it["raw_summary"] or "")[:4000],
         }
         for idx_i, it in enumerate(items, 1)
     ]
@@ -2697,12 +2769,8 @@ def build_daily_news_html(
             if it.get("time_ist"):
                 meta_bits.append(it["time_ist"])
             meta_line_html = " &nbsp;&bull;&nbsp; ".join(html.escape(m) for m in meta_bits if m)
+            # Clean newspaper style — ZERO clickable PDF / raw filing links in article body
             link_inline = ""
-            if it.get("link"):
-                link_inline = (
-                    f" &nbsp;|&nbsp; <a href='{html.escape(it['link'], quote=True)}' target='_blank' rel='nofollow noopener' style='color:{accent_border}; font-weight:700; text-decoration:none;'>"
-                    f"{html.escape(ui['lbl_link'])} &#8599;</a>"
-                )
             raw_kps = clean_and_filter_key_points(b.get("key_points"), lang_code, it)
             kp_html = ""
             if raw_kps:
@@ -3035,8 +3103,11 @@ def validate_standalone_quality(draft: dict, lang_code: str, item: dict) -> list
         errs.append("intro_paragraph is too short.")
     if len(highlights) < 3:
         errs.append("key_highlights must contain 3-5 concrete factual bullet points.")
-    if len(sections) < 3:
-        errs.append("sections must contain 3 clear sub-sections with natural headings and human-written paragraphs.")
+    if len(sections) < 4:
+        errs.append("sections must contain 4 to 6 full-detail newspaper sub-sections with natural headings and comprehensive paragraphs.")
+    sec_words_total = sum(len(str(s.get("body") or "").split()) for s in sections) + len(intro.split())
+    if lang_code == "en" and sec_words_total < 340:
+        errs.append(f"Standalone article is too short ({sec_words_total} words). Expand to 480-720 words with EVERY verified figure, date, and business/investor implication from the filing!")
     if len(impact_pts) < 2:
         errs.append("impact_points must contain 2-3 factual investor takeaways.")
     if len(faqs) < 3:
@@ -3131,8 +3202,10 @@ REQUIREMENTS:
 3. `meta_description`: ONE crisp newsroom standfirst sentence (110-148 chars) in {lname} stating 1-2 concrete verified numbers/rules directly — NEVER write "SEBI has released a detailed...", "comprehensive", or "in this post".
 4. `intro_paragraph`: Crisp 2-3 sentence journalist lead starting straight with what happened and why it matters.
 4. `key_highlights`: 4 to 6 crisp 1-line factual bullet points covering the top concrete numbers, rules, and decisions from ACROSS the full `raw_summary` (so a mobile reader gets the complete picture in 15 seconds).
-5. `sections`: 3 to 6 focused sub-sections (`heading` + `body` of 3-5 crisp, natural human-written sentences each):
-   - If the SEBI/regulator press release has multiple major agenda decisions (like Board Meeting items A–H), write 4 to 6 clear sub-sections grouping and covering ALL major decisions cleanly with concrete numbers! For a single corporate filing, 3 focused sub-sections are ideal.
+5. `sections`: 4 to 6 FULL-DETAIL newspaper sub-sections (`heading` + `body` of 80-130 words each, split into 2 short paragraphs separated by `\n\n`, totalling ~500-750 words for the full article!):
+   - Read EVERY verified fact, ₹ figure, percentage, date, ratio, clause, and background detail from `raw_summary` and report it completely like a front-page Mint / Economic Times / Divya Bhaskar special report — ZERO shallow summaries!
+   - If the SEBI/regulator press release has multiple major agenda decisions (like Board Meeting items A–H), cover ALL major decisions across 4-6 clear sub-sections with exact figures. For a mega Large-Cap corporate filing, cover (1) Exact Deal/Event Numbers & Terms, (2) Strategic / Financial Background from the Filing, (3) Timeline, Approvals & Key Conditions, and (4) Practical Impact for Shareholders & Sector (ZERO buy/sell tips!).
+   - NEVER paste any URL or `.pdf` link or ask readers to download a PDF.
    - Make roughly 30%-50% of the section `heading`s natural human-style factual QUESTIONS ending with `?` (e.g., "SME IPO માં નાના રોકાણકારો માટે શું બદલાયું?" / "વિદેશી રોકાણકારો (FPI) ને કઈ મોટી રાહત મળી?"), and keep the rest as crisp news sub-headings.
    - Write like a real human journalist — NEVER copy-paste dry legal wording like "pursuant to a comprehensive review and rationalisation" or "align with the evolving sector". Stick strictly to verified details in `raw_summary`.
 6. `impact_box_title`: Short {lname} heading (can be a crisp question) for the investor takeaway box.
@@ -3357,9 +3430,14 @@ def build_standalone_article_html(
 
     sec_blocks = []
     for s in sections:
+        body_paras = [p.strip() for p in re.split(r"\n\s*\n|\n", str(s['body']).strip()) if p.strip()]
+        p_html = "".join(
+            f'<p style="font-size:15.5px; color:#1e293b; line-height:1.82; margin:0 0 14px 0;">{html.escape(p)}</p>'
+            for p in body_paras
+        )
         sec_blocks.append(f"""
   <h2 style="color:#0f172a; font-size:20.5px; margin:24px 0 10px 0; border-left:4px solid {accent_col}; padding-left:11px; line-height:1.38;">{html.escape(str(s['heading']).strip())}</h2>
-  <p style="font-size:15.5px; color:#1e293b; line-height:1.82; margin:0 0 14px 0;">{html.escape(str(s['body']).strip())}</p>""")
+  {p_html}""")
     sections_html = "".join(sec_blocks)
 
     impact_html = ""
@@ -3371,14 +3449,10 @@ def build_standalone_article_html(
     <ul style="margin:0; padding-left:20px; font-size:14.8px; color:#1e293b; line-height:1.75;">{imp_li}</ul>
   </div>"""
 
-    filing_btn_html = ""
-    if item.get("link"):
-        filing_btn_html = f"""
+    # Clean newspaper-style plain-text source credit (ZERO clickable PDF / filing links!)
+    filing_btn_html = f"""
   <p style="font-size:13.5px; color:#475569; margin:18px 0 22px 0; padding:11px 14px; background:#f8fafc; border-radius:8px; border:1px solid #e2e8f0;" class="mm-kp-box">
-    <strong>{html.escape(ui['lbl_source'])}:</strong> {source_footer_line} &nbsp;|&nbsp;
-    <a href="{html.escape(item['link'], quote=True)}" target="_blank" rel="nofollow noopener" style="color:{accent_col}; font-weight:700; text-decoration:none;">
-      {html.escape(ui['lbl_link'])} &#8599;
-    </a>
+    <strong>{html.escape(ui['lbl_source'])}:</strong> {source_footer_line}
   </p>"""
 
     faq_cards_list = []
@@ -3488,8 +3562,21 @@ def publish_standalone_breaking_posts(
         ok, kind, score = is_standalone_worthy(it)
         if not ok:
             continue
+        # FULL-DETAIL GATE: Never publish a standalone post if full filing/PDF details were not actually read!
+        raw_det = str(it.get("raw_summary") or "").strip()
+        if len(raw_det) < MIN_STANDALONE_SOURCE_CHARS:
+            print(f"   ⏭️ Standalone skipped (insufficient details: {len(raw_det)} chars < {MIN_STANDALONE_SOURCE_CHARS}): {it.get('entity')}")
+            continue
         uid, link_key, title_fp = make_permanent_item_uid(str(it.get("raw_title") or ""), str(it.get("link") or ""))
         if is_standalone_published(conn, uid, link_key=link_key, title_fp=title_fp, today_str=today_str):
+            continue
+        # LIVE WEBSITE PRE-CHECK ("પહેલા જુવે પછી પોસ્ટ કરે"): block if already live from ANY bot!
+        dup_live, dup_ref = is_story_already_on_live_website(
+            str(it.get("entity") or ""), str(it.get("raw_title") or ""), recent_posts, exclude_slugs={daily_slug}
+        )
+        if dup_live and not FORCE_REFRESH:
+            print(f"   ⏭️ Standalone skipped (already live on website: '{dup_ref}'): {it.get('entity')}")
+            mark_standalone_published(conn, uid, today_str, "already-live-dedup", it["entity"], link_key=link_key, title_fp=title_fp)
             continue
         candidates.append((score, kind, uid, link_key, title_fp, it))
 
@@ -3609,7 +3696,7 @@ def main():
     conn = init_seen_db()
     daily_state = load_daily_state(conn)
     daily_slug = daily_state["slug"]
-    recent_posts = fetch_existing_posts(limit=60)
+    recent_posts = fetch_existing_posts(limit=120)
 
     print(f"📰 All-in-One Daily Market News Bot [{date_display}] | Slug: {daily_slug} | Collected today: {len(daily_state['items'])}")
     print(f"🌐 Active Languages: {', '.join(lc.upper() for lc in ACTIVE_LANGS)} | Gemini Quota Left: {GEMINI_LIMITER.remaining_today()}/{GEMINI_MAX_PER_DAY}")
@@ -3629,7 +3716,7 @@ def main():
     print(f"🔎 Total raw today entries across NSE/BSE/SEBI/RBI/PIB: {len(raw_entries)}")
 
     # 2. Filter strictly to High-Impact News + Large/Mid/Small Cap (>= ₹500 Cr)
-    new_items = filter_and_select_new_items(raw_entries, conn, daily_state["items"])
+    new_items = filter_and_select_new_items(raw_entries, conn, daily_state["items"], recent_posts=recent_posts)
     if new_items:
         print(f"✅ Added {len(new_items)} new verified updates (SEBI/RBI/PIB protected at TOP):")
         for ni in new_items:
