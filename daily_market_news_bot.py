@@ -62,8 +62,8 @@ MAX_STANDALONE_POSTS_PER_DAY = int(os.environ.get("MAX_STANDALONE_POSTS_PER_DAY"
 MAX_STANDALONE_POSTS_PER_RUN = int(os.environ.get("MAX_STANDALONE_POSTS_PER_RUN", "1"))
 STANDALONE_LARGE_CAP_MIN_CR = float(os.environ.get("STANDALONE_LARGE_CAP_MIN_CR", "25000.0"))
 STANDALONE_MIN_DEAL_CR = float(os.environ.get("STANDALONE_MIN_DEAL_CR", "500.0"))
-DAILY_LAYOUT_VERSION = 13      # Clean full-detail newspaper layout (zero PDF links + cross-bot dedup)
-STANDALONE_LAYOUT_VERSION = 13 # Full-detail newspaper standalone layout (zero PDF links + cross-bot dedup)
+DAILY_LAYOUT_VERSION = 14      # Full-detail newspaper layout + official BSE/NSE/SEBI PDF/XML file links
+STANDALONE_LAYOUT_VERSION = 14 # Full-detail standalone layout + official BSE/NSE/SEBI PDF/XML file links
 MIN_STANDALONE_SOURCE_CHARS = int(os.environ.get("MIN_STANDALONE_SOURCE_CHARS", "220"))
 FORCE_REFRESH = os.environ.get("FORCE_REFRESH", "false").lower() == "true"
 FORCE_NEW_SLUG = os.environ.get("FORCE_NEW_SLUG", "false").lower() == "true"
@@ -1635,8 +1635,21 @@ def fetch_single_rss_feed(feed_cfg: dict) -> list[dict]:
             link = _xml_child_text(node, {"link"}).strip()
             if not link:
                 for ch in list(node):
-                    if ch.tag.rsplit("}", 1)[-1].lower() == "link" and ch.attrib.get("href"):
+                    tag_l = ch.tag.rsplit("}", 1)[-1].lower()
+                    if tag_l == "link" and ch.attrib.get("href"):
                         link = ch.attrib["href"].strip()
+                        break
+                    if tag_l == "enclosure" and ch.attrib.get("url"):
+                        link = ch.attrib["url"].strip()
+                        break
+            if not link:
+                for alt_tag in ("attachment", "attachmentname", "pdfurl", "xmlurl", "guid"):
+                    cand_l = _xml_child_text(node, {alt_tag}).strip()
+                    if cand_l.startswith("http"):
+                        link = cand_l
+                        break
+                    if alt_tag in ("attachment", "attachmentname") and cand_l and "bseindia.com" in url.lower():
+                        link = f"https://www.bseindia.com/xml-data/corpfiling/AttachLive/{cand_l.lstrip('/')}"
                         break
             pub_raw = _xml_child_text(node, {"pubdate", "published", "updated", "date"})
             dt = parse_rss_datetime(pub_raw)
@@ -1692,6 +1705,8 @@ def fetch_bse_api_today_backup() -> list[dict]:
                 more = str(row.get("MORE") or "").strip()
                 subcat = str(row.get("SUBCATNAME") or "").strip()
                 attach = str(row.get("ATTACHMENTNAME") or "").strip()
+                xml_name = str(row.get("XML_NAME") or row.get("XBRL_URL") or "").strip()
+                ns_url = str(row.get("NSURL") or "").strip()
                 scrip = str(row.get("SCRIP_CD") or "").strip()
                 if not comp or not subj:
                     continue
@@ -1699,7 +1714,14 @@ def fetch_bse_api_today_backup() -> list[dict]:
                 row_dt = parse_rss_datetime(dt_raw) if dt_raw else None
                 if row_dt is not None and row_dt.date() != get_ist_now().date():
                     continue
-                link = f"https://www.bseindia.com/xml-data/corpfiling/AttachLive/{attach}" if attach else ""
+                if attach:
+                    link = attach if attach.startswith("http") else f"https://www.bseindia.com/xml-data/corpfiling/AttachLive/{attach.lstrip('/')}"
+                elif xml_name:
+                    link = xml_name if xml_name.startswith("http") else f"https://www.bseindia.com/xml-data/corpfiling/AttachLive/{xml_name.lstrip('/')}"
+                elif ns_url.startswith("http"):
+                    link = ns_url
+                else:
+                    link = ""
                 items.append({
                     "feed_name": "BSE Announcements",
                     "scope": "stock",
@@ -2994,6 +3016,55 @@ def build_mm_translator_css_and_bar(
 
 
 
+def _detect_official_file_tag(url: str) -> str:
+    """Detects official filing attachment type (PDF, XML, XBRL, ZIP, etc.) from URL."""
+    s = str(url or "").strip()
+    if not s:
+        return ""
+    try:
+        parsed = urllib.parse.urlparse(s)
+        path_low = parsed.path.lower()
+        qs_low = parsed.query.lower()
+        for ext, tag in (
+            (".pdf", "PDF"),
+            (".xml", "XML"),
+            (".xbrl", "XBRL"),
+            (".zip", "ZIP"),
+            (".xlsx", "Excel"),
+            (".xls", "Excel"),
+            (".docx", "DOC"),
+            (".doc", "DOC"),
+            (".csv", "CSV"),
+        ):
+            if path_low.endswith(ext) or ext in qs_low:
+                return tag
+    except Exception:
+        pass
+    return ""
+
+
+def build_official_file_link_html(url: str, label_text: str, standalone: bool = False) -> str:
+    """Builds a clean clickable link for official BSE/NSE/SEBI/RBI/PIB files (PDF, XML, XBRL, etc.)."""
+    u = str(url or "").strip()
+    if not u.startswith(("http://", "https://")):
+        return ""
+    ext_tag = _detect_official_file_tag(u)
+    disp_label = f"{label_text} ({ext_tag})" if ext_tag else label_text
+    esc_u = html.escape(u, quote=True)
+    esc_lbl = html.escape(disp_label)
+    if standalone:
+        return (
+            f' &nbsp;|&nbsp; <a href="{esc_u}" target="_blank" rel="noopener noreferrer nofollow" '
+            f'style="color:#b91c1c; font-weight:700; text-decoration:none; white-space:nowrap;">'
+            f'&#128196; {esc_lbl} &rarr;</a>'
+        )
+    return (
+        f' &nbsp;&bull;&nbsp; <a href="{esc_u}" target="_blank" rel="noopener noreferrer nofollow" '
+        f'style="color:#b91c1c; font-weight:700; text-decoration:none; white-space:nowrap;">'
+        f'&#128196; {esc_lbl} &rarr;</a>'
+    )
+
+
 def build_daily_news_html(
     lang_code: str,
     draft: dict,
@@ -3166,8 +3237,8 @@ def build_daily_news_html(
             if it.get("time_ist"):
                 meta_bits.append(it["time_ist"])
             meta_line_html = " &nbsp;&bull;&nbsp; ".join(html.escape(m) for m in meta_bits if m)
-            # Clean newspaper style — ZERO clickable PDF / raw filing links in article body
-            link_inline = ""
+            # Restore official BSE/NSE/SEBI/RBI/PIB file link (PDF, XML, XBRL, or official notice)
+            link_inline = build_official_file_link_html(it.get("link", ""), ui["lbl_link"], standalone=False)
             raw_kps = clean_and_filter_key_points(b.get("key_points"), lang_code, it)
             kp_html = ""
             if raw_kps:
@@ -3843,10 +3914,11 @@ def build_standalone_article_html(
     <ul style="margin:0; padding-left:20px; font-size:14.8px; color:#1e293b; line-height:1.75;">{imp_li}</ul>
   </div>"""
 
-    # Clean newspaper-style plain-text source credit (ZERO clickable PDF / filing links!)
+    # Official source credit + direct file link (PDF, XML, XBRL, or official release)
+    sa_file_link_html = build_official_file_link_html(item.get("link", ""), ui["lbl_link"], standalone=True)
     filing_btn_html = f"""
   <p style="font-size:13.5px; color:#475569; margin:18px 0 22px 0; padding:11px 14px; background:#f8fafc; border-radius:8px; border:1px solid #e2e8f0;" class="mm-kp-box">
-    <strong>{html.escape(ui['lbl_source'])}:</strong> {source_footer_line}
+    <strong>{html.escape(ui['lbl_source'])}:</strong> {source_footer_line}{sa_file_link_html}
   </p>"""
 
     faq_cards_list = []
@@ -4204,12 +4276,12 @@ def main():
         or not all(lc in (daily_state.get("published_langs") or []) for lc in ACTIVE_LANGS)
     )
     if not needs_publish:
-        print(f"\n✅ Today's Daily Market News post ({len(all_items)} updates | /{old_slug_today}) is already up-to-date in all 5 languages.")
+        print(f"\n✅ Today's Daily Market News post ({len(all_items)} updates | /{old_slug_today}) is already up-to-date in all {len(ACTIVE_LANGS)} languages.")
         publish_standalone_breaking_posts(all_items, conn, now_ist, today_str, date_display, old_slug_today or det_slug_now, recent_posts)
         return
 
     if not GEMINI_LIMITER.can_call(len(ACTIVE_LANGS)):
-        print("🛑 Insufficient Gemini quota remaining today to update all 5 languages.")
+        print(f"🛑 Insufficient Gemini quota remaining today to update all {len(ACTIVE_LANGS)} languages.")
         return
 
     trending_kws = fetch_live_trending_keywords(all_items)
@@ -4309,7 +4381,7 @@ def main():
     daily_state["thumb_url"] = pub_res.get("thumbnail") or daily_state.get("thumb_url", "")
     save_daily_state(daily_state)
 
-    print(f"\n🎉 Published SINGLE All-in-One Market News Post ({len(all_items)} updates) in ALL 5 LANGUAGES:")
+    print(f"\n🎉 Published SINGLE All-in-One Market News Post ({len(all_items)} updates) in ALL {len(ACTIVE_LANGS)} LANGUAGES:")
     for lc, u in (pub_res.get("urls") or {"en": pub_res.get("url")}).items():
         print(f"   🔗 [{lc.upper()}] {u}")
 
