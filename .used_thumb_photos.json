@@ -8,7 +8,8 @@
     "cf_ai:flux-1-schnell:598e8925",
     "cf_ai:flux-1-schnell:bf822c68",
     "cf_ai:flux-1-schnell:f647ed64",
-    "cf_ai:flux-1-schnell:7c07514c"
+    "cf_ai:flux-1-schnell:7c07514c",
+    "cf_ai:flux-1-schnell:48d6ac76"
   ],
   "used_queries": [
     "share_news:negative:v0",
@@ -23,6 +24,7 @@
     "share_news:positive:v0",
     "share_news:positive:v0",
     "share_news:negative:v1",
+    "share_news:positive:v0",
     "share_news:positive:v0"
   ],
   "used_scenes": [
@@ -38,7 +40,8 @@
     "share_news:positive:v0",
     "share_news:positive:v0",
     "share_news:negative:v1",
+    "share_news:positive:v0",
     "share_news:positive:v0"
   ],
-  "updated_at": "2026-12-29T15:21:04+05:30"
+  "updated_at": "2026-12-29T17:54:30+05:30"
 }

@@ -1,12 +1,61 @@
 {
   "date": "2026-12-29",
-  "slug": "kama-holdings-buyback-gland-pharma-investment-29-dec-2026",
+  "slug": "nse-sme-ipo-rules-29-dec-2026",
   "prev_slugs": [
     "today-stock-market-news-29-dec-2026",
     "kama-holdings-buyback-dcm-shriram-jsw-steel-29-dec-2026",
-    "kama-holdings-buyback-offer-dcm-shriram-jsw-steel-29-dec-2026"
+    "kama-holdings-buyback-offer-dcm-shriram-jsw-steel-29-dec-2026",
+    "kama-holdings-buyback-gland-pharma-investment-29-dec-2026"
   ],
   "items": [
+    {
+      "id": "mkt_8fefa2fbf7",
+      "entity": "NSE Exchange",
+      "category": "IPO & New Listing",
+      "sentiment": "positive",
+      "cap_label": "Regulatory",
+      "market_cap_cr": 0.0,
+      "source": "NSE Circulars",
+      "raw_title": "Trade for Trade - Eco Fuel Systems (India) Limited (SME IPO)",
+      "raw_summary": "Trade for Trade - Eco Fuel Systems (India) Limited (SME IPO) | Filing points: National Stock Exchange of India Circular Department: LISTING Download Ref No: NSE/CML/78229 Date: December 29, 2026 Circular Ref. No: 2401/2026 To All Members, Sub: Trade for Trade - Eco Fuel Systems (India) Limited (SME IPO) Further to Exchange Circular no. NSE/CML/78236 dated December 28, 2026 and pursuant to SEBI guidelines vide circular reference no. CIR/MRD/DP/02/2012 dated January 20, 2012 following securities shall be transferred from trade for trade segment (series: ST) to rolling segment (Series: SM) with effect from January 12, 2027. Symbol Name of the Company ECOFUEL Eco Fuel Systems (India) Limited For and on behalf of Aarti Parmar Manager",
+      "link": "https://nsearchives.nseindia.com/content/circulars/CML78229.pdf",
+      "time_ist": "12:00 AM IST",
+      "event_ts": 1798482600.0,
+      "added_ts": 1798546894.9386463,
+      "priority": 130
+    },
+    {
+      "id": "mkt_af46255c85",
+      "entity": "NSE Exchange",
+      "category": "Regulator / Exchange Notice",
+      "sentiment": "positive",
+      "cap_label": "Regulatory",
+      "market_cap_cr": 0.0,
+      "source": "NSE Circulars",
+      "raw_title": "Revised Settlement Calendar for Takeover Offer under Tender Offer scheme of Tribhovandas Bhimji Zaveri Limited",
+      "raw_summary": "Revised Settlement Calendar for Takeover Offer under Tender Offer scheme of Tribhovandas Bhimji Zaveri Limited | Filing points: NSE Clearing Limited Non-Confidential Circular Department: CAPITAL MARKET SEGMENT Download Ref No: NCL/CMPT/78260 Date: DEC 29,2026 Circular Ref. No: 0467/2026 All Members/Custodians/PCMs, Sub: Revised Settlement Calendar for Takeover Offer under Tender Offer scheme of Tribhovandas Bhimji Zaveri Limited. With reference to circular NCL/CMPT/73996 dated April 30,2026, and circular no. NCL / CMPT / 77905 dated Dec 10, 2026, regarding “Settlement Calendar for Takeover Offer under Tender Offer scheme of Tribhovandas Bhimji Zaveri Limited”. Members are requested to note the Settlement Calendar for the above offer: * In case of delay in receipt of Acceptance details from RTA or delay in funds pay-in by buying trading member, Clearing Corporation may notify revised settlement schedule. Instructions: 1. Demat shares will be tendered only by placing Early Pay-in of Shares, through the early pay-in mechanism of the depositories for Market Type Buyback. 2. On the trade end date, Early pay-in of shares shall be made well in advance for order acceptance up to 03:30 p.m. 3. Securities and Funds pay-out shall be made post receipt of pay-in of funds on Settlement Day. 4. Tender Offer Acceptance Report will be provided to members detailing out the orders that are accepted, partially accepted and rejected. Reason codes for Rejection / Partial Allocation will also be provided in the report. The list of rejection reasons is provided in Annexure I. 5. The applicable Securities Transaction Tax (STT) shall be collected on respective settlement day. Settlement Type Settlement No. Trade Start date Trade End date Obligation Download* Settlement Date* X 2026149 11-DEC-2026 24-DEC-2026 04-JAN -2027 05-JAN-2027 NSE Clearing Limited Non-Confidential For all other details, members are requested to refer to the scheme document as referred above in the first paragraph. For any further clarifications and queries kindly contact the help desk team. For and on behalf of NSE Clearing Limited Supriya Salian Associate Vice President Telephone No Email id Toll Free no: 1800 266 00 50(Option 2) ncl_tenderoffer@nseclearing.co.in NSE Clearing Limited Non-Confidential Annexure I List of rejection code for partial or non-acceptance of orders in Tender Offer NSCCL CODE REASON APPLICABILITY 01 JOINT HOLDER NOT SIGNED ON TRANSFER DEED ALL OFFERs 02 OTHER COMPANY CERTIFICATE ALL OFFERs 03 SIGNATURE DIFFER SOLE / FIRST HOLDER ALL OFFERs 04 SIGNATURE DIFFER JOINT HOLDER /S ALL OFFERs 05 TRANSMISSION NOT COMPLETED ALL OFFERs 06 TRANSFER DEED NOT RECEIVED ALL OFFERs 07 INVALID TRANSFER DEED ALL OFFERs 08 MARKET PURCHASE WITHOUTVALID BROKER NOTE ALL OFFERs 09 ORIGINAL SHARE CERTIFICATE NOT RECEIVED ALL OFFERs 10 DEATH CERTIFICATE NOT RECEIVED ALL OFFERs 11 DEATH CERTIFICATE NOT ATTESTED ALL OFFERs 12 POA NOT REGISTERED WITH REGISTRAR ALL OFFERs 13 STOP TRANSFER ALL OFFERs 14 OLD SHARE CERTIFICATE ALL OFFERs 15 ALLOTMENT ON PROPORTIONATE BASIS ALL OFFERs EXCEPT DELISTING 16 SHARES NOT ELIGIBLE AS ON RECORD DATE BUY BACK OFFER 17 DEMAT A/C & NAME MISMATCH BUY BACK OFFER 18 EXCESS SHARES TENDER THAN ELIGIBILITY BUY BACK OFFER 19 BIDDED ABOVE EXIT PRICE DELISTING OFFER 20 DUPLICATE BID ALL OFFERs NSE Clearing Limited Non-Confidential 21 BIDDED QUANTITY MORE THAN PHYSICAL QUANTITY RECEIVED ALL OFFERs 22 PHYSICAL SHARES BIDDED BUT CERTIFICATE NOT RECEIVED ALL OFFERs 23 PHYSICAL SHARES RECEIVED AFTER CLOSE OF BID WINDOW ALL OFFERs 24 FORM NOT RECEIVED ALL OFFERs 25 PAN MISMATCH ALL OFFERs 26 MISCELLANEOUS ALL OFFERs",
+      "link": "https://nsearchives.nseindia.com/content/circulars/CMPT78260.pdf",
+      "time_ist": "12:00 AM IST",
+      "event_ts": 1798482600.0,
+      "added_ts": 1798546894.1968381,
+      "priority": 125
+    },
+    {
+      "id": "mkt_b214e24aa0",
+      "entity": "NSE Exchange",
+      "category": "IPO & New Listing",
+      "sentiment": "positive",
+      "cap_label": "Regulatory",
+      "market_cap_cr": 0.0,
+      "source": "NSE Circulars",
+      "raw_title": "Listing of Equity Shares of Krishna Buildspace Limited (IPO)",
+      "raw_summary": "Listing of Equity Shares of Krishna Buildspace Limited (IPO) | Filing points: National Stock Exchange of India Circular Department: LISTING Download Ref No: NSE/CML/78258 Date: December 29, 2026 Circular Ref. No: 2404/2026 To All Members, Sub: Listing of Equity Shares of Krishna Buildspace Limited (IPO) Members of the Exchange are hereby informed about the forthcoming listing of security on the Exchange as follows: Name of the company Symbol ISIN Krishna Buildspace Limited KBUILD INE1L6W01015 The date of listing of the security shall be informed through a separate circular. For and on behalf of Bansary Sheth Manager",
+      "link": "https://nsearchives.nseindia.com/content/circulars/CML78258.pdf",
+      "time_ist": "12:00 AM IST",
+      "event_ts": 1798482600.0,
+      "added_ts": 1798546894.5722265,
+      "priority": 125
+    },
     {
       "id": "mkt_a7d82ed17f",
       "entity": "Kama Holdings Ltd",
@@ -104,6 +153,54 @@
       "priority": 100
     },
     {
+      "id": "mkt_e112f6fde9",
+      "entity": "Anand Rathi Wealth Ltd",
+      "category": "Result Date / Board Meeting",
+      "sentiment": "positive",
+      "cap_label": "Large Cap",
+      "market_cap_cr": 41261.0,
+      "source": "NSE Announcements",
+      "raw_title": "Anand Rathi Wealth Limited",
+      "raw_summary": "ANAND RATHI WEALTH LIMITED has informed the Exchange about Board Meeting to be held on 07-Jan-2027 to inter-alia consider and approve the Unaudited Financial results of the Company for the Quarterly ended December 2026 . |SUBJECT: Board Meeting Intimation | Filing points: 543415 2026-12-29 543415 2026-12-29 2026-12-29 xbrli:pure ANANDRATHI ANAND RATHI WEALTH LIMITED false INE463V01026 Board Meeting New 2027-01-07 true 2027-01-01 09-01-2027 2026-12-29 Financial results Unaudited Standalone And Consolidated Quarterly December 2026 | Filing points: 543415 2026-12-29 543415 2026-12-29 2026-12-29 xbrli:pure ANANDRATHI ANAND RATHI WEALTH LIMITED false INE463V01026 Board Meeting New 2027-01-07 true 2027-01-01 09-01-2027 2026-12-29 Financial results Unaudited Standalone And Consolidated Quarterly December 2026",
+      "link": "https://nsearchives.nseindia.in/corporate/xbrl/PRIOR_INTIMATION_19810_WebXMLFile_20261229_174327836.xml",
+      "time_ist": "05:43 PM IST",
+      "event_ts": 1798546408.0,
+      "added_ts": 1798546888.3187454,
+      "priority": 100
+    },
+    {
+      "id": "mkt_590fd89e6d",
+      "entity": "Gillette India Ltd",
+      "category": "Result Date / Board Meeting",
+      "sentiment": "positive",
+      "cap_label": "Large Cap",
+      "market_cap_cr": 23963.0,
+      "source": "BSE Announcements",
+      "raw_title": "Gillette India Ltd - Gillette India Ltd - 507815 - Board Meeting Intimation for Consideration And Approval Of Unaudited Financial Results For The Quarter Ended December 31, 2026",
+      "raw_summary": "Board Meeting | Gillette India Ltdhas informed BSE that the meeting of the Board of Directors of the Company is scheduled on 29/01/2027 ,inter alia, to consider and approve Unaudited Financial Results for the quarter ended December 31, 2026 | Filing points: Gillette India Limited Regd Office P&G Plaza, Cardinal Gracias Road, Chakala, Andheri (E), Mumbai 400 099 Business Use Date: December 29, 2026 To, The Corporate Relations Department The Listing Department The BSE Limited The Department of Corporate Services Ref:- Scrip Code:- 507815 Ref:- NSE Symbol:- GILLETTE Sub: Intimation of Board Meeting Notice under Regulation 29 of the Securities Exchange Board of India (Listing Obligation and Disclosure Requirements) Regulations, 2015 We would like to inform you that a meeting of the Board of Directors of the Company is scheduled to be held on Friday, January 29, 2027, inter alia, to consider and approve the Unaudited Financial Results for the Quarter ended December 31, 2026. Kindly take the same on record. Thanking you, Yours faithfully, For Gillette India Limited Shivani Sharma Company Secretary & Compliance Officer Membership No. ACS 70715",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/bac78a81-d8dc-43e1-810d-cb8328fe17bc.pdf",
+      "time_ist": "05:44 PM IST",
+      "event_ts": 1798546471.64,
+      "added_ts": 1798546886.299104,
+      "priority": 100
+    },
+    {
+      "id": "mkt_7083e6e8fe",
+      "entity": "Foseco India Ltd",
+      "category": "M&A / New Launch",
+      "sentiment": "positive",
+      "cap_label": "Small Cap",
+      "market_cap_cr": 4528.0,
+      "source": "BSE Announcements",
+      "raw_title": "Foseco India Ltd - Foseco India Ltd - 500150 - Announcement under Regulation 30 (LODR)-Updates on Acquisition",
+      "raw_summary": "Acquisition | Foseco India Ltd - 500150 - Announcement under Regulation 30 (LODR)-Updates on Acquisition | Filing points: December 29, 2026 BSE Limited Listing Department, Phiroze Jeejabhoy Towers, Mumbai – 400 001 Listing Department, Plot No. C/1, G Block, Bandra (East), Mumbai – 400 051 Scrip Code: 500150 NSE Symbol: FOSECOIND Sub: Disclosure under Regulation 30 of SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015, as amended from time to time (“SEBI Listing Regulations”) – Update on extension of Long Stop Date under the Business Transfer Agreement We refer to our disclosure under Regulation 30 of the SEBI Listing Regulations, made vide our letter dated August 13, 2026, informing the BSE Limited and the agreement dated August 13, 2026 by Foseco India Limited (“Company”) with Vesuvius India Limited (“VIL”) (the “Business Transfer Agreement”) for the acquisition by the Company of VIL’s business undertaking situated at 212/B, G.I.D.C. Estate, Mehsana, Gujarat – 384 002, comprising a manufacturing facility primarily engaged in the manufacture of crucibles, stoppers and sleeves for the non-ferrous industrial sector (“Mehsana Facility”), as a going concern by way of a slump sale. Our letter also stated that the indicative time period for completion of the acquisition of the Mehsana Facility from VIL would be 31 December 2026. In this regard, we would like to inform you that in view of the substantial progress made by the Company and VIL (“Parties”) in connection with the matters contemplated under the Business Transfer Agreement, the Parties have mutually agreed to extend the Long Stop Date under the Business Transfer Agreement to 30 June 2027, and accordingly, the closing formalities are now expected to be completed by 30 June 2027. Other than as set out in this intimation, there are no other changes to the details in respect of the Business Transfer Agreement previously submitted by us on 13 August 2026 pursuant to Regulation 30 of the SEBI Listing Regulations read with the SEBI Master Circular bearing reference number SEBI/ HO/49/14/14(7)2025-CFD-POD2/I/3762/2026 issued on 11 July 2023 (last updated on 30 January 2026). The Parties have agreed on the extension of the Long Stop Date on December 29, 2026 at 1638 hours (IST). This is for your information and record. Thanking you, For FOSECO INDIA LIMITED Mahendra Kumar Dutia Controller of Accounts and Company Secretary",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/eff567fe-227a-494f-a8ab-8055dfc3f4f5.pdf",
+      "time_ist": "05:25 PM IST",
+      "event_ts": 1798545345.407,
+      "added_ts": 1798546891.9579191,
+      "priority": 98
+    },
+    {
       "id": "mkt_0c5054a8d8",
       "entity": "Hero Motors Ltd",
       "category": "M&A / New Launch",
@@ -191,9 +288,9 @@
     "ta",
     "te"
   ],
-  "last_published_count": 11,
-  "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/kama-holdings-buyback-gland-pharma-investment-29-dec-2026.jpg",
-  "last_lead_id": "mkt_a7d82ed17f",
-  "last_published_hash": "8939cca90bd1e02985ee3b8eb1b5c27e",
+  "last_published_count": 17,
+  "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/nse-sme-ipo-rules-29-dec-2026.jpg",
+  "last_lead_id": "mkt_8fefa2fbf7",
+  "last_published_hash": "40aff7a68b28a854b2546d909c3ff08a",
   "layout_ver": 12
 }
