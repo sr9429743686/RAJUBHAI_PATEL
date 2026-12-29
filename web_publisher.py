@@ -32,7 +32,7 @@ WHATSAPP_CHANNEL_URL = os.getenv(
     "WHATSAPP_CHANNEL_URL",
     "https://whatsapp.com/channel/0029VbDO2ieL2ATpYUYuPN2T",
 ).strip('"\' ')
-LANG_ORDER = ("en", "gu", "hi", "ta", "te")
+LANG_ORDER = ("en", "hi", "gu", "ta", "te")
 
 DANGLING_META_ENDINGS = {
     "for", "of", "the", "a", "an", "to", "in", "on", "at", "by", "from", "with",
@@ -764,6 +764,7 @@ class WebPublisher:
     ) -> str:
         lc = lang_code if lang_code in LANG_META else "en"
         lm = LANG_META[lc]
+        lc_src = "hi" if lc == "hi" else "en"
         safe_title = html.escape(title, quote=True)
         raw_desc = (description or self._plain_text_from_html(body_html)).strip()
         safe_desc = html.escape(self.truncate_text(raw_desc, max_len=155, lang_code=lc), quote=True)
@@ -822,7 +823,10 @@ class WebPublisher:
                 if code != lc:
                     alt_loc_lines.append(f'  <meta property="og:locale:alternate" content="{LANG_META[code]["og_locale"]}" />')
                 active_cls = " active" if code == lc else ""
-                lang_top_links.append(f'<a class="lang-btn{active_cls}" href="{esc_u}" hreflang="{LANG_META[code]["hreflang"]}">{lang_short_labels[code]}</a>')
+                if code == lc:
+                    lang_top_links.append(f'<a class="lang-btn{active_cls}" href="{esc_u}" hreflang="{LANG_META[code]["hreflang"]}" onclick="if(window.mmResetOriginalLang){{event.preventDefault();mmResetOriginalLang();}}">{lang_short_labels[code]}</a>')
+                else:
+                    lang_top_links.append(f'<a class="lang-btn{active_cls}" href="{esc_u}" hreflang="{LANG_META[code]["hreflang"]}" onclick="if(window.mmClearGtCookie){{mmClearGtCookie();}}">{lang_short_labels[code]}</a>')
             default_u = hreflang_urls.get("en") or canonical_url
             if default_u:
                 hl_lines.append(f'  <link rel="alternate" hreflang="x-default" href="{html.escape(default_u, quote=True)}" />')
@@ -831,7 +835,45 @@ class WebPublisher:
             if alt_loc_lines:
                 og_alt_locales = "\n" + "\n".join(alt_loc_lines)
 
-        ed_langs_html = "".join(lang_top_links) if lang_top_links else f'<span class="lang-btn active">{lang_short_labels.get(lc, "EN")}</span>'
+        top_gt_opts = (
+            '<option value="">🌐 Translate ▾</option>'
+            '<option value="gu">ગુજરાતી (Gujarati)</option>'
+            '<option value="mr">मराठी (Marathi)</option>'
+            '<option value="bn">বাংলা (Bengali)</option>'
+            '<option value="ta">தமிழ் (Tamil)</option>'
+            '<option value="te">తెలుగు (Telugu)</option>'
+            '<option value="kn">ಕನ್ನಡ (Kannada)</option>'
+            '<option value="ml">മലയാളം (Malayalam)</option>'
+            '<option value="ur">اردو (Urdu)</option>'
+            '<option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>'
+            '<option value="or">ଓଡ଼ିଆ (Odia)</option>'
+            '<option value="as">অসমীয়া (Assamese)</option>'
+            '<option value="ne">नेपाली (Nepali)</option>'
+            '<option value="gom">कोंकणी (Konkani)</option>'
+            '<option value="mai">मैथिली (Maithili)</option>'
+            '<option value="doi">डोगरी (Dogri)</option>'
+            '<option value="sa">संस्कृतम् (Sanskrit)</option>'
+            '<option value="sd">सिंधी (Sindhi)</option>'
+            '<option value="bho">भोजपुरी (Bhojpuri)</option>'
+            '<option value="mni-Mtei">Manipuri</option>'
+            '<option value="lus">Mizo</option>'
+            '<option value="ar">العربية (Arabic)</option>'
+            '<option value="es">Español</option>'
+            '<option value="fr">Français</option>'
+            '<option value="de">Deutsch</option>'
+            '<option value="ja">日本語</option>'
+            '<option value="zh-CN">中文</option>'
+            '<option value="ko">한국어</option>'
+            '<option value="ru">Русский</option>'
+            '<option value="pt">Português</option>'
+            '<option value="id">Bahasa Indonesia</option>'
+            '<option value="tr">Türkçe</option>'
+            '<option value="th">ไทย</option>'
+            '<option value="vi">Tiếng Việt</option>'
+            '<option value="sw">Kiswahili</option>'
+        )
+        top_gt_select = '<select id="mm-top-gt-select" class="lang-gt-mini notranslate" translate="no" aria-label="Translate Article" onchange="if(this.value&&window.mmTranslateTo){mmTranslateTo(this.value);}">' + top_gt_opts + '</select>'
+        ed_langs_html = ("".join(lang_top_links) if lang_top_links else f'<span class="lang-btn active">{lang_short_labels.get(lc, "EN")}</span>') + top_gt_select
 
         preload_thumb_tag = ""
         if safe_thumb:
@@ -987,6 +1029,12 @@ class WebPublisher:
     .ed-langs {{ display: flex; align-items: center; gap: 4px; }}
     .lang-btn {{ background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 3px; text-decoration: none; }}
     .lang-btn.active {{ background: var(--ink); color: var(--paper); font-weight: 700; }}
+    .lang-gt-mini {{ background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; padding: 2px 6px; font-size: 11.5px; font-weight: 700; font-family: inherit; cursor: pointer; max-width: 125px; }}
+    .goog-te-banner-frame, iframe.goog-te-banner-frame, .VIpgJd-ZVi9od-ORHb-OEVmcd, .skiptranslate > iframe {{ display:none !important; visibility:hidden !important; height:0 !important; }}
+    body {{ top:0 !important; position:static !important; }}
+    #goog-gt-tt, .goog-te-balloon-frame, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf {{ display:none !important; }}
+    .goog-text-highlight {{ background:transparent !important; box-shadow:none !important; }}
+    span.notranslate {{ unicode-bidi:isolate; }}
 
     /* 2. Crisp Single-Row Newspaper Masthead */
     .masthead {{ background: var(--paper); border-bottom: 2px solid var(--rule-strong); position: sticky; top: 0; z-index: 90; }}
@@ -1105,7 +1153,7 @@ class WebPublisher:
   <script>if (localStorage.getItem("mm_dark") === "1") {{ document.body.classList.add("dark-mode"); }}</script>
   <!-- Slide-out Navigation Drawer -->
   <div class="drawer-backdrop" id="drawer-backdrop"></div>
-  <aside class="side-drawer" id="side-drawer" aria-label="All Sections">
+  <aside class="side-drawer notranslate" translate="no" id="side-drawer" aria-label="All Sections">
     <div class="drawer-hdr">
       <strong style="font-family:var(--serif);font-size:18px;">Market Munafa</strong>
       <button class="icon-btn" id="drawer-close" type="button" aria-label="Close Menu">&times;</button>
@@ -1142,7 +1190,7 @@ class WebPublisher:
   </aside>
 
   <!-- 1. Edition & Language Utility Bar -->
-  <div class="edition-bar">
+  <div class="edition-bar notranslate" translate="no">
     <div class="edition-in">
       <div class="ed-left">
         <span id="mkt-dot" class="dot-live"></span>
@@ -1155,7 +1203,7 @@ class WebPublisher:
   </div>
 
   <!-- 2. Crisp Newspaper Masthead -->
-  <header class="masthead">
+  <header class="masthead notranslate" translate="no">
     <div class="mast-in">
       <button class="icon-btn" id="menu-open-btn" type="button" aria-label="Open Menu">&#9776;</button>
       <a class="mast-brand" href="{self.site_base_url}/">
@@ -1170,7 +1218,7 @@ class WebPublisher:
   </header>
 
   <!-- 3. Clean Horizontal Section Tabs -->
-  <nav class="section-strip" aria-label="News Sections">
+  <nav class="section-strip notranslate" translate="no" aria-label="News Sections">
     <div class="sec-nav-in">
       <a href="{self.site_base_url}/">Top News</a>
       <a href="{self.site_base_url}/?cat=MARKET%20NEWS" rel="nofollow">Market News</a>
@@ -1192,23 +1240,23 @@ class WebPublisher:
   </nav>
 
   <!-- 4. Sleek Live NSE/BSE Indices Bar -->
-  <div class="ticker-bar" id="mm-live-strip" style="display:none;">
+  <div class="ticker-bar notranslate" translate="no" id="mm-live-strip" style="display:none;">
     <div class="ticker-in" id="mm-live-indices"></div>
   </div>
 
   <!-- 5. Clean Newspaper Article Canvas -->
   <main class="article-wrap">
-    <div class="breadcrumb">
+    <div class="breadcrumb notranslate" translate="no">
       <a href="{self.site_base_url}/">Home</a> &rsaquo; <a href="{cat_href}" rel="nofollow">{primary_cat}</a>
     </div>
     <div class="kicker-row">
       <a class="kicker" href="{cat_href}" rel="nofollow">{primary_cat}</a>
-      <span class="verified-tag">&#10003; {html.escape(lm['verified_badge'])}</span>
+      <span class="verified-tag notranslate" translate="no">&#10003; {html.escape(lm['verified_badge'])}</span>
     </div>
     <h1 class="article-h1">{safe_title}</h1>
     <div class="byline-bar">
       <div>{lm['pub_label']}: <time datetime="{pub_date}">{pub_display}</time> &nbsp;&bull;&nbsp; {lm['by_label']} <a class="author" href="{url_about}">{safe_author}</a></div>
-      <a class="share-wa" href="{wa_share_href}" target="_blank" rel="noopener noreferrer">{html.escape(lm['share_wa'])}</a>
+      <a class="share-wa notranslate" translate="no" href="{wa_share_href}" target="_blank" rel="noopener noreferrer">{html.escape(lm['share_wa'])}</a>
     </div>{thumb_block}
     <div class="content">
       {body_html}
@@ -1278,6 +1326,104 @@ class WebPublisher:
           document.getElementById("mm-live-strip").style.display = "block";
         }})
         .catch(function () {{}});
+      if (!window.__MM_GT_ENGINE_INIT__) {{
+        window.__MM_GT_ENGINE_INIT__ = true;
+        var SRC_LANG = "{lc_src}";
+        var INC_LANGS = "gu,mr,bn,ta,te,kn,ml,ur,pa,or,as,ne,gom,mai,doi,sa,sd,bho,mni-Mtei,lus,ar,es,fr,de,ja,zh-CN,ko,ru,pt,id,tr,th,vi,sw";
+        var protectedDone = false, gtLoaded = false, pendingTarget = "";
+        function protectNumbersAndCompanies() {{
+          if (protectedDone) return;
+          protectedDone = true;
+          var roots = [];
+          var art = document.querySelector(".content article, .content");
+          if (art) roots.push(art);
+          var h1 = document.querySelector("h1.article-h1, main h1");
+          if (h1) roots.push(h1);
+          var re = new RegExp("(\\b[A-Z][A-Za-z0-9&.\\-]*(?:\\s+[A-Z][A-Za-z0-9&.\\-]*){{0,4}}\\s+(?:Limited|Ltd\\.?|Private\\s+Limited|Pvt\\.?\\s*Ltd\\.?|Industries|Infra|Projects|Bank|Motors|Pharma|Power|Energy|Steel|Technologies|Solutions|Engineering|Holdings|Capital|Finance|Enterprises|Corp\\.?|Systems|Logistics|Chemicals|Realty|Securities|Buildcon|Defence)\\b|(?:₹|Rs\\.?|INR|USD|\\$|EUR|€)\\s*[+-]?\\d[\\d,]*(?:\\.\\d+)?(?:\\s*(?:Cr\\.?|Crores?|Lakhs?|Bn|Mn|K))?|\\b\\d{{1,2}}\\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\s+20\\d{{2}}\\b|[+-]?\\d[\\d,]*(?:\\.\\d+)?(?:\\s*(?:%|x\\b|bps\\b|Cr\\.?\\b))?|\\b(?:Market\\s+Munafa|Nifty\\s*50|Bank\\s+Nifty|NSE|BSE|SEBI|RBI|NPCI|UPI|IPO|SME|DRHP|RHP|GMP|QIB|NII|sNII|bNII|RII|HNI|FII|DII|MCap|CMP|P\\/E|PE|ROE|ROCE|EPS|NAV|EBITDA|PAT|NPA|MCLR|Repo|GDP|CPI|FOMC|Fed|PIB|GST|Sensex|Nasdaq|EPC|JV|LoA|PSU|FY\\d{{2,4}}|Q[1-4]|YoY|QoQ)\\b)", "g");
+          var skip = {{ SCRIPT:1, STYLE:1, SVG:1, SELECT:1, OPTION:1, NAV:1, CODE:1, PRE:1 }};
+          roots.forEach(function (root) {{
+            var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {{
+              acceptNode: function (n) {{
+                if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+                var p = n.parentElement;
+                while (p) {{
+                  if (skip[p.tagName] || (p.classList && p.classList.contains("notranslate")) || (p.getAttribute && p.getAttribute("translate") === "no")) return NodeFilter.FILTER_REJECT;
+                  p = p.parentElement;
+                }}
+                return NodeFilter.FILTER_ACCEPT;
+              }}
+            }});
+            var nodes = [], cur;
+            while ((cur = w.nextNode())) nodes.push(cur);
+            nodes.forEach(function (tn) {{
+              var txt = tn.nodeValue; re.lastIndex = 0;
+              if (!re.test(txt)) return;
+              re.lastIndex = 0;
+              var frag = document.createDocumentFragment(), last = 0, m;
+              while ((m = re.exec(txt)) !== null) {{
+                if (!m[0].length) {{ re.lastIndex++; continue; }}
+                if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+                var sp = document.createElement("span");
+                sp.className = "notranslate"; sp.setAttribute("translate", "no"); sp.textContent = m[0];
+                frag.appendChild(sp); last = re.lastIndex;
+              }}
+              if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+              if (tn.parentNode) tn.parentNode.replaceChild(frag, tn);
+            }});
+          }});
+        }}
+        function setCookieAll(v) {{
+          var exp = v ? "" : "; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+          document.cookie = "googtrans=" + v + exp + "; path=/";
+          var h = location.hostname || "";
+          if (h && h.indexOf(".") !== -1) {{
+            document.cookie = "googtrans=" + v + exp + "; path=/; domain=" + h;
+            var ps = h.split(".");
+            if (ps.length >= 2) document.cookie = "googtrans=" + v + exp + "; path=/; domain=." + ps.slice(-2).join(".");
+          }}
+        }}
+        function getGtLang() {{
+          var m = document.cookie.match(/(?:^|;\s*)googtrans=\/[^\/]+\/([^;\s]+)/);
+          return m ? decodeURIComponent(m[1]) : "";
+        }}
+        function applyCombo(t, tries) {{
+          var c = document.querySelector("#mm_gt_host select.goog-te-combo, select.goog-te-combo");
+          if (c) {{ c.value = t; c.dispatchEvent(new Event("change", {{ bubbles: true }})); return; }}
+          if (tries > 0) setTimeout(function () {{ applyCombo(t, tries - 1); }}, 250);
+        }}
+        window.mmGtInit = function () {{
+          if (window.google && google.translate && google.translate.TranslateElement) {{
+            var host = document.getElementById("mm_gt_host");
+            if (!host) {{
+              host = document.createElement("div"); host.id = "mm_gt_host"; host.className = "notranslate";
+              host.setAttribute("translate", "no"); host.style.cssText = "display:none !important;position:absolute;left:-9999px;";
+              document.body.appendChild(host);
+            }}
+            new google.translate.TranslateElement({{ pageLanguage: SRC_LANG, includedLanguages: INC_LANGS, autoDisplay: false }}, "mm_gt_host");
+            if (pendingTarget) {{ var t = pendingTarget; pendingTarget = ""; applyCombo(t, 28); }}
+          }}
+        }};
+        window.mmClearGtCookie = function () {{ setCookieAll(""); }};
+        window.mmResetOriginalLang = function () {{
+          setCookieAll("");
+          if (document.documentElement.classList.contains("translated-ltr") || document.documentElement.classList.contains("translated-rtl")) location.reload();
+        }};
+        window.mmTranslateTo = function (t) {{
+          if (!t || t === SRC_LANG) {{ window.mmResetOriginalLang(); return; }}
+          protectNumbersAndCompanies();
+          setCookieAll("/" + SRC_LANG + "/" + t);
+          var sel = document.getElementById("mm-top-gt-select");
+          if (sel) sel.value = t;
+          var c = document.querySelector("#mm_gt_host select.goog-te-combo, select.goog-te-combo");
+          if (c) applyCombo(t, 10);
+          else {{
+            pendingTarget = t;
+            if (!gtLoaded) {{ gtLoaded = true; var s = document.createElement("script"); s.src = "https://translate.google.com/translate_a/element.js?cb=mmGtInit"; s.async = true; document.head.appendChild(s); }}
+          }}
+        }};
+        var curGt = getGtLang();
+        if (curGt && curGt !== SRC_LANG) window.mmTranslateTo(curGt);
+      }}
     }})();
   </script>
 </body>
@@ -1706,7 +1852,7 @@ class WebPublisher:
 
     def upsert_order_tracker_entry(self, order_entry: dict, max_items: int = 1000) -> None:
         def _norm_comp(s: str) -> str:
-            s = re.sub(r"\b(limited|ltd|india|ind|private|pvt|corporation|corp|enterprises|industries)\b", "", str(s or "").lower())
+            s = re.sub(r"\b(limited|ltd|india|ind|private|pvt|corporation|corp)\b", "", str(s or "").lower())
             return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
         def _safe_round_val(val) -> int:
@@ -1715,62 +1861,29 @@ class WebPublisher:
             except Exception:
                 return 0
 
-        def _richness(item: dict) -> int:
-            sc = 0
-            if item.get("verified"):
-                sc += 5
-            if float(item.get("cmp") or 0) > 0:
-                sc += 3
-            if float(item.get("market_cap_cr") or 0) > 0:
-                sc += 3
-            if item.get("client_name") and item.get("client_name") != "-":
-                sc += 3
-            if item.get("execution_timeline") and item.get("execution_timeline") != "-":
-                sc += 2
-            if item.get("filing_url"):
-                sc += 2
-            if item.get("id"):
-                sc += 1
-            return sc
-
         def _do_update():
             existing = self._read_json_list(ORDERS_DATA_PATH)
             merged = []
-            seen_ids = set()
             seen_urls = set()
-            seen_filings = set()
             seen_fps = set()
             for raw in [order_entry] + existing:
                 if not isinstance(raw, dict) or not raw.get("company_name"):
                     continue
-                id_key = str(raw.get("id") or "").strip().lower()
                 u_key = self._normalize_url_key(raw.get("article_url", ""))
-                f_key = str(raw.get("filing_url") or "").strip().lower()
                 c_key = _norm_comp(raw.get("company_name", ""))
-                if not c_key:
-                    continue
                 val_round = _safe_round_val(raw.get("order_value_cr"))
                 day_key = str(raw.get("iso_date") or "")[:10]
                 fp = f"{c_key}|{val_round}|{day_key}"
-
-                if id_key and id_key in seen_ids:
-                    continue
                 if u_key and u_key in seen_urls:
                     continue
-                if f_key and f"{c_key}|{f_key}" in seen_filings:
+                if val_round > 0 and fp in seen_fps:
                     continue
-                if fp in seen_fps:
-                    continue
-
-                if id_key:
-                    seen_ids.add(id_key)
                 if u_key:
                     seen_urls.add(u_key)
-                if f_key:
-                    seen_filings.add(f"{c_key}|{f_key}")
-                seen_fps.add(fp)
+                if val_round > 0:
+                    seen_fps.add(fp)
                 merged.append(raw)
-            merged.sort(key=lambda x: (str(x.get("iso_date") or ""), _richness(x)), reverse=True)
+            merged.sort(key=lambda x: str(x.get("iso_date") or ""), reverse=True)
             encoded = json.dumps(merged[:max_items], ensure_ascii=False, indent=2).encode("utf-8")
             self._put_file(
                 ORDERS_DATA_PATH,
