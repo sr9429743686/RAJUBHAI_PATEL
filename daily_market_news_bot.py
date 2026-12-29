@@ -41,7 +41,7 @@ SITE_LOGO_URL = os.environ.get("SITE_LOGO_URL", f"{SITE_BASE_URL}/logo.png").str
 AUTHOR_NAME = os.environ.get("AUTHOR_NAME", "Sachin Patel").strip('"\' ')
 
 ALL_SUPPORTED_LANGS = ("en", "gu", "hi", "ta", "te")
-_env_langs = [x.strip().lower() for x in os.environ.get("PUBLISH_LANGS", "en,gu,hi,ta,te").split(",") if x.strip()]
+_env_langs = [x.strip().lower() for x in os.environ.get("PUBLISH_LANGS", "en,hi").split(",") if x.strip()]
 ACTIVE_LANGS = tuple(lc for lc in ALL_SUPPORTED_LANGS if lc in _env_langs) or ALL_SUPPORTED_LANGS
 if "en" not in ACTIVE_LANGS:
     ACTIVE_LANGS = ("en",) + ACTIVE_LANGS
@@ -62,8 +62,8 @@ MAX_STANDALONE_POSTS_PER_DAY = int(os.environ.get("MAX_STANDALONE_POSTS_PER_DAY"
 MAX_STANDALONE_POSTS_PER_RUN = int(os.environ.get("MAX_STANDALONE_POSTS_PER_RUN", "1"))
 STANDALONE_LARGE_CAP_MIN_CR = float(os.environ.get("STANDALONE_LARGE_CAP_MIN_CR", "25000.0"))
 STANDALONE_MIN_DEAL_CR = float(os.environ.get("STANDALONE_MIN_DEAL_CR", "500.0"))
-DAILY_LAYOUT_VERSION = 12      # Clean full-detail newspaper layout (zero PDF links + cross-bot dedup)
-STANDALONE_LAYOUT_VERSION = 12 # Full-detail newspaper standalone layout (zero PDF links + cross-bot dedup)
+DAILY_LAYOUT_VERSION = 13      # Clean full-detail newspaper layout (zero PDF links + cross-bot dedup)
+STANDALONE_LAYOUT_VERSION = 13 # Full-detail newspaper standalone layout (zero PDF links + cross-bot dedup)
 MIN_STANDALONE_SOURCE_CHARS = int(os.environ.get("MIN_STANDALONE_SOURCE_CHARS", "220"))
 FORCE_REFRESH = os.environ.get("FORCE_REFRESH", "false").lower() == "true"
 FORCE_NEW_SLUG = os.environ.get("FORCE_NEW_SLUG", "false").lower() == "true"
@@ -2594,6 +2594,406 @@ Return ONLY valid JSON:
 # ==============================================================================
 # 9. GOOGLE DISCOVER + NEWS + SEARCH OPTIMIZED HTML BUILDER
 # ==============================================================================
+
+# ================= PROTECTED GOOGLE TRANSLATE SWITCHER (EN + HI NATIVE, NUMBERS & COMPANIES LOCKED) =================
+MM_GT_QUICK_LANGS = [
+    ("gu", "ગુજરાતી"),
+    ("mr", "मराठी"),
+    ("bn", "বাংলা"),
+    ("ta", "தமிழ்"),
+    ("te", "తెలుగు"),
+    ("kn", "ಕನ್ನಡ"),
+    ("ml", "മലയാളം"),
+    ("ur", "اردو"),
+]
+
+MM_GT_MORE_LANGS = [
+    ("pa", "ਪੰਜਾਬੀ (Punjabi)"),
+    ("or", "ଓଡ଼ିଆ (Odia)"),
+    ("as", "অসমীয়া (Assamese)"),
+    ("ne", "नेपाली (Nepali)"),
+    ("gom", "कोंकणी (Konkani)"),
+    ("mai", "मैथिली (Maithili)"),
+    ("doi", "डोगरी (Dogri)"),
+    ("sa", "संस्कृतम् (Sanskrit)"),
+    ("sd", "सिंधी (Sindhi)"),
+    ("bho", "भोजपुरी (Bhojpuri)"),
+    ("mni-Mtei", "Manipuri (Meiteilon)"),
+    ("lus", "Mizo"),
+    ("ar", "العربية (Arabic)"),
+    ("es", "Español (Spanish)"),
+    ("fr", "Français (French)"),
+    ("de", "Deutsch (German)"),
+    ("ja", "日本語 (Japanese)"),
+    ("zh-CN", "中文 (Chinese)"),
+    ("ko", "한국어 (Korean)"),
+    ("ru", "Русский (Russian)"),
+    ("pt", "Português (Portuguese)"),
+    ("id", "Bahasa Indonesia"),
+    ("tr", "Türkçe (Turkish)"),
+    ("th", "ไทย (Thai)"),
+    ("vi", "Tiếng Việt (Vietnamese)"),
+    ("sw", "Kiswahili (Swahili)"),
+]
+
+MM_GT_ALL_CODES = ",".join([c for c, _ in MM_GT_QUICK_LANGS + MM_GT_MORE_LANGS])
+
+MM_GT_SCRIPT_TEMPLATE = r"""<script>
+(function(){
+  var SRC_LANG = __MM_SRC_LANG__;
+  var ART_ID = __MM_ART_ID__;
+  var LOCKED_ENTITIES = __MM_LOCKED_ENTS__;
+  var INC_LANGS = __MM_INC_LANGS__;
+  window.__MM_LOCKED_ENTITIES__ = (window.__MM_LOCKED_ENTITIES__ || []).concat(LOCKED_ENTITIES || []);
+  if(window.__MM_GT_ENGINE_INIT__) return;
+  window.__MM_GT_ENGINE_INIT__ = true;
+
+  var protectedDone = false;
+  var gtScriptLoaded = false;
+  var pendingTarget = "";
+
+  function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+  function mmProtectFinancialData(){
+    if(protectedDone) return;
+    protectedDone = true;
+    var roots = [];
+    var art = document.getElementById(ART_ID) || document.querySelector("article.mm-digest-art, article.mm-pulse-art, article.mm-news-art, article.mm-sa-art, article.mm-results-art, article");
+    if(art) roots.push(art);
+    var h1 = document.querySelector("main h1, .article-h1, .post-title, h1");
+    if(h1 && (!art || !art.contains(h1))) roots.push(h1);
+    document.querySelectorAll(".ticker, .ticker-bar, .market-ticker, [class*='ticker'], header, .edition-bar, .section-strip, nav, svg, time, code").forEach(function(el){
+      el.classList.add("notranslate");
+      el.setAttribute("translate", "no");
+    });
+    if(art){
+      art.querySelectorAll(".mm-tbl-link, .mm-num, .mm-co-name, svg, time").forEach(function(el){
+        el.classList.add("notranslate");
+        el.setAttribute("translate", "no");
+      });
+      art.querySelectorAll("td, th, .mm-meta-val").forEach(function(el){
+        var t = (el.textContent || "").trim();
+        if(!t) return;
+        if(/^[₹Rs\.INRUSD$€£\d,\.+\-%x\s\/()|CrLakhsBnMnFYQHM:–—-]+$/i.test(t)){
+          el.classList.add("notranslate");
+          el.setAttribute("translate", "no");
+        }
+      });
+    }
+
+    var entsAll = [];
+    var seenEnt = {};
+    (window.__MM_LOCKED_ENTITIES__ || LOCKED_ENTITIES || []).forEach(function(e){
+      var s = String(e || "").trim();
+      var k = s.toLowerCase();
+      if(s.length >= 3 && !seenEnt[k]){ seenEnt[k] = 1; entsAll.push(s); }
+    });
+    entsAll.sort(function(a, b){ return b.length - a.length; });
+
+    var parts = [];
+    if(entsAll.length){
+      var entAlts = entsAll.map(escRe).filter(Boolean);
+      if(entAlts.length) parts.push("(?:" + entAlts.join("|") + ")");
+    }
+    parts.push("\\b[A-Z][A-Za-z0-9&.\\-]*(?:\\s+[A-Z][A-Za-z0-9&.\\-]*){0,4}\\s+(?:Limited|Ltd\\.?|Private\\s+Limited|Pvt\\.?\\s*Ltd\\.?|Industries|Infra|Infrastructure|Projects|Bank|Motors|Pharma|Pharmaceuticals|Power|Energy|Steel|Technologies|Solutions|Engineering|Holdings|Capital|Finance|Enterprises|Corp\\.?|Corporation|Systems|Logistics|Chemicals|Realty|Securities|Metals|Foods|Healthcare|Buildcon|Defence)\\b");
+    parts.push("(?:₹|Rs\\.?|INR|USD|\\$|EUR|€|GBP|£)\\s*[+-]?\\d[\\d,]*(?:\\.\\d+)?(?:\\s*(?:Cr\\.?|Crores?|Lakhs?|Lacs?|Bn|Mn|Billion|Million|K))?");
+    parts.push("\\b\\d{1,2}\\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\s+20\\d{2}\\b");
+    parts.push("[+-]?\\d[\\d,]*(?:\\.\\d+)?(?:\\s*(?:%|x\\b|bps\\b|kW\\b|MW\\b|GW\\b|MT\\b|km\\b|Cr\\.?\\b))?");
+    parts.push("\\b(?:Market\\s+Munafa|NSE\\s+Emerge|BSE\\s+SME|S&P\\s*500|Dow\\s+Jones|Russell\\s+2000|Nifty\\s*50|Bank\\s+Nifty|GIFT\\s+Nifty|NSE|BSE|SEBI|RBI|NPCI|UPI|IMPS|NEFT|RTGS|IPO|SME|DRHP|UDRHP|RHP|GMP|QIB|NII|sNII|bNII|RII|HNI|FII|FPI|DII|MCap|CMP|LTP|P\\/E|P\\/B|PE|ROE|ROCE|RoNW|EPS|NAV|EBITDA|PAT|PBT|NPA|GNPA|NNPA|PCR|CASA|MCLR|EBLR|RLLR|Repo|CRR|SLR|GDP|CPI|WPI|FOMC|Fed|USTR|WTO|PIB|MoD|DRDO|DAC|FTA|CEPA|GST|Nasdaq|Sensex|VIX|DXY|MCX|COMEX|Brent|WTI|EPC|JV|O&M|LoA|LoI|NoA|PSU|FY\\d{2,4}|Q[1-4]|H[12]|9M|6M|3M|YoY|QoQ|T\\+[1-3]|ASBA|PAN|ISIN|CIN|INR|USD|EUR|IST)\\b");
+
+    var masterRe = new RegExp("(" + parts.join("|") + ")", "g");
+    var skipTags = { SCRIPT:1, STYLE:1, SVG:1, SELECT:1, OPTION:1, NAV:1, CODE:1, PRE:1, TEXTAREA:1 };
+
+    roots.forEach(function(root){
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: function(node){
+          if(!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          var p = node.parentElement;
+          while(p){
+            if(skipTags[p.tagName]) return NodeFilter.FILTER_REJECT;
+            if(p.classList && p.classList.contains("notranslate")) return NodeFilter.FILTER_REJECT;
+            if(p.getAttribute && p.getAttribute("translate") === "no") return NodeFilter.FILTER_REJECT;
+            p = p.parentElement;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      var nodes = [];
+      var cur;
+      while((cur = walker.nextNode())) nodes.push(cur);
+      nodes.forEach(function(tn){
+        var txt = tn.nodeValue;
+        masterRe.lastIndex = 0;
+        if(!masterRe.test(txt)) return;
+        masterRe.lastIndex = 0;
+        var frag = document.createDocumentFragment();
+        var lastIdx = 0;
+        var m;
+        while((m = masterRe.exec(txt)) !== null){
+          if(m[0].length === 0){ masterRe.lastIndex++; continue; }
+          if(m.index > lastIdx) frag.appendChild(document.createTextNode(txt.slice(lastIdx, m.index)));
+          var sp = document.createElement("span");
+          sp.className = "notranslate";
+          sp.setAttribute("translate", "no");
+          sp.textContent = m[0];
+          frag.appendChild(sp);
+          lastIdx = masterRe.lastIndex;
+        }
+        if(lastIdx < txt.length) frag.appendChild(document.createTextNode(txt.slice(lastIdx)));
+        if(tn.parentNode) tn.parentNode.replaceChild(frag, tn);
+      });
+    });
+  }
+
+  function setCookieAll(val){
+    var exp = val ? "" : "; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    document.cookie = "googtrans=" + val + exp + "; path=/";
+    var h = location.hostname || "";
+    if(h && h.indexOf(".") !== -1){
+      document.cookie = "googtrans=" + val + exp + "; path=/; domain=" + h;
+      var parts = h.split(".");
+      if(parts.length >= 2){
+        document.cookie = "googtrans=" + val + exp + "; path=/; domain=." + parts.slice(-2).join(".");
+      }
+    }
+  }
+
+  function getGtCookieLang(){
+    var m = document.cookie.match(/(?:^|;\s*)googtrans=\/[^\/]+\/([^;\s]+)/);
+    return m ? decodeURIComponent(m[1]) : "";
+  }
+
+  function updateActiveUi(lang){
+    document.querySelectorAll(".mm-langbar .mm-gt-btn").forEach(function(el){
+      el.classList.toggle("mm-gt-active", el.getAttribute("data-mm-lang") === lang);
+    });
+    document.querySelectorAll(".mm-gt-select, #mm-top-gt-select").forEach(function(sel){
+      var foundOpt = Array.prototype.some.call(sel.options, function(o){ return o.value === lang; });
+      sel.value = foundOpt ? lang : "";
+    });
+    var st = document.getElementById("mm-gt-status");
+    var stTxt = document.getElementById("mm-gt-status-txt");
+    if(st && stTxt){
+      if(lang && lang !== SRC_LANG){
+        stTxt.textContent = "Google Translate (" + lang.toUpperCase() + ") • Numbers & Company Names Locked in English";
+        st.style.display = "block";
+      } else {
+        st.style.display = "none";
+      }
+    }
+  }
+
+  function applyCombo(targetLang, tries){
+    var combo = document.querySelector("#mm_gt_host select.goog-te-combo, select.goog-te-combo");
+    if(combo){
+      combo.value = targetLang;
+      combo.dispatchEvent(new Event("change", { bubbles: true }));
+      updateActiveUi(targetLang);
+      return;
+    }
+    if(tries > 0){
+      setTimeout(function(){ applyCombo(targetLang, tries - 1); }, 250);
+    }
+  }
+
+  window.mmGtInit = function(){
+    if(window.google && google.translate && google.translate.TranslateElement){
+      var host = document.getElementById("mm_gt_host");
+      if(!host){
+        host = document.createElement("div");
+        host.id = "mm_gt_host";
+        host.className = "notranslate";
+        host.setAttribute("translate", "no");
+        host.style.cssText = "display:none !important;position:absolute;left:-9999px;";
+        document.body.appendChild(host);
+      }
+      new google.translate.TranslateElement({
+        pageLanguage: SRC_LANG,
+        includedLanguages: INC_LANGS,
+        autoDisplay: false
+      }, "mm_gt_host");
+      if(pendingTarget){
+        var t = pendingTarget;
+        pendingTarget = "";
+        applyCombo(t, 28);
+      }
+    }
+  };
+
+  function loadGtScript(){
+    if(gtScriptLoaded) return;
+    gtScriptLoaded = true;
+    var s = document.createElement("script");
+    s.src = "https://translate.google.com/translate_a/element.js?cb=mmGtInit";
+    s.async = true;
+    document.head.appendChild(s);
+  }
+
+  window.mmClearGtCookie = function(){
+    setCookieAll("");
+  };
+
+  window.mmResetOriginalLang = function(){
+    setCookieAll("");
+    updateActiveUi(SRC_LANG);
+    var combo = document.querySelector("#mm_gt_host select.goog-te-combo, select.goog-te-combo");
+    if(combo){
+      combo.value = SRC_LANG;
+      combo.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    if(document.documentElement.classList.contains("translated-ltr") || document.documentElement.classList.contains("translated-rtl")){
+      location.reload();
+    }
+  };
+
+  window.mmTranslateTo = function(targetLang){
+    if(!targetLang || targetLang === SRC_LANG){
+      window.mmResetOriginalLang();
+      return;
+    }
+    mmProtectFinancialData();
+    setCookieAll("/" + SRC_LANG + "/" + targetLang);
+    updateActiveUi(targetLang);
+    var combo = document.querySelector("#mm_gt_host select.goog-te-combo, select.goog-te-combo");
+    if(combo){
+      applyCombo(targetLang, 10);
+    } else {
+      pendingTarget = targetLang;
+      loadGtScript();
+    }
+  };
+
+  var existingLang = getGtCookieLang();
+  if(existingLang && existingLang !== SRC_LANG){
+    if(document.readyState === "loading"){
+      document.addEventListener("DOMContentLoaded", function(){ window.mmTranslateTo(existingLang); });
+    } else {
+      window.mmTranslateTo(existingLang);
+    }
+  }
+})();
+</script>"""
+
+
+def build_mm_translator_css_and_bar(
+    article_dom_id,
+    lang_code,
+    active_langs,
+    live_langs=None,
+    locked_entities=None,
+    pending_uid="",
+    show_pending_fn="",
+):
+    """
+    Generates:
+      1. Clean CSS hiding Google Translate's top banner & tooltips, isolating RTL numbers, and styling dark mode.
+      2. `<nav class="mm-langbar notranslate" translate="no">` with:
+         - Real Native SEO links for English & हिन्दी
+         - 1-Click instant Google Translate pills for ગુજરાતી, मराठी, বাংলা, தமிழ், తెలుగు, ಕನ್ನಡ, മലയാളം, اردو
+         - Dropdown for ALL other Indian & global spoken languages
+      3. Smart JS Engine (`mmProtectFinancialData` + lazy-loaded Google Translate) that locks ALL numbers,
+         ₹ figures, percentages, dates, stock tickers/acronyms, and company names in English BEFORE translating!
+    """
+    live_set = set(live_langs or active_langs)
+    native_btns = []
+    for code in active_langs:
+        lbl = LANG_UI[code]["btn"]
+        if code == lang_code:
+            native_btns.append(
+                f'<button type="button" class="mm-gt-btn mm-gt-native mm-gt-active" data-mm-lang="{code}" '
+                f'aria-current="page" onclick="mmResetOriginalLang()">{html.escape(lbl)}</button>'
+            )
+        elif code in live_set:
+            native_btns.append(
+                f'<a class="mm-gt-btn mm-gt-native" data-mm-lang="{code}" href="__MM_URL_{code.upper()}__" '
+                f'hreflang="{LANG_UI[code]["in_lang"]}" onclick="mmClearGtCookie()">{html.escape(lbl)}</a>'
+            )
+        elif show_pending_fn:
+            native_btns.append(
+                f'<button type="button" class="mm-gt-btn" onclick="{show_pending_fn}(\'{code}\')">{html.escape(lbl)}</button>'
+            )
+
+    quick_btns = []
+    for code, lbl in MM_GT_QUICK_LANGS:
+        if code in active_langs:
+            continue
+        quick_btns.append(
+            f'<button type="button" class="mm-gt-btn mm-gt-pill" data-mm-lang="{code}" '
+            f'onclick="mmTranslateTo(\'{code}\')">{html.escape(lbl)}</button>'
+        )
+
+    more_opts = ['<option value="">🌐 अन्य भाषा / More Languages ▾</option>']
+    for code, lbl in MM_GT_MORE_LANGS:
+        if code in active_langs:
+            continue
+        more_opts.append(f'<option value="{code}">{html.escape(lbl)}</option>')
+    more_select = (
+        '<select class="mm-gt-select" aria-label="Select Language to Translate" '
+        'onchange="if(this.value){mmTranslateTo(this.value);}">'
+        + "".join(more_opts)
+        + "</select>"
+    )
+
+    clean_ents = []
+    seen_e = set()
+    for ent in (locked_entities or []):
+        es = " ".join(str(ent or "").split()).strip()
+        if len(es) >= 3 and es.lower() not in seen_e:
+            seen_e.add(es.lower())
+            clean_ents.append(es)
+    clean_ents.sort(key=len, reverse=True)
+    ents_json = json.dumps(clean_ents[:60], ensure_ascii=False).replace("</", "<\\/")
+    src_lang_js = json.dumps("hi" if lang_code == "hi" else "en")
+    art_id_js = json.dumps(str(article_dom_id or ""))
+    inc_langs_js = json.dumps(MM_GT_ALL_CODES)
+
+    gt_css = """
+  .goog-te-banner-frame, iframe.goog-te-banner-frame, .VIpgJd-ZVi9od-ORHb-OEVmcd, .skiptranslate > iframe { display:none !important; visibility:hidden !important; height:0 !important; }
+  body { top:0 !important; position:static !important; }
+  #goog-gt-tt, .goog-te-balloon-frame, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf { display:none !important; }
+  .goog-text-highlight { background:transparent !important; box-shadow:none !important; }
+  span.notranslate { unicode-bidi:isolate; }
+  .mm-langbar { display:flex; flex-direction:column; gap:8px; align-items:center; background:#f8fafc; padding:11px 12px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:18px; }
+  .mm-langbar-row { display:flex; flex-wrap:wrap; gap:7px; justify-content:center; align-items:center; width:100%; }
+  .mm-gt-btn { padding:7px 13px; border:1.5px solid #cbd5e1; border-radius:7px; background:#ffffff; color:#0f172a; font-weight:700; font-size:13.5px; text-decoration:none; cursor:pointer; line-height:1.25; font-family:inherit; display:inline-flex; align-items:center; transition:all 0.15s ease; }
+  .mm-gt-btn:hover { border-color:#0f172a; }
+  .mm-gt-btn.mm-gt-active { background:#0f172a !important; border-color:#0f172a !important; color:#ffffff !important; }
+  .mm-gt-select { padding:7px 11px; border:1.5px solid #cbd5e1; border-radius:7px; background:#ffffff; color:#0f172a; font-weight:700; font-size:13px; cursor:pointer; max-width:230px; font-family:inherit; }
+  .mm-gt-status { display:none; font-size:12px; color:#475569; text-align:center; line-height:1.45; }
+  .mm-gt-status button { margin-left:8px; padding:2px 8px; border-radius:5px; border:1px solid #cbd5e1; background:#ffffff; color:#b91c1c; font-weight:700; font-size:11.5px; cursor:pointer; }
+  body.dark-mode .mm-langbar { background:#161d28 !important; border-color:#253041 !important; }
+  body.dark-mode .mm-gt-btn, body.dark-mode .mm-gt-select { background:#0f141c !important; color:#e2e8f0 !important; border-color:#334155 !important; }
+  body.dark-mode .mm-gt-btn.mm-gt-active { background:#ef4444 !important; border-color:#ef4444 !important; color:#ffffff !important; }
+  body.dark-mode .mm-gt-status { color:#94a3b8 !important; }
+  body.dark-mode .mm-gt-status button { background:#0f141c !important; border-color:#334155 !important; color:#f87171 !important; }
+"""
+
+    nav_html = (
+        '<nav class="mm-langbar notranslate" translate="no" aria-label="Language & Translator Switcher">'
+        '<div class="mm-langbar-row">'
+        + "".join(native_btns)
+        + "".join(quick_btns)
+        + more_select
+        + '</div>'
+        '<div id="mm-gt-status" class="mm-gt-status notranslate" translate="no">'
+        '<span id="mm-gt-status-txt"></span>'
+        '<button type="button" onclick="mmResetOriginalLang()">Reset / Original</button>'
+        '</div>'
+        '</nav>'
+        '<div id="mm_gt_host" class="notranslate" translate="no" style="display:none !important;position:absolute;left:-9999px;"></div>'
+    )
+
+    gt_script = (
+        MM_GT_SCRIPT_TEMPLATE
+        .replace("__MM_SRC_LANG__", src_lang_js)
+        .replace("__MM_ART_ID__", art_id_js)
+        .replace("__MM_LOCKED_ENTS__", ents_json)
+        .replace("__MM_INC_LANGS__", inc_langs_js)
+    )
+    return gt_css, nav_html, gt_script
+
+
+
 def build_daily_news_html(
     lang_code: str,
     draft: dict,
@@ -2672,17 +3072,14 @@ def build_daily_news_html(
         if valid_faq_entities else ""
     )
 
-    lang_links = []
-    for lc in ACTIVE_LANGS:
-        lbl = LANG_UI[lc]["btn"]
-        if lc == lang_code:
-            lang_links.append(
-                f'<span aria-current="page" style="padding:8px 16px; border:1.5px solid #0f172a; border-radius:8px; background:#0f172a; color:#ffffff; font-weight:700; font-size:14px;">{html.escape(lbl)}</span>'
-            )
-        else:
-            lang_links.append(
-                f'<a href="__MM_URL_{lc.upper()}__" hreflang="{LANG_UI[lc]["in_lang"]}" style="padding:8px 16px; border:1.5px solid #cbd5e1; border-radius:8px; background:#ffffff; color:#0f172a; font-weight:700; font-size:14px; text-decoration:none;">{html.escape(lbl)}</a>'
-            )
+    _locked_news_ents = [str(it.get("entity") or "").strip() for it in items if it.get("entity")]
+    gt_css, langbar_html, gt_script = build_mm_translator_css_and_bar(
+        article_dom_id=f"mm-market-news-{uid_short}-{lang_code}",
+        lang_code=lang_code,
+        active_langs=ACTIVE_LANGS,
+        live_langs=ACTIVE_LANGS,
+        locked_entities=_locked_news_ents,
+    )
 
     highlights_html = ""
     if highlights:
@@ -2741,8 +3138,8 @@ def build_daily_news_html(
         pill_txt = f"&#9660; {html.escape(ui['neg_badge'])}" if is_neg else f"&#9650; {html.escape(ui['pos_badge'])}"
         table_rows.append(
             f"<tr>"
-            f"<td><strong>{t_idx}</strong></td>"
-            f"<td><a href='#{html.escape(it['id'])}' style='color:#0f172a; font-weight:700; text-decoration:none;'>{html.escape(it['entity'])}</a></td>"
+            f"<td class='notranslate' translate='no'><strong>{t_idx}</strong></td>"
+            f"<td><a class='mm-tbl-link notranslate' translate='no' href='#{html.escape(it['id'])}' style='color:#0f172a; font-weight:700; text-decoration:none;'>{html.escape(it['entity'])}</a></td>"
             f"<td><span style='display:inline-block; padding:2px 8px; border-radius:5px; background:{pill_bg}; color:{pill_fg}; font-weight:800; font-size:12px; white-space:nowrap;'>{pill_txt}</span></td>"
             f"<td>{html.escape(short_hl)}</td>"
             f"<td>{html.escape(it['source'])}</td>"
@@ -2846,6 +3243,7 @@ def build_daily_news_html(
 <script type="application/ld+json">{breadcrumb_schema}</script>
 {faq_schema_tag}
 <style>
+{gt_css}
   body.dark-mode .mm-news-art {{ color:#e2e8f0 !important; }}
   body.dark-mode .mm-news-art p, body.dark-mode .mm-news-art li {{ color:#cbd5e1 !important; }}
   body.dark-mode .mm-news-art h2, body.dark-mode .mm-news-art h3 {{ color:#f8fafc !important; }}
@@ -2872,9 +3270,7 @@ def build_daily_news_html(
   <p style="font-size:13px; color:#64748b; text-align:center; margin:0 0 14px 0;">
     <strong>{html.escape(ui['kicker'])}</strong> &nbsp;|&nbsp; {html.escape(ui['byline_prefix'])} <a href="{SITE_BASE_URL}/about" style="color:#0f172a; font-weight:700; text-decoration:none;">{html.escape(AUTHOR_NAME)}</a> &nbsp;|&nbsp; <time datetime="{now_iso}">{ist_disp}</time>
   </p>
-  <nav class="mm-langbar" aria-label="Language Switcher" style="display:flex; gap:10px; justify-content:center; background:#f8fafc; padding:11px 14px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:22px; flex-wrap:wrap;">
-    {"".join(lang_links)}
-  </nav>
+  {langbar_html}
   <p style="font-size:16px; color:#0f172a; line-height:1.8; margin-bottom:18px;">{html.escape(intro)}</p>
   {sentiment_bar_html}
   {highlights_html}
@@ -2911,6 +3307,7 @@ def build_daily_news_html(
     <strong>{html.escape(ui['disclaimer_lbl'])}:</strong> {html.escape(ui['disclaimer_txt'])}
   </div>
 </article>
+{gt_script}
 """
 
 
@@ -3402,17 +3799,14 @@ def build_standalone_article_html(
         if valid_faq_entities else ""
     )
 
-    lang_links = []
-    for lc in ACTIVE_LANGS:
-        lbl = LANG_UI[lc]["btn"]
-        if lc == lang_code:
-            lang_links.append(
-                f'<span aria-current="page" style="padding:8px 16px; border:1.5px solid #0f172a; border-radius:8px; background:#0f172a; color:#ffffff; font-weight:700; font-size:14px;">{html.escape(lbl)}</span>'
-            )
-        else:
-            lang_links.append(
-                f'<a href="__MM_URL_{lc.upper()}__" hreflang="{LANG_UI[lc]["in_lang"]}" style="padding:8px 16px; border:1.5px solid #cbd5e1; border-radius:8px; background:#ffffff; color:#0f172a; font-weight:700; font-size:14px; text-decoration:none;">{html.escape(lbl)}</a>'
-            )
+    _locked_sa_ents = [str(item.get("entity") or "").strip()] if item.get("entity") else []
+    gt_css, langbar_html, gt_script = build_mm_translator_css_and_bar(
+        article_dom_id=f"mm-standalone-{uid_short}-{lang_code}",
+        lang_code=lang_code,
+        active_langs=ACTIVE_LANGS,
+        live_langs=ACTIVE_LANGS,
+        locked_entities=_locked_sa_ents,
+    )
 
     # Clean journalist-style source line at article footer (NO robotic database metadata boxes!)
     source_footer_line = html.escape(item["source"])
@@ -3488,6 +3882,7 @@ def build_standalone_article_html(
 <script type="application/ld+json">{breadcrumb_schema}</script>
 {faq_schema_tag}
 <style>
+{gt_css}
   body.dark-mode .mm-sa-art {{ color:#e2e8f0 !important; }}
   body.dark-mode .mm-sa-art p, body.dark-mode .mm-sa-art li {{ color:#cbd5e1 !important; }}
   body.dark-mode .mm-sa-art h2, body.dark-mode .mm-sa-art h3 {{ color:#f8fafc !important; }}
@@ -3508,9 +3903,7 @@ def build_standalone_article_html(
   <p style="font-size:13px; color:#64748b; text-align:center; margin:0 0 14px 0;">
     {html.escape(ui['byline_prefix'])} <a href="{SITE_BASE_URL}/about" style="color:#0f172a; font-weight:700; text-decoration:none;">{html.escape(AUTHOR_NAME)}</a> &nbsp;&bull;&nbsp; {html.escape(ui['updated_lbl'])} <time datetime="{now_iso}">{ist_disp}</time>
   </p>
-  <nav class="mm-langbar" aria-label="Language Switcher" style="display:flex; gap:10px; justify-content:center; background:#f8fafc; padding:11px 14px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:22px; flex-wrap:wrap;">
-    {"".join(lang_links)}
-  </nav>
+  {langbar_html}
   <p style="font-size:16.5px; color:#0f172a; line-height:1.82; margin-bottom:18px; font-weight:500;">{html.escape(intro)}</p>
   {highlights_html}
   {sections_html}
@@ -3531,6 +3924,7 @@ def build_standalone_article_html(
     <strong>{html.escape(ui['disclaimer_lbl'])}:</strong> {html.escape(ui['disclaimer_txt'])}
   </div>
 </article>
+{gt_script}
 """
 
 
