@@ -1,8 +1,9 @@
 {
   "date": "2026-12-29",
-  "slug": "kama-holdings-buyback-dcm-shriram-jsw-steel-29-dec-2026",
+  "slug": "kama-holdings-buyback-offer-dcm-shriram-jsw-steel-29-dec-2026",
   "prev_slugs": [
-    "today-stock-market-news-29-dec-2026"
+    "today-stock-market-news-29-dec-2026",
+    "kama-holdings-buyback-dcm-shriram-jsw-steel-29-dec-2026"
   ],
   "items": [
     {
@@ -38,6 +39,22 @@
       "priority": 110
     },
     {
+      "id": "mkt_7bf7fc22fc",
+      "entity": "Asian Paints Ltd",
+      "category": "Regulator / Exchange Notice",
+      "sentiment": "negative",
+      "cap_label": "Large Cap",
+      "market_cap_cr": 234337.0,
+      "source": "BSE Announcements",
+      "raw_title": "Asian Paints Ltd - Asian Paints Ltd - 500820 - Imposition Of Fines & Penalty",
+      "raw_summary": "General | Asian Paints Ltd - 500820 - Imposition Of Fines & Penalty | Filing points: APL/SEC/38/2026-27/15 29th December 2026 BSE Limited Mumbai – 400 001 Mumbai – 400 051 Security Code: 500820 Symbol: ASIANPAINT Sir/Madam, Sub: Intimation under Regulation 30 of SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 (“Listing Regulation”) – Imposition of Fines & Penalty Pursuant to Regulation 30 of the Securities and Exchange Board of India (Listing Obligations and Disclosure Requirements) Regulations, 2015 (“Listing Regulations”), this is to inform you that an Order dated 28th December 2026 was passed by the Deputy Excise and Taxation Commissioner, Rohtak, Haryana and the details are given below: Sr. No. Particulars Details i. Name of the authority Deputy Excise and Taxation Commissioner, Rohtak, Haryana ii. Nature and details of the action taken or order passed An Order passed under Section 73 of the Central Goods and Services Tax Act, 2017, Integrated Goods and Services Tax Act, 2017 and the corresponding provisions of the Haryana Goods and Services Tax Act, 2017 (‘Acts’) for FY 2022-23 confirming demand of tax amounting to Rs.1,00,57,645/- along-with applicable interest of Rs.77,37,496/- and penalty of Rs.10,05,765/-. iii. Date of receipt of direction or order, including any ad-interim or interim orders, or any other communication from the authority 28th December 2026 at 1:51 p.m. (IST). Sr. No. Particulars Details iv. Details of the violation/ contravention committed or alleged to be committed The GST authorities have imposed demand along with interest and penalty by disallowing the eligibility of Input Tax Credit (“ITC”) mainly on civil work for foundation of Plant & Machinery, sales promotion expenditure and expense for Corporate Social Responsibility (“CSR”). The Company had provided supporting documents as well as detailed justification confirming fulfilment of all the conditions prescribed under the aforesaid Acts with respect to claiming ITC. The Company has a strong case based on merits and will be filing an appeal against the said Order within the prescribed timelines. v. Impact on financial, operation, or other activities of the listed entity, quantifiable in monetary terms to the extent possible There is no material impact on the financials, operations, or other activities of the Company. You are requested to take the above information on record. Thanking you, Yours truly, For ASIAN PAINTS LIMITED R J JEYAMURUGAN CFO & COMPANY SECRETARY",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/2cb2cbe4-e814-428c-a846-161a88322ce6.pdf",
+      "time_ist": "01:37 PM IST",
+      "event_ts": 1798531643.573,
+      "added_ts": 1798532987.3476765,
+      "priority": 106
+    },
+    {
       "id": "mkt_0c627c59d0",
       "entity": "JSW Steel Ltd",
       "category": "Result Date / Board Meeting",
@@ -52,6 +69,22 @@
       "event_ts": 1798521672.753,
       "added_ts": 1798525803.8372898,
       "priority": 100
+    },
+    {
+      "id": "mkt_64b30662f5",
+      "entity": "Bafna Pharmaceuticals Ltd",
+      "category": "M&A / New Launch",
+      "sentiment": "positive",
+      "cap_label": "Small Cap",
+      "market_cap_cr": 1448.0,
+      "source": "BSE Announcements",
+      "raw_title": "Bafna Pharmaceuticals Ltd - Bafna Pharmaceuticals Ltd - 532989 - Announcement under Regulation 30 (LODR)-Acquisition",
+      "raw_summary": "Acquisition | Bafna Pharmaceuticals Ltd - 532989 - Announcement under Regulation 30 (LODR)-Acquisition | Filing points: Factory: No.147, Madhavaram Redhills High Road, Grantlyon Village, Vadakarai Post, Chennai-600 052, TN, India BAFNA PHARMACEUTICALS LIMITED R E G D . O F F I C E : “ B A F N A T O W E R S ” , N O . 2 9 9 , T H A M B U C H E T T Y S T R E E T , C H E N N A I – 6 0 0 0 0 1 , T A M I L N A D U , I N D I A : www.bafnapharma.com Date: December 29, 2026 To BSE Limited, Mumbai - 400001. Bandra East, Mumbai – 400051. Scrip Code: 532989 Scrip Code: BAFNAPH Subject: Disclosure Pursuant to Regulation 30 of SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 - Intimation for incorporation of Wholly Owned Subsidiary – Bafna Formutech Research Private Limited Pursuant to Regulation 30 read with Schedule III of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015, we wish to inform you that the Company has incorporated a Wholly Owned Subsidiary in India under the name “Bafna Formutech Research Private Limited” on December 21, 2026. The Certificate of Incorporation of the aforesaid Wholly Owned Subsidiary was received from the Ministry of Corporate Affairs on December 29, 2026. The details as required under Regulation 30 read with Schedule III of the SEBI (LODR) Regulations, 2015 and SEBI Master Circular No. HO/49/14/14(7)2025-CFD-POD2/I/3762/2026 dated January 30, 2026, is enclosed as Annexure. We request you take the above information on record. Thanking You. For BAFNA PHARMACEUTICALS LIMITED Mohanachandran A Company Secretary & Compliance Officer Enclosed: As Above Factory: No.147, Madhavaram Redhills High Road, Grantlyon Village, Vadakarai Post, Chennai-600 052, TN, India BAFNA PHARMACEUTICALS LIMITED R E G D . O F F I C E : “ B A F N A T O W E R S ” , N O . 2 9 9 , T H A M B U C H E T T Y S T R E E T , C H E N N A I – 6 0 0 0 0 1 , T A M I L N A D U , I N D I A : www.bafnapharma.com Annexure Details as required under Regulation 30 read with Schedule III of the SEBI (LODR) Regulations, 2015 and SEBI Master Circular No. HO/49/14/14(7)2025-CFD- POD2/I/3762/2026 dated January 30, 2026 as under: Sl. No. Particulars Description 1 Name of the entity, date & country of incorporation, etc Name: Bafna Formutech Research Private Limited Date of Incorporation: 21-12-2026 Country: India 2 Name of holding company of the incorporated company and relation with the listed entity Bafna Pharmaceuticals Limited is the Holding company of of the incorporated company. 3 Industry to which the entity being incorporated belongs Pharmaceutical Industry - Research & Development. 4 Brief background about the entity incorporated in terms of products / line of business The entity has been incorporated to undertake research and development activities relating to pharmaceutical products, formulations, drugs, medicines, medicinal preparations and other allied products. The incorporation is intended to facilitate dedicated research and development activities, foster innovation and formulation development. 5 Brief details of any governmental or regulatory approvals required for the incorporation Not Applicable 6 Nature of consideration - whether cash consideration or share swap and details of the same Cash, towards subscription of the initial share capital. 7 Cost of subscription / price at which the shares are subscribed Rs.1,00,000/- (Rupees One Lakh Only) 10,000 equity shares of Rs. 10/- each at par value. 8 Percentage of shareholding / control by the listed entity and / or number of shares allotted 100% of the share capital of the Wholly Owned Subsidiary.",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/cc9df047-9bd0-4b7e-980a-130baf8c902a.pdf",
+      "time_ist": "01:31 PM IST",
+      "event_ts": 1798531277.72,
+      "added_ts": 1798532990.8616045,
+      "priority": 98
     },
     {
       "id": "mkt_a73176b5f1",
@@ -77,9 +110,9 @@
     "ta",
     "te"
   ],
-  "last_published_count": 4,
-  "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/kama-holdings-buyback-dcm-shriram-jsw-steel-29-dec-2026.jpg",
+  "last_published_count": 6,
+  "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/kama-holdings-buyback-offer-dcm-shriram-jsw-steel-29-dec-2026.jpg",
   "last_lead_id": "mkt_a7d82ed17f",
-  "last_published_hash": "c2e70b22f141574ae684d5d48498a753",
+  "last_published_hash": "0c8ee30b5b411129394c53bd0cd93827",
   "layout_ver": 12
 }
