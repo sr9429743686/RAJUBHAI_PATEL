@@ -27,6 +27,7 @@
     "share_news:positive:v0",
     "share_news:positive:v0",
     "share_news:positive:v0",
+    "share_news:positive:v1",
     "share_news:positive:v1"
   ],
   "used_scenes": [
@@ -45,7 +46,8 @@
     "share_news:positive:v0",
     "share_news:positive:v0",
     "share_news:positive:v0",
+    "share_news:positive:v1",
     "share_news:positive:v1"
   ],
-  "updated_at": "2026-12-29T22:43:01+05:30"
+  "updated_at": "2026-12-29T22:49:44+05:30"
 }
