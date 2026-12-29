@@ -1,4 +1,4 @@
-name: Daily All-in-One Stock Market News Bot (5 Languages)
+name: Daily All-in-One Stock Market News Bot (EN + HI)
 
 on:
   workflow_dispatch:
@@ -46,7 +46,7 @@ jobs:
           WEB_BRANCH: "main"
           SITE_BASE_URL: "https://marketmunafa.com"
           AUTHOR_NAME: "Sachin Patel"
-          PUBLISH_LANGS: "en,gu,hi,ta,te"
+          PUBLISH_LANGS: "en,hi"
           MIN_MARKET_CAP_CR: "500"
           MAX_NEW_ITEMS_PER_RUN: "18"
           MAX_ITEMS_IN_DAILY_POST: "24"
@@ -66,21 +66,21 @@ jobs:
             exit 1
           fi
           echo "✅ Running $SCRIPT_FILE"
-          python "$SCRIPT_FILE"
+          python -u "$SCRIPT_FILE"
 
       - name: Save Daily News State, Seen DB & Quota Cache
         if: always()
         run: |
-          git config user.name "Market Munafa Bot"
-          git config user.email "bot@marketmunafa.com"
+          git config --local user.name "Market Munafa Bot"
+          git config --local user.email "bot@marketmunafa.com"
           for f in market_news_seen.sqlite3 .daily_market_news_state.json .gemini_quota_state.json .used_thumb_photos.json .screener_thumb_cache.json; do
             if [ -f "$f" ]; then
               git add "$f"
             fi
           done
           if ! git diff --cached --quiet; then
-            git commit -m "Update daily market news state [skip ci]"
-            git pull --rebase origin main || true
+            git commit -m "chore: update daily market news state [skip ci]"
+            git pull --rebase -X theirs origin main || { git rebase --abort 2>/dev/null || true; }
             git push origin HEAD:main || true
           else
             echo "ℹ️ No state changes to commit."
