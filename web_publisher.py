@@ -528,7 +528,11 @@ class WebPublisher:
             errors.append("Missing <meta charset='UTF-8'> tag.")
         if "max-image-preview:large" not in page_html and 'content="noindex, follow"' not in page_html:
             errors.append("Missing max-image-preview:large robots directive for Google Discover.")
-        leftover_ph = re.findall(r"__MM_[A-Z0-9_]+__", page_html)
+        _js_runtime_globals = {"__MM_GT_ENGINE_INIT__", "__MM_LOCKED_ENTITIES__"}
+        leftover_ph = [
+            p for p in re.findall(r"__MM_[A-Z0-9_]+__", page_html)
+            if p not in _js_runtime_globals
+        ]
         if leftover_ph:
             errors.append(f"Unreplaced placeholder(s) found: {sorted(set(leftover_ph))}.")
         if f'href="{html.escape(canonical_url, quote=True)}"' not in page_html:
