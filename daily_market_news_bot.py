@@ -2536,7 +2536,6 @@ def validate_discover_and_human_quality(draft: dict, lang_code: str, items: list
             errs.append("Use 'करोड़' instead of English 'Cr' in Hindi prose.")
         if re.search(r"\b\d+\s*(?:months?|years?|days?)\b", blob, flags=re.I):
             errs.append("Use 'महीने/साल/दिन' instead of English timeline units in Hindi prose.")
-    errs.extend(verify_standalone_numbers_against_source(draft, item)[:3])
     return errs
 
 
@@ -3814,9 +3813,18 @@ def validate_standalone_quality(draft: dict, lang_code: str, item: dict) -> list
             eng_only_sec = sum(1 for s in sections if len(re.findall(f"[{SCRIPT_RANGES[lang_code]}]", str(s.get("body") or ""))) < 25)
             if eng_only_hl > 0 or eng_only_sec > 0:
                 errs.append(f"Some bullets ({eng_only_hl}) or section paragraphs ({eng_only_sec}) leaked into English! Rewrite EVERY bullet and section in pure {lname} script.")
+    m_ai = STRICT_ZERO_AI_BOT_RE.search(blob)
+    if m_ai:
+        errs.append(f"Forbidden AI/Bot word '{m_ai.group(0)}' detected — remove completely!")
     hits = [p for p in BANNED_AI_AND_SEBI_PHRASES if p in blob.lower()]
     if hits:
         errs.append(f"Banned AI/SEBI phrases found: {hits[:5]}")
+    if lang_code == "hi":
+        if re.search(r"\d\s+Cr\b", blob):
+            errs.append("Use 'करोड़' instead of English 'Cr' in Hindi prose.")
+        if re.search(r"\b\d+\s*(?:months?|years?|days?)\b", blob, flags=re.I):
+            errs.append("Use 'महीने/साल/दिन' instead of English timeline units in Hindi prose.")
+    errs.extend(verify_standalone_numbers_against_source(draft, item)[:3])
     return errs
 
 
