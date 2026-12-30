@@ -5,7 +5,10 @@ import html
 import time
 import difflib
 import hashlib
+import io
 import sqlite3
+import zipfile
+import subprocess
 import urllib.parse
 import xml.etree.ElementTree as ET
 from collections import deque
@@ -55,15 +58,15 @@ MAX_ITEMS_IN_DAILY_POST = int(os.environ.get("MAX_ITEMS_IN_DAILY_POST", "10"))
 MIN_CARD_WORDS = 55  # Ensures ~85-115 word reporter-style explanation per story for Google News/Discover SEO
 MAX_FIX_ROUNDS = 3
 
-# Dedicated Standalone Breaking Posts — ULTRA-SELECTIVE (MAX 1 truly mega story/day across 5 langs!)
-# All other verified stock/SEBI/RBI/PIB updates are merged into the SINGLE All-in-One Daily Market News post.
+# Dedicated Standalone Breaking Posts — MAX 3 BEST LARGE-CAP / MEGA POLICY STORIES / DAY (PERMANENT URLS!)
+# All other verified stock/SEBI/RBI/PIB updates stay inside the SINGLE Daily All-in-One Market News post (with LOCKED daily URL!).
 ENABLE_STANDALONE_POSTS = os.environ.get("ENABLE_STANDALONE_POSTS", "true").lower() == "true"
-MAX_STANDALONE_POSTS_PER_DAY = int(os.environ.get("MAX_STANDALONE_POSTS_PER_DAY", "1"))
-MAX_STANDALONE_POSTS_PER_RUN = int(os.environ.get("MAX_STANDALONE_POSTS_PER_RUN", "1"))
-STANDALONE_LARGE_CAP_MIN_CR = float(os.environ.get("STANDALONE_LARGE_CAP_MIN_CR", "25000.0"))
-STANDALONE_MIN_DEAL_CR = float(os.environ.get("STANDALONE_MIN_DEAL_CR", "500.0"))
-DAILY_LAYOUT_VERSION = 14      # Full-detail newspaper layout + official BSE/NSE/SEBI PDF/XML file links
-STANDALONE_LAYOUT_VERSION = 14 # Full-detail standalone layout + official BSE/NSE/SEBI PDF/XML file links
+MAX_STANDALONE_POSTS_PER_DAY = int(os.environ.get("MAX_STANDALONE_POSTS_PER_DAY", "3"))
+MAX_STANDALONE_POSTS_PER_RUN = int(os.environ.get("MAX_STANDALONE_POSTS_PER_RUN", "3"))
+STANDALONE_LARGE_CAP_MIN_CR = float(os.environ.get("STANDALONE_LARGE_CAP_MIN_CR", "20000.0"))
+STANDALONE_MIN_DEAL_CR = float(os.environ.get("STANDALONE_MIN_DEAL_CR", "300.0"))
+DAILY_LAYOUT_VERSION = 15      # Locked permanent daily URLs (EN+HI) + official PDF/XML/XBRL links
+STANDALONE_LAYOUT_VERSION = 15 # Independent EN+HI top-3 standalone posts + 200/200 numeric check
 MIN_STANDALONE_SOURCE_CHARS = int(os.environ.get("MIN_STANDALONE_SOURCE_CHARS", "220"))
 FORCE_REFRESH = os.environ.get("FORCE_REFRESH", "false").lower() == "true"
 FORCE_NEW_SLUG = os.environ.get("FORCE_NEW_SLUG", "false").lower() == "true"
@@ -88,6 +91,15 @@ ARABIC_URDU_RE = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uF
 UNSUPPORTED_SCRIPT_RE = re.compile(r"[\u0980-\u0A7F\u0B00-\u0B7F\u0C80-\u0D7F\u0400-\u04FF\u4E00-\u9FFF]")
 # Detects corrupted AI token glitches like "एडjudfिकेशन" (Latin fused directly onto Indic letters/matras)
 MIXED_SCRIPT_WORD_RE = re.compile(r"\S*(?:[A-Za-z][\u0900-\u0CFF]|[\u0900-\u0CFF][A-Za-z])\S*")
+STRICT_ZERO_AI_BOT_RE = re.compile(
+    r"(?:\b(?:ai|a\.i\.|bot|bots|chatbot|chatgpt|openai|gemini|claude|llm|gpt|"
+    r"artificial\s+intelligence|machine\s+learning|deep\s+learning|neural\s+network|"
+    r"auto[\s-]*generated|auto[\s-]*published|automated|automation|algorithms?|algorithmic|"
+    r"robotic|robots?|ai[\s-]*powered|ai[\s-]*driven|language\s+model|scrapers?|scraping|rss\s+feed)\b|"
+    r"બોટ|એઆઈ|એ\.આઈ\.|ઓટોમેટેડ|ઓટો-જનરેટેડ|રોબોટિક|રોબોટ|અલ્ગોરિધમ|મશીન\s+દ્વારા|કૃત્રિમ\s+બુદ્ધિ|ચેટજીપીટી|જેમિની|"
+    r"बॉट|एआई|ए\.आई\.|ऑटोमेटेड|ऑटो-जेनरेटेड|रोबोटिक|रोबोट|एल्गोरिदम|मशीन\s+द्वारा|कृत्रिम\s+बुद्धिमत्ता|चैटजीपीटी|जेमिनी)",
+    flags=re.IGNORECASE,
+)
 # Rejects robotic AI/bot headline & meta templates ("X: Y & Z Updated", "Overhaul", "Inspection Findings", "released a detailed")
 ROBOTIC_TITLE_RE = re.compile(
     r"(\boverhaul\b|\binspection\s+findings\b|\brules?\s+updated\b|\bkey\s+decisions?\s+taken\b|"
@@ -806,9 +818,36 @@ def clean_meta_description(text: str, max_len: int = 152, lang_code: str = "en")
     return cut + end_p if (cut and cut[-1] not in ".!?।") else cut
 
 
+def _strip_ai_bot_terms(text: str) -> str:
+    s = str(text or "")
+    if not STRICT_ZERO_AI_BOT_RE.search(s):
+        return s
+    for pat, rep in [
+        (r"\b(?:ai[\s-]*generated|generated\s+by\s+ai|ai[\s-]*written)\b", "editorial"),
+        (r"\b(?:ai[\s-]*powered|ai[\s-]*driven)\b", "tech-enabled"),
+        (r"\b(?:auto[\s-]*generated|auto[\s-]*published|automated)\s+(?:report|digest|analysis|update|summary|article|post)\b", "market report"),
+        (r"\b(?:auto[\s-]*generated|auto[\s-]*published|automated|automation)\b", "systematic"),
+        (r"\b(?:artificial\s+intelligence|machine\s+learning|deep\s+learning|neural\s+network|language\s+model|chatgpt|openai|gemini|claude|llm|gpt|chatbot)\b", "digital software"),
+        (r"\b(?:algorithmic|algorithms?|robotic|robots?)\b", "structured"),
+        (r"\b(?:scrapers?|scraping|rss\s+feed)\b", "exchange filing"),
+        (r"\b(?:bot|bots|ai|a\.i\.)\b", "digital"),
+        (r"(?:बॉट\s+द्वारा|एआई\s+द्वारा|ए\.आई\.\s+द्वारा|मशीन\s+द्वारा)", "आधिकारिक डेटा से"),
+        (r"(?:ऑटोमेटेड|ऑटो-जेनरेटेड)", "संपादकीय"),
+        (r"(?:बॉट|एआई|ए\.आई\.|रोबोटिक|रोबोट|एल्गोरिदम|कृत्रिम\s+बुद्धिमत्ता|चैटजीपीटी|जेमिनी)", "डिजिटल तकनीक"),
+    ]:
+        s = re.sub(pat, rep, s, flags=re.IGNORECASE)
+    return re.sub(r"[ \t]{2,}", " ", s).strip()
+
+
 def clean_human_text(obj):
     if isinstance(obj, str):
-        s = obj.translate(INDIC_DIGIT_TRANS)
+        s = _strip_ai_bot_terms(obj.translate(INDIC_DIGIT_TRANS))
+        s = re.sub(r"\*\*([^*]+)\*\*", r"\1", s)
+        if re.search(r"[\u0900-\u097F]", s):
+            s = re.sub(r"(\d[\d,\.]*)\s*(?:Cr\.?|crores?)\b", r"\1 करोड़", s, flags=re.IGNORECASE)
+            s = re.sub(r"\b(\d+(?:\.\d+)?)\s*months?\b", r"\1 महीने", s, flags=re.IGNORECASE)
+            s = re.sub(r"\b(\d+(?:\.\d+)?)\s*years?\b", r"\1 साल", s, flags=re.IGNORECASE)
+            s = re.sub(r"\b(\d+(?:\.\d+)?)\s*days?\b", r"\1 दिन", s, flags=re.IGNORECASE)
         if s.count("—") > 1:
             parts = s.split("—")
             s = parts[0] + "—" + " - ".join(parts[1:])
@@ -838,6 +877,15 @@ def clean_human_text(obj):
 def get_daily_slug(now_ist=None) -> str:
     dt = now_ist or get_ist_now()
     return f"today-stock-market-news-{dt.strftime('%d-%b-%Y').lower()}"
+
+
+def get_daily_slug_for_lang(lang_code: str, now_ist=None) -> str:
+    """LOCKED permanent daily digest slug per language — NEVER changes mid-day!"""
+    dt = now_ist or get_ist_now()
+    d_part = dt.strftime("%d-%b-%Y").lower()
+    if lang_code == "hi":
+        return f"aaj-ke-share-bazar-samachar-{d_part}"
+    return f"today-stock-market-news-{d_part}"
 
 
 DAILY_SLUG_FILLER_WORDS = {
@@ -1300,9 +1348,8 @@ def load_daily_state(conn=None) -> dict:
             )
         cleaned_state_items.append(it)
     state["items"] = cleaned_state_items
-    if cleaned_state_items and (not state.get("slug") or state.get("slug") == slug):
-        state["slug"] = build_dynamic_daily_news_slug(cleaned_state_items, now_ist)
-    elif not state.get("slug"):
+    # LOCK today's daily digest slug permanently so URL NEVER changes mid-day!
+    if not state.get("slug"):
         state["slug"] = slug
     return state
 
@@ -1488,6 +1535,59 @@ def _extract_pdf_text_bytes(pdf_bytes: bytes, max_chars: int = 16000, max_pages:
         return ""
 
 
+def _ocr_scanned_pdf_with_gemini(pdf_bytes: bytes) -> str:
+    """Fallback OCR via Gemini when an official BSE/NSE/SEBI PDF is scanned (image-only)."""
+    if not pdf_bytes or len(pdf_bytes) > 6 * 1024 * 1024 or not GEMINI_LIMITER.wait_and_record():
+        return ""
+    for key in get_gemini_keys():
+        try:
+            client = genai.Client(api_key=key)
+            resp = client.models.generate_content(
+                model=ACTIVE_MODEL,
+                contents=[
+                    types.Part.from_bytes(data=pdf_bytes, mime_type="application/pdf"),
+                    "Extract ALL exact text, tables, ₹/USD/EUR figures (with exact units like Crore/Lakh/Million), percentages, ratios, dates, and company/regulator names accurately. Do not summarize or guess.",
+                ],
+                config=types.GenerateContentConfig(temperature=0.05),
+            )
+            txt = (resp.text or "").strip()
+            if len(txt) > 100:
+                return txt[:16000]
+        except Exception:
+            continue
+    return ""
+
+
+def _extract_xbrl_xml_bytes(xml_bytes: bytes, max_chars: int = 16000) -> str:
+    """Reads FULL XML / XBRL corporate filings and auto-converts raw INR numbers >= 1 Crore."""
+    ignore = {"identifier", "scheme", "instant", "startdate", "enddate", "measure", "explicitmember", "typedmember", "context", "unit", "schemaref"}
+    lines = []
+    try:
+        for elem in ET.fromstring(xml_bytes).iter():
+            val = (elem.text or "").strip()
+            tag_local = elem.tag.split("}")[-1].strip()
+            if not val or tag_local.lower() in ignore:
+                continue
+            val_clean = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", val)).split())
+            if not val_clean:
+                continue
+            label = re.sub(r"(?<!^)(?=[A-Z])", " ", tag_local)
+            disp = val_clean
+            if re.fullmatch(r"\d+(?:\.\d+)?", val_clean) and not re.search(r"(code|scrip|cin|isin|pin|phone|year|date|number|no)", tag_local, flags=re.I):
+                try:
+                    nf = float(val_clean)
+                    if nf >= 10000000:
+                        disp = f"{val_clean} (= ₹{nf / 10000000.0:,.2f} Cr)"
+                except Exception:
+                    pass
+            ln = f"{label}: {disp}"
+            if ln not in lines:
+                lines.append(ln)
+        return "\n".join(lines)[:max_chars]
+    except Exception:
+        return ""
+
+
 def enrich_item_details(entry: dict) -> str:
     """
     Fetches concrete details for:
@@ -1515,7 +1615,7 @@ def enrich_item_details(entry: dict) -> str:
     is_stock_doc = (
         scope == "stock"
         and (
-            low_link.endswith((".pdf", ".xml"))
+            low_link.endswith((".pdf", ".xml", ".xbrl", ".zip"))
             or ".aspx" in low_link
             or "attachlive" in low_link
             or "corpfiling" in low_link
@@ -1541,21 +1641,52 @@ def enrich_item_details(entry: dict) -> str:
         if r.status_code != 200 or not r.content:
             return base_summary
         ctype = (r.headers.get("Content-Type") or "").lower()
+        # 0. ZIP archives containing PDF or XML/XBRL attachments
+        if r.content[:2] == b"PK" or low_link.endswith(".zip") or "zip" in ctype:
+            try:
+                with zipfile.ZipFile(io.BytesIO(r.content)) as zf:
+                    z_parts = []
+                    for nm in zf.namelist():
+                        if nm.lower().endswith(".pdf"):
+                            t = _extract_pdf_text_bytes(zf.read(nm), max_chars=15000, max_pages=20, section_aware=True) or _ocr_scanned_pdf_with_gemini(zf.read(nm))
+                            if t:
+                                z_parts.append(t)
+                        elif nm.lower().endswith((".xml", ".xbrl")):
+                            t = _extract_xbrl_xml_bytes(zf.read(nm), max_chars=15000)
+                            if t:
+                                z_parts.append(t)
+                        if len(z_parts) >= 2:
+                            break
+                    if z_parts:
+                        return f"{base_summary} | Filing points: " + " | ".join(z_parts)[:16000]
+            except Exception:
+                pass
+
+        # 1. Direct PDF (with automatic Gemini OCR fallback if scanned!)
         if low_link.endswith(".pdf") or "application/pdf" in ctype or r.content[:4] == b"%PDF":
-            max_pg = 24 if is_reg_or_macro else 10
-            max_ch = 16000 if is_reg_or_macro else 8500
+            max_pg = 24 if is_reg_or_macro else 12
+            max_ch = 16000 if is_reg_or_macro else 12000
             pdf_txt = _extract_pdf_text_bytes(r.content, max_chars=max_ch, max_pages=max_pg, section_aware=True)
+            if len(pdf_txt) < 120:
+                pdf_txt = _ocr_scanned_pdf_with_gemini(r.content) or pdf_txt
             if pdf_txt and len(pdf_txt) > 60:
-                cap_out = 16200 if is_reg_or_macro else 8800
+                cap_out = 16200 if is_reg_or_macro else 12200
                 return f"{base_summary} | Filing points: {pdf_txt}"[:cap_out]
             return base_summary
+
+        # 2. Direct XML / XBRL corporate filing
+        stripped_b = r.content.lstrip()
+        if low_link.endswith((".xml", ".xbrl")) or "xml" in ctype or stripped_b.startswith((b"<?xml", b"<xbrli:")):
+            xml_txt = _extract_xbrl_xml_bytes(r.content, max_chars=14000)
+            if xml_txt and len(xml_txt) > 60:
+                return f"{base_summary} | XML/XBRL Filing points: {xml_txt}"[:14200]
 
         if not is_reg_or_macro:
             raw_txt = strip_html(r.text)
             raw_txt = re.sub(r"\bCIN\s*[:\-]?\s*[A-Z0-9]{15,25}\b", " ", raw_txt, flags=re.I)
             raw_txt = " ".join(raw_txt.split()).strip()
             if len(raw_txt) > 100:
-                return f"{base_summary} | Filing points: {raw_txt[:2600]}"[:3000]
+                return f"{base_summary} | Filing points: {raw_txt[:5000]}"[:5400]
             return base_summary
 
         raw_html = r.text
@@ -2394,13 +2525,22 @@ def validate_discover_and_human_quality(draft: dict, lang_code: str, items: list
         if indic_cnt < 260 or (indic_cnt / max(indic_cnt + latin_cnt, 1)) < 0.48:
             errs.append(f"Too much English in {lname} article (only {indic_cnt} {lname} chars vs {latin_cnt} English chars). Rewrite 100% naturally in {lname} script — keep ONLY company names & NSE/BSE/SEBI/RBI/IPO acronyms in English.")
 
+    m_ai = STRICT_ZERO_AI_BOT_RE.search(blob)
+    if m_ai:
+        errs.append(f"Forbidden AI/Bot word '{m_ai.group(0)}' detected — remove completely!")
     hits = [p for p in BANNED_AI_AND_SEBI_PHRASES if p in blob.lower()]
     if hits:
         errs.append(f"Banned AI/SEBI phrases found: {hits[:5]}")
+    if lang_code == "hi":
+        if re.search(r"\d\s+Cr\b", blob):
+            errs.append("Use 'करोड़' instead of English 'Cr' in Hindi prose.")
+        if re.search(r"\b\d+\s*(?:months?|years?|days?)\b", blob, flags=re.I):
+            errs.append("Use 'महीने/साल/दिन' instead of English timeline units in Hindi prose.")
+    errs.extend(verify_standalone_numbers_against_source(draft, item)[:3])
     return errs
 
 
-def generate_market_digest_lang(items: list[dict], lang_code: str, date_display: str, trending_kws: list[str]) -> dict:
+def generate_market_digest_lang(items: list[dict], lang_code: str, date_display: str, trending_kws: list[str], en_title_ref: str = "") -> dict:
     lname = LANG_UI[lang_code]["name"]
     short_date_display = re.sub(r"\s+20\d{2}$", "", str(date_display or "").strip())
     lead_story, ranked_stories = rank_best_news_for_seo(items)
@@ -2424,7 +2564,7 @@ def generate_market_digest_lang(items: list[dict], lang_code: str, date_display:
     ]
     voice_map = {
         "gu": "દિવ્ય ભાસ્કર / ગુજરાત સમાચારના અનુભવી બિઝનેસ રિપોર્ટરની જેમ એકદમ કુદરતી, સીધી અને જીવંત ગુજરાતીમાં લખો. અંગ્રેજીમાંથી સીધું ભાષાંતર કે પુસ્તકિયા શબ્દો (જેમ કે 'નિયમનકારી સંસ્થા દ્વારા', 'અનુસંધાને', 'પ્રક્રિયા પૂર્ણ થઈ') બિલકુલ ન વાપરો. રોજિંદા શેરબજારના વાચકોને તરત સમજાય તેવા સીધા વાક્યો અને આંકડા/મુદ્દા લખો.",
-        "hi": "दैनिक भास्कर / मिंट हिन्दी के अनुभवी बिजनेस रिपोर्टर जैसी सहज, सीधी और बोलचाल की हिन्दी में लिखें। किताबी या अंग्रेजी से अनुवाद जैसे वाक्य ('नियामक निकाय द्वारा', 'एक्सचेंज को सूचित किया') बिल्कुल न लिखें। सीधे मुद्दे, आंकड़े और असर साफ भाषा में बताएं।",
+        "hi": f"दैनिक भास्कर / Moneycontrol हिन्दी के अनुभवी बिजनेस रिपोर्टर जैसी सहज, बोलचाल की सीधी हिन्दी में लिखें। अंग्रेजी हेडलाइन ({en_title_ref}) का शाब्दिक अनुवाद न करें — हिन्दी पाठकों के लिए बिल्कुल अलग, असरदार हेडलाइन और स्वाभाविक शैली में लिखें। किताबी शब्द या AI/बॉट जैसा लहजा बिल्कुल न रखें।",
         "ta": "Write like a seasoned Dinamalar / Hindu Tamil business reporter — crisp, conversational contemporary Tamil, never stiff literal translation. Lead with concrete numbers, decisions, and plain facts.",
         "te": "Write like a seasoned Eenadu / Sakshi business reporter — natural, crisp contemporary Telugu, never stiff literal translation. Lead with concrete numbers, decisions, and plain facts.",
         "en": "Write like a veteran Mint / Economic Times Mumbai desk reporter — plain, sharp, active-voice Indian business English. Zero pompous AI words ('culminated', 'market watchdog', 'unveiled', 'underscores', 'pursuant to'). Lead directly with exact numbers, dates, and concrete decisions.",
@@ -3443,10 +3583,22 @@ def is_standalone_worthy(item: dict) -> tuple[bool, str, int]:
         if SEBI_ROUTINE_ADMIN_NOISE_RE.search(blob) or STANDALONE_SEBI_BLOCK_RE.search(blob):
             return False, "", 0
         if STANDALONE_SEBI_MEGA_RE.search(blob):
-            score = 135
+            score = 140
             if re.search(r"\bboard\s+meeting\b", blob, flags=re.I):
                 score += 30
             return True, "sebi", score
+        return False, "", 0
+
+    # 1B. RBI & PIB Major Policy Blockbusters (MPC/Repo/UPI/Cabinet/FTA/PLI)
+    if "rbi" in src or "reserve bank" in entity.lower():
+        if REG_ROUTINE_NOISE_RE.search(blob):
+            return False, "", 0
+        if re.search(r"\b(monetary\s+policy|mpc|repo\s+rate|upi\s+(?:limit|rules|framework)|credit\s+card|nbfc\s+norms|gold\s+loan|lending\s+norms|sovereign\s+gold\s+bond)\b", blob, flags=re.I):
+            return True, "rbi", 138
+        return False, "", 0
+    if "pib" in src or "govt of india" in entity.lower():
+        if re.search(r"\b(cabinet\s+(?:approves|clearance|nod)|ccea|free\s+trade|\bfta\b|trade\s+deal|pli\s+scheme|semiconductor|customs\s+duty|defence\s+(?:deal|dac|procurement))\b", blob, flags=re.I):
+            return True, "macro", 132
         return False, "", 0
 
     # 2. Major Large-Cap Stocks (>= ₹25,000 Cr): STRICTLY block Orders, Results, promoter/pledge/Reg 29/Reg 31/minor filings
@@ -3487,21 +3639,24 @@ SLUG_STOP_WORDS = {
 }
 
 
-def sanitize_standalone_slug(candidate_text: str, item: dict, kind: str, now_ist: datetime) -> str:
+def sanitize_standalone_slug(candidate_text: str, item: dict, kind: str, now_ist: datetime, lang_code: str = "en", other_lang_slug: str = "") -> str:
     """
-    Turns a human `url_slug` or English headline into a crisp, Google-friendly URL slug:
-      - Strips dates, years, ordinal dates (1st, 22nd, 31st), and bureaucratic filler words.
-      - Keeps 4-6 high-intent keywords (e.g., `sebi-sme-ipo-1-lakh-fpi-rules-22-dec-2026`).
-      - Appends date ONCE at the end cleanly.
+    Creates a SHORT, PERMANENT, NEWS-FOCUSED slug (3-5 crisp words, NO date/year clutter!)
+    with a DISTINCT Hindi-search slug for `hi` separate from `en`.
     """
-    date_part = now_ist.strftime("%d-%b-%Y").lower()
-    entity_raw = re.sub(r"\b(limited|ltd|private|pvt|india)\b", " ", str(item.get("entity") or "market"), flags=re.I)
-    entity_slug = re.sub(r"[^a-z0-9]+", "-", entity_raw.lower()).strip("-")
-    prefix = "sebi" if kind == "sebi" else (entity_slug[:26].rstrip("-") or "stock")
+    entity_raw = re.sub(r"\b(limited|ltd|private|pvt|india|govt\s+of|pib|exchange)\b", " ", str(item.get("entity") or "market"), flags=re.I)
+    ent_toks = [w for w in re.sub(r"[^a-z0-9]+", " ", entity_raw.lower()).split() if len(w) >= 2][:2]
+    if kind == "sebi":
+        prefix = "sebi"
+    elif kind == "rbi":
+        prefix = "rbi"
+    elif kind == "macro":
+        prefix = "india-govt"
+    else:
+        prefix = "-".join(ent_toks) or "stock"
     prefix_tokens = set(prefix.split("-"))
 
     clean_src = re.sub(r"(?<=\d),(?=\d)", "", str(candidate_text or "").lower())
-    clean_src = clean_src.replace(date_part, " ")
     raw_tokens = re.sub(r"[^a-z0-9\s-]", " ", clean_src).replace("-", " ").split()
 
     kept = []
@@ -3509,37 +3664,80 @@ def sanitize_standalone_slug(candidate_text: str, item: dict, kind: str, now_ist
     for w in raw_tokens:
         if not w or w in seen:
             continue
-        if re.fullmatch(r"\d{1,2}(?:st|nd|rd|th)", w):
-            continue
-        if re.fullmatch(r"20\d{2}", w):
+        if re.fullmatch(r"\d{1,2}(?:st|nd|rd|th)", w) or re.fullmatch(r"20\d{2}", w):
             continue
         if w in SLUG_STOP_WORDS:
             continue
         if len(w) < 2 and not w.isdigit():
             continue
-        if w.isdigit() and len(w) > 3:
+        if w.isdigit() and len(w) > 4:
             continue
         seen.add(w)
         kept.append(w)
-        if len(kept) >= 6:
+        if len(kept) >= 4:
             break
 
-    core = "-".join(kept) if kept else ("board-rules" if kind == "sebi" else "stock-filing")
-    slug = f"{prefix}-{core}-{date_part}"
-    slug = re.sub(r"-{2,}", "-", slug).strip("-")
-    return slug[:68].rstrip("-")
+    core = "-".join(kept) if kept else ("niyam" if lang_code == "hi" else "update")
+    slug = re.sub(r"-{2,}", "-", f"{prefix}-{core}").strip("-")[:54].rstrip("-")
+
+    if lang_code == "hi" and other_lang_slug and slug == other_lang_slug:
+        for old_p, new_p in [
+            ("-approval", "-manjuri"), ("-approved", "-manjuri"), ("-rules", "-niyam"),
+            ("-policy", "-niti"), ("-dividend", "-dividend-elan"), ("-buyback", "-buyback-ghoshna"),
+            ("-merger", "-merger-manjuri"), ("-demerger", "-demerger-plan"), ("-bonus", "-bonus-share"),
+            ("-split", "-share-split"), ("-acquisition", "-adhigrahan"),
+        ]:
+            if old_p in slug:
+                slug = slug.replace(old_p, new_p, 1)
+                break
+        if slug == other_lang_slug:
+            slug = f"{slug[:44].rstrip('-')}-hindi-news"
+    return slug[:58].rstrip("-")
 
 
-def make_standalone_slug(item: dict, kind: str, now_ist: datetime, en_draft: dict = None) -> str:
-    """Builds a crisp human keyword slug using the English draft's `url_slug` or `seo_title` first."""
-    if isinstance(en_draft, dict):
-        ai_slug = str(en_draft.get("url_slug") or "").strip()
+def make_standalone_slug(item: dict, kind: str, now_ist: datetime, draft: dict = None, lang_code: str = "en", other_lang_slug: str = "") -> str:
+    """Builds a short, news-focused permanent slug per language from `url_slug` or headline."""
+    if isinstance(draft, dict):
+        ai_slug = str(draft.get("url_slug") or "").strip()
         if ai_slug and len(re.findall(r"[a-z]{2,}", ai_slug.lower())) >= 2:
-            return sanitize_standalone_slug(ai_slug, item, kind, now_ist)
-        en_title = str(en_draft.get("seo_title") or "").strip()
-        if en_title:
-            return sanitize_standalone_slug(en_title, item, kind, now_ist)
-    return sanitize_standalone_slug(str(item.get("raw_title") or ""), item, kind, now_ist)
+            return sanitize_standalone_slug(ai_slug, item, kind, now_ist, lang_code=lang_code, other_lang_slug=other_lang_slug)
+        if lang_code == "en" and draft.get("seo_title"):
+            return sanitize_standalone_slug(str(draft["seo_title"]), item, kind, now_ist, lang_code=lang_code)
+    return sanitize_standalone_slug(str(item.get("raw_title") or ""), item, kind, now_ist, lang_code=lang_code, other_lang_slug=other_lang_slug)
+
+
+def verify_standalone_numbers_against_source(draft: dict, item: dict) -> list[str]:
+    """200/200 Python Numeric Integrity Guard: checks every ₹ Cr / ₹ करोड़ in standalone article against official PDF/XML/XBRL text."""
+    errs = []
+    art_blob = " ".join(
+        [str(draft.get("seo_title") or ""), str(draft.get("meta_description") or ""), str(draft.get("intro_paragraph") or "")]
+        + [str(x) for x in (draft.get("key_highlights") or [])]
+        + [f"{s.get('heading','')} {s.get('body','')}" for s in (draft.get("sections") or []) if isinstance(s, dict)]
+        + [str(x) for x in (draft.get("impact_points") or [])]
+        + [f"{f.get('q','')} {f.get('a','')}" for f in (draft.get("faqs") or []) if isinstance(f, dict)]
+    )
+    src_blob = f"{item.get('raw_title', '')} {item.get('raw_summary', '')} {item.get('market_cap_cr', '')}".replace(",", "")
+    seen_nums = set()
+    for m in re.finditer(r"(?:₹|Rs\.?|INR)\s*([0-9,]+(?:\.[0-9]+)?)\s*(?:crores?|cr\.?|करोड़)", art_blob, flags=re.I):
+        raw_num = m.group(1).replace(",", "")
+        if raw_num in seen_nums:
+            continue
+        seen_nums.add(raw_num)
+        try:
+            v = float(raw_num)
+        except Exception:
+            continue
+        if v <= 0:
+            continue
+        cands = {raw_num, f"{v:.2f}".rstrip("0").rstrip("."), f"{v:.1f}".rstrip("0").rstrip("."), str(int(round(v))), str(int(v))}
+        for mult in (10.0, 100.0, 10000000.0):
+            mv = v * mult
+            if mv >= 10:
+                cands.add(str(int(round(mv))))
+                cands.add(f"{mv:.2f}".rstrip("0").rstrip("."))
+        if not any(re.search(rf"(?<!\d){re.escape(c)}(?!\d)", src_blob) for c in cands if len(c) >= 1):
+            errs.append(f"Unverified figure '₹{raw_num} Cr/करोड़' not found in official PDF/XML/XBRL — verify exact unit/number and correct immediately!")
+    return errs
 
 
 def validate_standalone_quality(draft: dict, lang_code: str, item: dict) -> list[str]:
@@ -3571,11 +3769,16 @@ def validate_standalone_quality(draft: dict, lang_code: str, item: dict) -> list
         errs.append("intro_paragraph is too short.")
     if len(highlights) < 3:
         errs.append("key_highlights must contain 3-5 concrete factual bullet points.")
-    if len(sections) < 4:
-        errs.append("sections must contain 4 to 6 full-detail newspaper sub-sections with natural headings and comprehensive paragraphs.")
+    if len(sections) < 3 or len(sections) > 5:
+        errs.append("sections must contain 3 to 4 crisp, focused newspaper sub-sections (no unnecessary bloat!).")
+    q_heads = sum(1 for s in sections if "?" in str(s.get("heading") or ""))
+    if q_heads < 2:
+        errs.append(f"At least 2 section headings must be natural human investor questions ending with '?' (currently {q_heads}).")
     sec_words_total = sum(len(str(s.get("body") or "").split()) for s in sections) + len(intro.split())
-    if lang_code == "en" and sec_words_total < 340:
-        errs.append(f"Standalone article is too short ({sec_words_total} words). Expand to 480-720 words with EVERY verified figure, date, and business/investor implication from the filing!")
+    if sec_words_total < 220:
+        errs.append(f"Standalone article is too thin ({sec_words_total} words). Aim for a crisp, well-structured 340-480 words.")
+    elif sec_words_total > 680:
+        errs.append(f"Standalone article is unnecessarily long ({sec_words_total} words). Trim fluff down to a tight, punchy 360-500 words!")
     if len(impact_pts) < 2:
         errs.append("impact_points must contain 2-3 factual investor takeaways.")
     if len(faqs) < 3:
@@ -3617,7 +3820,7 @@ def validate_standalone_quality(draft: dict, lang_code: str, item: dict) -> list
     return errs
 
 
-def generate_standalone_article_lang(item: dict, kind: str, lang_code: str, date_display: str, trending_kws: list[str]) -> dict:
+def generate_standalone_article_lang(item: dict, kind: str, lang_code: str, date_display: str, trending_kws: list[str], en_title_ref: str = "") -> dict:
     lname = LANG_UI[lang_code]["name"]
     voice_map = {
         "gu": "દિવ્ય ભાસ્કર / ગુજરાત સમાચારના અનુભવી બિઝનેસ રિપોર્ટરની જેમ એકદમ કુદરતી, સીધી અને બોલચાલની ગુજરાતીમાં લખો. અંગ્રેજીનું શાબ્દિક ભાષાંતર કે પુસ્તકિયા શબ્દો બિલકુલ ન વાપરો. રોકાણકારને તરત સમજાય તેવી જીવંત ભાષામાં લખો.",
@@ -3665,17 +3868,20 @@ VERIFIED OFFICIAL SOURCE DATA:
 {json.dumps(source_payload, ensure_ascii=False, indent=2)}
 
 REQUIREMENTS:
-1. `seo_title`: Crisp, human newspaper headline in {lname} (42-76 chars EN / 42-86 chars Indic) with an ACTIVE VERB and the biggest exact number/change. NEVER use bot templates like "X: Y & Z Updated", "Overhaul", "Inspection Findings", or "Key Decisions Taken".
-2. `url_slug`: (English lowercase hyphenated slug, 3-5 core topic words ONLY, NO date/year/filler like 'key'/'taken'/'matter'/'decisions'/'updates' — e.g., `sebi-sme-ipo-1-lakh-fpi-rules` or `paytm-new-financial-services-unit`).
-3. `meta_description`: ONE crisp newsroom standfirst sentence (110-148 chars) in {lname} stating 1-2 concrete verified numbers/rules directly — NEVER write "SEBI has released a detailed...", "comprehensive", or "in this post".
-4. `intro_paragraph`: Crisp 2-3 sentence journalist lead starting straight with what happened and why it matters.
-4. `key_highlights`: 4 to 6 crisp 1-line factual bullet points covering the top concrete numbers, rules, and decisions from ACROSS the full `raw_summary` (so a mobile reader gets the complete picture in 15 seconds).
-5. `sections`: 4 to 6 FULL-DETAIL newspaper sub-sections (`heading` + `body` of 80-130 words each, split into 2 short paragraphs separated by `\n\n`, totalling ~500-750 words for the full article!):
-   - Read EVERY verified fact, ₹ figure, percentage, date, ratio, clause, and background detail from `raw_summary` and report it completely like a front-page Mint / Economic Times / Divya Bhaskar special report — ZERO shallow summaries!
-   - If the SEBI/regulator press release has multiple major agenda decisions (like Board Meeting items A–H), cover ALL major decisions across 4-6 clear sub-sections with exact figures. For a mega Large-Cap corporate filing, cover (1) Exact Deal/Event Numbers & Terms, (2) Strategic / Financial Background from the Filing, (3) Timeline, Approvals & Key Conditions, and (4) Practical Impact for Shareholders & Sector (ZERO buy/sell tips!).
-   - NEVER paste any URL or `.pdf` link or ask readers to download a PDF.
-   - Make roughly 30%-50% of the section `heading`s natural human-style factual QUESTIONS ending with `?` (e.g., "SME IPO માં નાના રોકાણકારો માટે શું બદલાયું?" / "વિદેશી રોકાણકારો (FPI) ને કઈ મોટી રાહત મળી?"), and keep the rest as crisp news sub-headings.
-   - Write like a real human journalist — NEVER copy-paste dry legal wording like "pursuant to a comprehensive review and rationalisation" or "align with the evolving sector". Stick strictly to verified details in `raw_summary`.
+INDEPENDENT LANGUAGE ANGLE (EN vs HI MUST NOT BE TRANSLATIONS OF EACH OTHER!):
+- If writing in Hindi (`hi`): Do NOT literally translate the English headline ("{en_title_ref}"). Craft a FRESH, punchy conversational Hindi headline, opening hook, and flow tailored for Hindi Google & Discover readers! Use a Hindi-search Romanized ASCII `url_slug` (e.g. `tata-steel-ninl-merger-manjuri`, DIFFERENT from English slug). Always use 'करोड़' (NEVER 'Cr') and 'महीने/साल/दिन'.
+- If writing in English (`en`): Write crisp Mint / Economic Times Mumbai newsdesk English with a sharp 3-5 word English `url_slug` (e.g. `tata-steel-ninl-merger-approval`).
+
+REQUIREMENTS:
+1. `seo_title`: Punchy, high-CTR human newspaper headline in {lname} (38-74 chars EN / 40-88 chars HI) with an ACTIVE VERB and the exact verified figure/decision. ZERO robotic templates.
+2. `url_slug`: SHORT, focused 3-5 word ASCII slug on the core news ONLY (NO date, NO year, NO filler words!).
+3. `meta_description`: ONE crisp newsroom standfirst sentence (102-148 chars) in {lname} stating 1-2 concrete verified numbers/rules directly.
+4. `intro_paragraph`: Crisp 2-3 sentence direct human lead starting straight with the verified news.
+5. `key_highlights`: 3 to 5 crisp 1-line verified bullet takeaways from the full PDF/XML/XBRL.
+6. `sections`: STRICTLY **3 to 4 CRISP, WELL-STRUCTURED SUB-SECTIONS** (~75-115 words each, split into 2 short paragraphs separated by `\n\n`, totalling a tight **350 to 480 words** — ZERO unnecessary stretching or bloat!):
+   - Read the FULL PDF/XML/XBRL text in `raw_summary` carefully and keep 200/200 numeric accuracy (check Lakhs vs Crores carefully — 100 Lakhs = 1 Crore!).
+   - At least **2 to 3 section headings MUST be natural human investor QUESTIONS ending with `?`** (e.g., EN: "What exactly did the board approve?", "What does this mean for existing shareholders?" | HI: "कंपनी ने असल में क्या बड़ा फैसला लिया है?", "शेयरधारकों पर इसका क्या असर पड़ेगा?").
+   - Write 100% like a real human reporter — ZERO AI/bot/automated/algorithm words, ZERO raw legal/CIN/XBRL jargon, ZERO buy/sell tips.
 6. `impact_box_title`: Short {lname} heading (can be a crisp question) for the investor takeaway box.
 7. `impact_points`: 2 to 3 concise, strictly factual bullet points on who/what segment is impacted (NO buy/sell advice, NO price targets).
 8. `faqs`: 3 crisp, search-intent factual {lname} FAQs answering exact questions readers search on Google.
@@ -4074,18 +4280,31 @@ def publish_standalone_breaking_posts(
 
         lang_payloads = {}
         en_draft_for_slug = None
+        sa_en_slug = ""
+        sa_hi_slug = ""
         try:
             ordered_lcs = ["en"] + [lc for lc in ACTIVE_LANGS if lc != "en"] if "en" in ACTIVE_LANGS else list(ACTIVE_LANGS)
             for lc in ordered_lcs:
-                print(f"   📝 [SA-{lc.upper()}] Writing dedicated {LANG_UI[lc]['name']} article for {item['entity']}...")
-                draft = generate_standalone_article_lang(item, kind, lc, date_display, sa_kws)
+                print(f"   📝 [SA-{lc.upper()}] Writing dedicated 100% human {LANG_UI[lc]['name']} article for {item['entity']}...")
+                draft = generate_standalone_article_lang(
+                    item, kind, lc, date_display, sa_kws,
+                    en_title_ref=str((en_draft_for_slug or {}).get("seo_title") or ""),
+                )
                 if lc == "en":
                     en_draft_for_slug = draft
+                    sa_en_slug = existing_today_slug or make_standalone_slug(item, kind, now_ist, draft=draft, lang_code="en")
+                    lc_slug = sa_en_slug
+                else:
+                    lc_slug = make_standalone_slug(item, kind, now_ist, draft=draft, lang_code=lc, other_lang_slug=sa_en_slug)
+                    if lc == "hi":
+                        sa_hi_slug = lc_slug
+                lc_roundup_url = f"{SITE_BASE_URL}/{'' if lc == 'en' else lc + '/'}posts/{ym_path}/{get_daily_slug_for_lang(lc, now_ist)}"
                 art_html = build_standalone_article_html(
-                    lc, draft, item, kind, now_ist, daily_roundup_url, recent_posts, sa_uid_short, sa_kws
+                    lc, draft, item, kind, now_ist, lc_roundup_url, recent_posts, sa_uid_short, sa_kws
                 )
                 lang_payloads[lc] = {
                     "title": draft["seo_title"],
+                    "slug": lc_slug,
                     "body_html": art_html,
                     "description": clean_meta_description(draft["meta_description"], max_len=152, lang_code=lc),
                 }
@@ -4094,8 +4313,8 @@ def publish_standalone_breaking_posts(
             print(f"   ⚠️ Standalone generation failed for {item['entity']}: {exc}")
             continue
 
-        sa_slug = existing_today_slug or make_standalone_slug(item, kind, now_ist, en_draft=en_draft_for_slug)
-        print(f"\n🚀 Publishing Standalone {kind.upper()} Post: [{item['entity']}] -> /{sa_slug}")
+        sa_slug = sa_en_slug or existing_today_slug or make_standalone_slug(item, kind, now_ist, draft=en_draft_for_slug, lang_code="en")
+        print(f"\n🚀 Publishing Standalone {kind.upper()} Post: [{item['entity']}] -> EN: /{sa_slug} | HI: /{sa_hi_slug or sa_slug}")
 
         local_thumb = None
         if create_editorial_news_thumbnail:
@@ -4141,6 +4360,7 @@ def publish_standalone_breaking_posts(
             thumb_url="",
             local_thumb_path=local_thumb,
             custom_slug=sa_slug,
+            auto_redirect=False,
         )
         mark_standalone_published(conn, uid, today_str, sa_slug, item["entity"], link_key=link_key, title_fp=title_fp)
         published_cnt += 1
@@ -4248,15 +4468,10 @@ def main():
         all_items = ranked_items_now
         daily_state["items"] = all_items
 
-    old_slug_today = str(daily_state.get("slug") or "").strip()
-    det_slug_now = build_dynamic_daily_news_slug(all_items, now_ist)
+    # LOCKED PERMANENT DAILY DIGEST URLs (NEVER change URL mid-day — zero redirect churn!)
+    daily_slug = str(daily_state.get("slug") or get_daily_slug(now_ist)).strip() or get_daily_slug(now_ist)
+    daily_hi_slug = str(daily_state.get("hi_slug") or get_daily_slug_for_lang("hi", now_ist)).strip()
     lead_id_now = str((lead_item_now or {}).get("id") or "")
-    lead_changed = bool(lead_id_now and lead_id_now != str(daily_state.get("last_lead_id") or ""))
-    slug_needs_upgrade = bool(
-        old_slug_today == get_daily_slug(now_ist)
-        or lead_changed
-        or (old_slug_today and old_slug_today != det_slug_now and not str(daily_state.get("last_lead_id") or ""))
-    )
 
     items_digest = hashlib.md5(
         json.dumps(
@@ -4267,7 +4482,6 @@ def main():
 
     needs_publish = (
         FORCE_REFRESH
-        or slug_needs_upgrade
         or int(daily_state.get("layout_ver") or 1) < DAILY_LAYOUT_VERSION
         or len(new_items) > 0
         or enriched_existing
@@ -4276,8 +4490,8 @@ def main():
         or not all(lc in (daily_state.get("published_langs") or []) for lc in ACTIVE_LANGS)
     )
     if not needs_publish:
-        print(f"\n✅ Today's Daily Market News post ({len(all_items)} updates | /{old_slug_today}) is already up-to-date in all {len(ACTIVE_LANGS)} languages.")
-        publish_standalone_breaking_posts(all_items, conn, now_ist, today_str, date_display, old_slug_today or det_slug_now, recent_posts)
+        print(f"\n✅ Today's Daily Market News post ({len(all_items)} updates | EN: /{daily_slug} | HI: /{daily_hi_slug}) is already up-to-date.")
+        publish_standalone_breaking_posts(all_items, conn, now_ist, today_str, date_display, daily_slug, recent_posts)
         return
 
     if not GEMINI_LIMITER.can_call(len(ACTIVE_LANGS)):
@@ -4288,39 +4502,35 @@ def main():
     print(f"📈 Live Google Trends / Search Intent Keywords: {trending_kws}")
 
     uid_short = hashlib.md5(today_str.encode()).hexdigest()[:8]
-    skip_slugs = set([old_slug_today, det_slug_now, get_daily_slug(now_ist)] + list(daily_state.get("prev_slugs") or []))
+    skip_slugs = set([daily_slug, daily_hi_slug, get_daily_slug(now_ist)] + list(daily_state.get("prev_slugs") or []))
     related_posts = [
         p for p in recent_posts
         if not any(sk and sk in str(p.get("url") or "") for sk in skip_slugs)
     ][:3]
 
-    print(f"\n✍️ Writing 100% Human + Discover/News SEO Digest ({len(all_items)} items | Lead: {(lead_item_now or {}).get('entity', '')}) in {len(ACTIVE_LANGS)} languages...")
+    print(f"\n✍️ Updating LOCKED Daily All-in-One Digest ({len(all_items)} items | EN: /{daily_slug} | HI: /{daily_hi_slug})...")
     lang_payloads = {}
-    en_draft_for_slug = None
+    en_draft_for_ref = None
     ordered_lcs = ["en"] + [lc for lc in ACTIVE_LANGS if lc != "en"] if "en" in ACTIVE_LANGS else list(ACTIVE_LANGS)
     for lc in ordered_lcs:
         print(f"   📝 [{lc.upper()}] Drafting crisp {LANG_UI[lc]['name']} market news brief...")
-        draft = generate_market_digest_lang(all_items, lc, date_display, trending_kws)
+        draft = generate_market_digest_lang(
+            all_items, lc, date_display, trending_kws,
+            en_title_ref=str((en_draft_for_ref or {}).get("seo_title") or ""),
+        )
         if lc == "en":
-            en_draft_for_slug = draft
+            en_draft_for_ref = draft
         art_html = build_daily_news_html(lc, draft, all_items, now_ist, related_posts, uid_short, trending_kws)
+        lc_daily_slug = daily_slug if lc == "en" else (daily_hi_slug if lc == "hi" else daily_slug)
         lang_payloads[lc] = {
             "title": draft["seo_title"],
+            "slug": lc_daily_slug,
             "body_html": art_html,
             "description": clean_meta_description(draft["meta_description"], max_len=152, lang_code=lc),
         }
         time.sleep(1.2)
 
-    # Finalize dynamic slug matching today's #1 BEST story (updates automatically if a better story arrived!)
-    daily_slug = build_dynamic_daily_news_slug(all_items, now_ist, en_draft=en_draft_for_slug)
-    if old_slug_today and old_slug_today != daily_slug:
-        prev_slugs = list(daily_state.get("prev_slugs") or [])
-        if old_slug_today not in prev_slugs:
-            prev_slugs.append(old_slug_today)
-        daily_state["prev_slugs"] = prev_slugs[-8:]
-        print(f"🔄 Dynamic Best-News Slug updated -> /{daily_slug} (previous: /{old_slug_today})")
-    else:
-        print(f"🔗 Dynamic Best-News Slug: /{daily_slug}")
+    print(f"🔒 Locked Daily Digest Slugs (No URL Change) -> EN: /{daily_slug} | HI: /{daily_hi_slug}")
 
     local_thumb = None
     if create_editorial_news_thumbnail:
@@ -4370,9 +4580,11 @@ def main():
         thumb_url="",
         local_thumb_path=local_thumb,
         custom_slug=daily_slug,
+        auto_redirect=False,
     )
 
     daily_state["slug"] = daily_slug
+    daily_state["hi_slug"] = daily_hi_slug
     daily_state["last_lead_id"] = lead_id_now
     daily_state["last_published_count"] = len(all_items)
     daily_state["last_published_hash"] = items_digest
