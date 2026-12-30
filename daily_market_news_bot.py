@@ -64,9 +64,9 @@ ENABLE_STANDALONE_POSTS = os.environ.get("ENABLE_STANDALONE_POSTS", "true").lowe
 MAX_STANDALONE_POSTS_PER_DAY = int(os.environ.get("MAX_STANDALONE_POSTS_PER_DAY", "3"))
 MAX_STANDALONE_POSTS_PER_RUN = int(os.environ.get("MAX_STANDALONE_POSTS_PER_RUN", "3"))
 STANDALONE_LARGE_CAP_MIN_CR = float(os.environ.get("STANDALONE_LARGE_CAP_MIN_CR", "20000.0"))
-STANDALONE_MIN_DEAL_CR = float(os.environ.get("STANDALONE_MIN_DEAL_CR", "300.0"))
-DAILY_LAYOUT_VERSION = 15      # Locked permanent daily URLs (EN+HI) + official PDF/XML/XBRL links
-STANDALONE_LAYOUT_VERSION = 15 # Independent EN+HI top-3 standalone posts + 200/200 numeric check
+STANDALONE_MIN_DEAL_CR = float(os.environ.get("STANDALONE_MIN_DEAL_CR", "500.0"))
+DAILY_LAYOUT_VERSION = 17      # Fixed once-per-day slug: today-share-news-DD-MM-YYYY
+STANDALONE_LAYOUT_VERSION = 16 # Large-Cap-ONLY + Major Policy Standalone (excluded from combined digest)
 MIN_STANDALONE_SOURCE_CHARS = int(os.environ.get("MIN_STANDALONE_SOURCE_CHARS", "220"))
 FORCE_REFRESH = os.environ.get("FORCE_REFRESH", "false").lower() == "true"
 FORCE_NEW_SLUG = os.environ.get("FORCE_NEW_SLUG", "false").lower() == "true"
@@ -839,10 +839,23 @@ def _strip_ai_bot_terms(text: str) -> str:
     return re.sub(r"[ \t]{2,}", " ", s).strip()
 
 
+KNOWN_UPPER_ACRONYMS = (
+    "BHEL", "HAL", "BEL", "NTPC", "ONGC", "RVNL", "IRCTC", "IRFC", "NHPC", "NBCC",
+    "HUDCO", "IOCL", "BPCL", "HPCL", "GAIL", "SAIL", "CIL", "PFC", "REC", "SBI",
+    "HDFC", "ICICI", "TCS", "HCL", "OPGCL", "PGCIL", "BSNL", "MTNL", "DRDO", "ISRO",
+    "SEBI", "RBI", "NSE", "BSE", "NCLT", "USFDA", "EPC", "PSU", "BESS", "HVDC", "GIS",
+)
+_ACRONYM_FIX_RES = [(re.compile(rf"\b{acr}\b", flags=re.IGNORECASE), acr) for acr in KNOWN_UPPER_ACRONYMS]
+
+
 def clean_human_text(obj):
     if isinstance(obj, str):
         s = _strip_ai_bot_terms(obj.translate(INDIC_DIGIT_TRANS))
         s = re.sub(r"\*\*([^*]+)\*\*", r"\1", s)
+        s = re.sub(r"\b(?:Rs\.?|INR)\s*(?=\d)", "₹", s, flags=re.IGNORECASE)
+        s = re.sub(r"₹\s+(?=\d)", "₹", s)
+        for _rx, _acr in _ACRONYM_FIX_RES:
+            s = _rx.sub(_acr, s)
         if re.search(r"[\u0900-\u097F]", s):
             s = re.sub(r"(\d[\d,\.]*)\s*(?:Cr\.?|crores?)\b", r"\1 करोड़", s, flags=re.IGNORECASE)
             s = re.sub(r"\b(\d+(?:\.\d+)?)\s*months?\b", r"\1 महीने", s, flags=re.IGNORECASE)
@@ -875,17 +888,15 @@ def clean_human_text(obj):
 
 
 def get_daily_slug(now_ist=None) -> str:
+    """Fixed ONCE-PER-DAY focus slug: today-share-news-DD-MM-YYYY (e.g. today-share-news-30-12-2026)."""
     dt = now_ist or get_ist_now()
-    return f"today-stock-market-news-{dt.strftime('%d-%b-%Y').lower()}"
+    return f"today-share-news-{dt.strftime('%d-%m-%Y')}"
 
 
 def get_daily_slug_for_lang(lang_code: str, now_ist=None) -> str:
-    """LOCKED permanent daily digest slug per language — NEVER changes mid-day!"""
+    """LOCKED permanent daily digest slug per language — generated ONCE per day, NEVER changes!"""
     dt = now_ist or get_ist_now()
-    d_part = dt.strftime("%d-%b-%Y").lower()
-    if lang_code == "hi":
-        return f"aaj-ke-share-bazar-samachar-{d_part}"
-    return f"today-stock-market-news-{d_part}"
+    return f"today-share-news-{dt.strftime('%d-%m-%Y')}"
 
 
 DAILY_SLUG_FILLER_WORDS = {
@@ -1348,9 +1359,9 @@ def load_daily_state(conn=None) -> dict:
             )
         cleaned_state_items.append(it)
     state["items"] = cleaned_state_items
-    # LOCK today's daily digest slug permanently so URL NEVER changes mid-day!
-    if not state.get("slug"):
-        state["slug"] = slug
+    # LOCK today's daily digest slug permanently (today-share-news-DD-MM-YYYY) — NEVER changes mid-day!
+    state["slug"] = slug
+    state["hi_slug"] = get_daily_slug_for_lang("hi", now_ist)
     return state
 
 
@@ -1411,8 +1422,10 @@ def fetch_live_trending_keywords(items: list[dict]) -> list[str]:
         except Exception:
             continue
 
-    if not found:
-        found = [f"{ent} news today" for ent in top_entities[:3]] + ["Indian stock market news today", "NSE BSE updates today"]
+    if not any("today share news" in x.lower() for x in found):
+        found.insert(0, "today share news")
+    if len(found) < 3:
+        found.extend([f"{ent} news today" for ent in top_entities[:2]] + ["Indian stock market news today", "NSE BSE updates today"])
     return found[:6]
 
 
@@ -1456,31 +1469,74 @@ def _xml_child_text(node, names: set[str]) -> str:
     return ""
 
 
-def _extract_pdf_text_bytes(pdf_bytes: bytes, max_chars: int = 16000, max_pages: int = 24, section_aware: bool = True) -> str:
+def _extract_html_tables_structured(raw_html: str) -> list[str]:
+    rows_out = []
+    for tbl_m in re.findall(r"<table\b[^>]*>(.*?)</table>", str(raw_html or ""), flags=re.I | re.S):
+        for tr_m in re.findall(r"<tr\b[^>]*>(.*?)</tr>", tbl_m, flags=re.I | re.S):
+            cells = [" ".join(html.unescape(re.sub(r"<[^>]+>", " ", c)).split()).strip()
+                     for c in re.findall(r"<t[hd]\b[^>]*>(.*?)</t[hd]>", tr_m, flags=re.I | re.S)]
+            cells = [c for c in cells if c]
+            if len(cells) >= 2:
+                rows_out.append(" | ".join(cells[:7]))
+    return rows_out
+
+
+def _extract_pdf_text_bytes(pdf_bytes: bytes, max_chars: int = 18000, max_pages: int = 24, section_aware: bool = True) -> str:
     """
-    Extracts clean text from official PDFs (including long 15-20 page SEBI Board Meeting Press Releases).
-    When a multi-page regulatory PDF exceeds `max_chars`, uses section-aware proportional extraction
-    so EVERY major section (A, B, C... H) and its concrete numbers/rules are preserved!
+    HIGH-CLARITY TABLE-AWARE PDF READER:
+      1) Uses pdfplumber (if installed) to extract BOTH structured Annexure/SEBI tables (`Col1 | Col2`)
+         and clean page text across front & final pages.
+      2) Falls back seamlessly to pypdf.
+      3) Uses section-aware proportional extraction for long SEBI/RBI Board releases.
     """
     if not pdf_bytes:
         return ""
     try:
-        import io
-        from pypdf import PdfReader
-        reader = PdfReader(io.BytesIO(pdf_bytes))
-        total_pdf_pages = len(reader.pages)
-        # For long PDFs (> max_pages), read front pages AND the final 3 pages (SEBI Adjudication Orders print final penalty/order at the very end!)
-        if total_pdf_pages > max_pages and max_pages >= 6:
-            chosen_indices = list(range(max_pages - 3)) + list(range(total_pdf_pages - 3, total_pdf_pages))
-        else:
-            chosen_indices = list(range(min(total_pdf_pages, max_pages)))
         cleaned_pages = []
-        for pg_i in chosen_indices:
-            txt = (reader.pages[pg_i].extract_text() or "").strip()
-            if not txt:
-                continue
-            txt = re.sub(r"\bPage\s+\d+\s+of\s+\d+\b", " ", txt, flags=re.I)
-            cleaned_pages.append(txt.strip())
+        try:
+            import pdfplumber
+            with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
+                total_pdf_pages = len(pdf.pages)
+                if total_pdf_pages > max_pages and max_pages >= 6:
+                    chosen_indices = list(range(max_pages - 3)) + list(range(total_pdf_pages - 3, total_pdf_pages))
+                else:
+                    chosen_indices = list(range(min(total_pdf_pages, max_pages)))
+                for pg_i in chosen_indices:
+                    page = pdf.pages[pg_i]
+                    txt = (page.extract_text(layout=False) or "").strip()
+                    tbl_lines = []
+                    try:
+                        for tbl in (page.extract_tables() or []):
+                            for row in (tbl or []):
+                                cells = [" ".join(str(c or "").split()).strip() for c in row]
+                                cells = [c for c in cells if c]
+                                if len(cells) >= 2:
+                                    tbl_lines.append(" | ".join(cells[:7]))
+                    except Exception:
+                        pass
+                    pg_combined = txt
+                    if tbl_lines:
+                        pg_combined = (pg_combined + "\n[TABLE DATA] " + " ; ".join(tbl_lines[:24])).strip()
+                    if pg_combined:
+                        pg_combined = re.sub(r"\bPage\s+\d+\s+of\s+\d+\b", " ", pg_combined, flags=re.I)
+                        cleaned_pages.append(pg_combined.strip())
+        except Exception:
+            cleaned_pages = []
+
+        if not cleaned_pages:
+            from pypdf import PdfReader
+            reader = PdfReader(io.BytesIO(pdf_bytes))
+            total_pdf_pages = len(reader.pages)
+            if total_pdf_pages > max_pages and max_pages >= 6:
+                chosen_indices = list(range(max_pages - 3)) + list(range(total_pdf_pages - 3, total_pdf_pages))
+            else:
+                chosen_indices = list(range(min(total_pdf_pages, max_pages)))
+            for pg_i in chosen_indices:
+                txt = (reader.pages[pg_i].extract_text() or "").strip()
+                if not txt:
+                    continue
+                txt = re.sub(r"\bPage\s+\d+\s+of\s+\d+\b", " ", txt, flags=re.I)
+                cleaned_pages.append(txt.strip())
         if not cleaned_pages:
             return ""
 
@@ -1558,26 +1614,54 @@ def _ocr_scanned_pdf_with_gemini(pdf_bytes: bytes) -> str:
     return ""
 
 
-def _extract_xbrl_xml_bytes(xml_bytes: bytes, max_chars: int = 16000) -> str:
-    """Reads FULL XML / XBRL corporate filings and auto-converts raw INR numbers >= 1 Crore."""
+def _extract_xbrl_xml_bytes(xml_bytes: bytes, max_chars: int = 18000) -> str:
+    """
+    DEEP XBRL / XML READER:
+      - Parses XBRL unitRef & scale attributes accurately (Lakhs vs Crores vs raw INR).
+      - Decodes embedded HTML tables inside XBRL TextBlocks into crisp `Key | Value` rows.
+      - Auto-annotates raw INR values >= 1 Crore (`= ₹X.XX Cr`).
+    """
     ignore = {"identifier", "scheme", "instant", "startdate", "enddate", "measure", "explicitmember", "typedmember", "context", "unit", "schemaref"}
     lines = []
     try:
-        for elem in ET.fromstring(xml_bytes).iter():
+        root = ET.fromstring(xml_bytes)
+        unit_map = {}
+        for u_el in root.iter():
+            if u_el.tag.split("}")[-1].lower() == "unit":
+                uid = u_el.attrib.get("id", "")
+                m_txt = " ".join((ch.text or "").strip() for ch in u_el.iter() if ch.tag.split("}")[-1].lower() == "measure").strip()
+                if uid and m_txt:
+                    unit_map[uid] = m_txt
+
+        for elem in root.iter():
             val = (elem.text or "").strip()
             tag_local = elem.tag.split("}")[-1].strip()
             if not val or tag_local.lower() in ignore:
                 continue
-            val_clean = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", val)).split())
+            raw_unesc = html.unescape(val)
+            label = re.sub(r"(?<!^)(?=[A-Z])", " ", tag_local)
+            if "<table" in raw_unesc.lower():
+                t_rows = _extract_html_tables_structured(raw_unesc)
+                if t_rows:
+                    lines.append(f"{label} [TABLE]: " + " ; ".join(t_rows[:25]))
+                    continue
+            val_clean = " ".join(re.sub(r"<[^>]+>", " ", raw_unesc).split()).strip()
             if not val_clean:
                 continue
-            label = re.sub(r"(?<!^)(?=[A-Z])", " ", tag_local)
+            u_ref = elem.attrib.get("unitRef", "")
+            u_desc = unit_map.get(u_ref, u_ref)
             disp = val_clean
-            if re.fullmatch(r"\d+(?:\.\d+)?", val_clean) and not re.search(r"(code|scrip|cin|isin|pin|phone|year|date|number|no)", tag_local, flags=re.I):
+            if re.fullmatch(r"-?\d+(?:\.\d+)?", val_clean) and not re.search(r"(code|scrip|cin|isin|pin|phone|year|date|number|no|serial)", tag_local, flags=re.I):
                 try:
                     nf = float(val_clean)
-                    if nf >= 10000000:
-                        disp = f"{val_clean} (= ₹{nf / 10000000.0:,.2f} Cr)"
+                    scale_attr = elem.attrib.get("scale")
+                    nf_scaled = nf * (10 ** int(scale_attr)) if (scale_attr and re.fullmatch(r"-?\d+", str(scale_attr).strip())) else nf
+                    if abs(nf_scaled) >= 10000000 and ("inr" in u_desc.lower() or not u_desc):
+                        disp = f"{val_clean} (= ₹{nf_scaled / 10000000.0:,.2f} Cr)"
+                    elif "lakh" in tag_local.lower() and abs(nf) >= 1:
+                        disp = f"{val_clean} Lakhs (= ₹{nf / 100.0:,.2f} Cr)"
+                    elif u_desc and "inr" in u_desc.lower():
+                        disp = f"{val_clean} ({u_desc})"
                 except Exception:
                     pass
             ln = f"{label}: {disp}"
@@ -1682,11 +1766,13 @@ def enrich_item_details(entry: dict) -> str:
                 return f"{base_summary} | XML/XBRL Filing points: {xml_txt}"[:14200]
 
         if not is_reg_or_macro:
+            tbl_rows = _extract_html_tables_structured(r.text)
             raw_txt = strip_html(r.text)
             raw_txt = re.sub(r"\bCIN\s*[:\-]?\s*[A-Z0-9]{15,25}\b", " ", raw_txt, flags=re.I)
             raw_txt = " ".join(raw_txt.split()).strip()
-            if len(raw_txt) > 100:
-                return f"{base_summary} | Filing points: {raw_txt[:5000]}"[:5400]
+            tbl_prefix = ("[FILING TABLE: " + " ; ".join(tbl_rows[:35])[:4500] + "] ") if tbl_rows else ""
+            if len(raw_txt) > 80 or tbl_prefix:
+                return f"{base_summary} | Filing points: {tbl_prefix}{raw_txt[:6500]}"[:11500]
             return base_summary
 
         raw_html = r.text
@@ -2596,7 +2682,7 @@ REQUIREMENTS:
      * HI: "Tata Steel को NINL मर्जर पर NCLT की हरी झंडी, Mankind रिजल्ट डेट और बड़े अपडेट्स ({short_date_display})"
    - STRICTLY BANNED boring/robotic titles: NEVER write generic titles like "Stock Updates", "Daily Market News", "Market Round-Up", "આજના શેરબજાર સમાચાર", or a dry comma-list of companies without stating the concrete event!
 1B. `url_slug`: (English lowercase hyphenated slug, 3-6 high-intent keywords anchored to today's #1 BIGGEST STORY — NO date/year/filler words like 'today'/'news'/'updates', e.g. `tata-steel-ninl-merger-mankind-pharma` or `sebi-sme-ipo-1-lakh-tata-steel-merger`).
-2. `meta_description`: ONE crisp, natural newsroom summary sentence (110-148 chars) in {lname} naming 2-3 real companies/regulators and exact figures — ZERO robotic filler like "Read all latest updates" or "in this article".
+2. `meta_description`: ONE crisp, natural newsroom summary sentence (110-148 chars) in {lname} naturally weaving the focus keyword ("Today Share News" / "आज के शेयर समाचार") with 2-3 real companies/regulators and exact figures — ZERO robotic filler.
 3. `intro_paragraph`: Crisp 3-4 sentence (~65-85 words) human newsroom lead starting straight with the #1 headline development and setting clear context for today's top market triggers.
 4. `key_highlights`: 3 to 4 crisp 1-line bullet takeaways covering the biggest updates today (helps mobile/Discover readers scan fast).
 5. `news_briefs`: EXACTLY {len(items)} items in the EXACT SAME order (`item_no` 1 to {len(items)}), copying each `item_no` and `id` verbatim from input:
@@ -3886,10 +3972,11 @@ REQUIREMENTS:
 3. `meta_description`: ONE crisp newsroom standfirst sentence (102-148 chars) in {lname} stating 1-2 concrete verified numbers/rules directly.
 4. `intro_paragraph`: Crisp 2-3 sentence direct human lead starting straight with the verified news.
 5. `key_highlights`: 3 to 5 crisp 1-line verified bullet takeaways from the full PDF/XML/XBRL.
-6. `sections`: STRICTLY **3 to 4 CRISP, WELL-STRUCTURED SUB-SECTIONS** (~75-115 words each, split into 2 short paragraphs separated by `\n\n`, totalling a tight **350 to 480 words** — ZERO unnecessary stretching or bloat!):
-   - Read the FULL PDF/XML/XBRL text in `raw_summary` carefully and keep 200/200 numeric accuracy (check Lakhs vs Crores carefully — 100 Lakhs = 1 Crore!).
+6. `sections`: STRICTLY **3 to 4 COMPLETE, WELL-STRUCTURED SUB-SECTIONS** (~95-130 words each, split into 2 short paragraphs separated by `\n\n`, totalling **400 to 540 words** — rich in concrete facts from the PDF/XBRL/XML, ZERO filler!):
+   - Read EVERY table row and clause in `raw_summary` carefully and keep 200/200 numeric accuracy (100 Lakhs = 1 Crore!).
+   - ALWAYS use **`₹`** (NEVER `Rs` or `Rs.`), keep PSU/stock acronyms in ALL CAPS (`BHEL`, `HAL`, `BEL`, `NTPC`, `ONGC`, `RVNL`, `SBI`), and NEVER put cryptic filing abbreviations (like `LNTP`, `Reg 30`, `LODR`) in `seo_title` — use plain reader-friendly language in the headline and explain technical terms clearly inside the body!
    - At least **2 to 3 section headings MUST be natural human investor QUESTIONS ending with `?`** (e.g., EN: "What exactly did the board approve?", "What does this mean for existing shareholders?" | HI: "कंपनी ने असल में क्या बड़ा फैसला लिया है?", "शेयरधारकों पर इसका क्या असर पड़ेगा?").
-   - Write 100% like a real human reporter — ZERO AI/bot/automated/algorithm words, ZERO raw legal/CIN/XBRL jargon, ZERO buy/sell tips.
+   - Write 100% like a real senior Indian financial reporter — ZERO AI/bot/automated/algorithm words, ZERO raw CIN/XBRL jargon, ZERO buy/sell tips.
 6. `impact_box_title`: Short {lname} heading (can be a crisp question) for the investor takeaway box.
 7. `impact_points`: 2 to 3 concise, strictly factual bullet points on who/what segment is impacted (NO buy/sell advice, NO price targets).
 8. `faqs`: 3 crisp, search-intent factual {lname} FAQs answering exact questions readers search on Google.
@@ -4222,6 +4309,7 @@ def publish_standalone_breaking_posts(
     date_display: str,
     daily_slug: str,
     recent_posts: list[dict],
+    daily_state: dict = None,
 ) -> int:
     """
     Automatically publishes dedicated single-topic 5-language breaking posts for:
@@ -4371,6 +4459,23 @@ def publish_standalone_breaking_posts(
             auto_redirect=False,
         )
         mark_standalone_published(conn, uid, today_str, sa_slug, item["entity"], link_key=link_key, title_fp=title_fp)
+        if isinstance(daily_state, dict):
+            sa_list = daily_state.setdefault("standalone_published", [])
+            sa_entry = {
+                "id": str(item.get("id") or ""),
+                "uid": uid,
+                "entity": item["entity"],
+                "en_title": str((lang_payloads.get("en") or {}).get("title") or item["entity"]),
+                "hi_title": str((lang_payloads.get("hi") or {}).get("title") or item["entity"]),
+                "en_slug": sa_slug,
+                "hi_slug": sa_hi_slug or sa_slug,
+                "en_url": pub_res.get("url", ""),
+                "hi_url": (pub_res.get("urls") or {}).get("hi", ""),
+            }
+            sa_list = [x for x in sa_list if isinstance(x, dict) and x.get("id") != sa_entry["id"]]
+            sa_list.append(sa_entry)
+            daily_state["standalone_published"] = sa_list
+            save_daily_state(daily_state)
         published_cnt += 1
         print(f"   🎉 Published Standalone {kind.upper()} Post in ALL {len(ACTIVE_LANGS)} LANGUAGES:")
         for lc, u in (pub_res.get("urls") or {"en": pub_res.get("url")}).items():
@@ -4470,20 +4575,45 @@ def main():
         print(f"\nℹ️ No material Large/Mid/Small Cap or Regulator/PIB updates found yet for {date_display}.")
         return
 
-    # Always keep the #1 BEST / HIGHEST-IMPACT story at index 0 so Title, Slug & Thumbnail reflect it!
-    lead_item_now, ranked_items_now = rank_best_news_for_seo(all_items)
-    if ranked_items_now:
-        all_items = ranked_items_now
-        daily_state["items"] = all_items
-
     # LOCKED PERMANENT DAILY DIGEST URLs (NEVER change URL mid-day — zero redirect churn!)
-    daily_slug = str(daily_state.get("slug") or get_daily_slug(now_ist)).strip() or get_daily_slug(now_ist)
-    daily_hi_slug = str(daily_state.get("hi_slug") or get_daily_slug_for_lang("hi", now_ist)).strip()
+    daily_slug = get_daily_slug(now_ist)
+    daily_hi_slug = get_daily_slug_for_lang("hi", now_ist)
+
+    # STEP 3A: Publish Dedicated Large-Cap / Major Policy Standalone Posts FIRST!
+    sa_count = publish_standalone_breaking_posts(
+        all_items, conn, now_ist, today_str, date_display, daily_slug, recent_posts, daily_state=daily_state
+    )
+    if sa_count:
+        print(f"\n🚀 Total Large-Cap / Major Policy Standalone Posts published this run: {sa_count}")
+
+    # Collect ALL stories published as Standalone today (from daily_state + SQLite) & EXCLUDE them from combined Daily Digest!
+    sa_entries_today = [x for x in (daily_state.get("standalone_published") or []) if isinstance(x, dict)]
+    sa_ids_today = {str(x.get("id") or "") for x in sa_entries_today if x.get("id")}
+    sa_uids_db = {
+        str(r[0]) for r in conn.execute(
+            "SELECT item_uid FROM standalone_posts WHERE day_key = ? AND slug != 'already-live-dedup'",
+            (today_str,),
+        ).fetchall()
+    }
+    digest_items = []
+    for it in all_items:
+        it_uid, _, _ = make_permanent_item_uid(str(it.get("raw_title") or ""), str(it.get("link") or ""))
+        if str(it.get("id") or "") in sa_ids_today or it_uid in sa_uids_db:
+            continue
+        digest_items.append(it)
+
+    if not digest_items:
+        print(f"\n✅ All {len(all_items)} major news story(ies) today were published as dedicated Standalone posts — skipping combined Daily Digest to prevent duplication!")
+        return
+
+    lead_item_now, ranked_digest_now = rank_best_news_for_seo(digest_items)
+    if ranked_digest_now:
+        digest_items = ranked_digest_now
     lead_id_now = str((lead_item_now or {}).get("id") or "")
 
     items_digest = hashlib.md5(
         json.dumps(
-            [(it.get("id", ""), len(str(it.get("raw_summary") or ""))) for it in all_items],
+            [(it.get("id", ""), len(str(it.get("raw_summary") or ""))) for it in digest_items],
             ensure_ascii=False,
         ).encode("utf-8")
     ).hexdigest()
@@ -4491,44 +4621,55 @@ def main():
     needs_publish = (
         FORCE_REFRESH
         or int(daily_state.get("layout_ver") or 1) < DAILY_LAYOUT_VERSION
-        or len(new_items) > 0
         or enriched_existing
         or items_digest != str(daily_state.get("last_published_hash") or "")
-        or len(all_items) != int(daily_state.get("last_published_count") or 0)
+        or len(digest_items) != int(daily_state.get("last_published_count") or 0)
         or not all(lc in (daily_state.get("published_langs") or []) for lc in ACTIVE_LANGS)
     )
     if not needs_publish:
-        print(f"\n✅ Today's Daily Market News post ({len(all_items)} updates | EN: /{daily_slug} | HI: /{daily_hi_slug}) is already up-to-date.")
-        publish_standalone_breaking_posts(all_items, conn, now_ist, today_str, date_display, daily_slug, recent_posts)
+        print(f"\n✅ Today's Daily Market News post ({len(digest_items)} non-standalone updates | EN: /{daily_slug} | HI: /{daily_hi_slug}) is already up-to-date.")
         return
 
     if not GEMINI_LIMITER.can_call(len(ACTIVE_LANGS)):
         print(f"🛑 Insufficient Gemini quota remaining today to update all {len(ACTIVE_LANGS)} languages.")
         return
 
-    trending_kws = fetch_live_trending_keywords(all_items)
+    trending_kws = fetch_live_trending_keywords(digest_items)
     print(f"📈 Live Google Trends / Search Intent Keywords: {trending_kws}")
 
     uid_short = hashlib.md5(today_str.encode()).hexdigest()[:8]
     skip_slugs = set([daily_slug, daily_hi_slug, get_daily_slug(now_ist)] + list(daily_state.get("prev_slugs") or []))
-    related_posts = [
+    sa_related_links = []
+    for sa_e in sa_entries_today:
+        if sa_e.get("en_url"):
+            sa_related_links.append({
+                "title": sa_e.get("en_title") or sa_e.get("entity", ""),
+                "url": sa_e.get("en_url"),
+                "langs": {
+                    "en": {"title": sa_e.get("en_title") or sa_e.get("entity", ""), "url": sa_e.get("en_url")},
+                    "hi": {"title": sa_e.get("hi_title") or sa_e.get("en_title") or sa_e.get("entity", ""), "url": sa_e.get("hi_url") or sa_e.get("en_url")},
+                },
+            })
+    other_recent = [
         p for p in recent_posts
         if not any(sk and sk in str(p.get("url") or "") for sk in skip_slugs)
-    ][:3]
+        and str(p.get("url") or "") not in {x["url"] for x in sa_related_links}
+    ]
+    related_posts = (sa_related_links + other_recent)[:4]
 
-    print(f"\n✍️ Updating LOCKED Daily All-in-One Digest ({len(all_items)} items | EN: /{daily_slug} | HI: /{daily_hi_slug})...")
+    print(f"\n✍️ Updating LOCKED Daily All-in-One Digest ({len(digest_items)} remaining items; {len(all_items) - len(digest_items)} standalone excluded | EN: /{daily_slug} | HI: /{daily_hi_slug})...")
     lang_payloads = {}
     en_draft_for_ref = None
     ordered_lcs = ["en"] + [lc for lc in ACTIVE_LANGS if lc != "en"] if "en" in ACTIVE_LANGS else list(ACTIVE_LANGS)
     for lc in ordered_lcs:
         print(f"   📝 [{lc.upper()}] Drafting crisp {LANG_UI[lc]['name']} market news brief...")
         draft = generate_market_digest_lang(
-            all_items, lc, date_display, trending_kws,
+            digest_items, lc, date_display, trending_kws,
             en_title_ref=str((en_draft_for_ref or {}).get("seo_title") or ""),
         )
         if lc == "en":
             en_draft_for_ref = draft
-        art_html = build_daily_news_html(lc, draft, all_items, now_ist, related_posts, uid_short, trending_kws)
+        art_html = build_daily_news_html(lc, draft, digest_items, now_ist, related_posts, uid_short, trending_kws)
         lc_daily_slug = daily_slug if lc == "en" else (daily_hi_slug if lc == "hi" else daily_slug)
         lang_payloads[lc] = {
             "title": draft["seo_title"],
@@ -4542,30 +4683,30 @@ def main():
 
     local_thumb = None
     if create_editorial_news_thumbnail:
-        sebi_lead = next((it for it in all_items if "sebi" in str(it.get("source") or "").lower() or it.get("entity") == "SEBI"), None)
-        large_lead = next((it for it in all_items if it.get("cap_label") == "Large Cap"), None)
-        pos_cnt = sum(1 for it in all_items if it.get("sentiment") != "negative")
-        neg_cnt = len(all_items) - pos_cnt
-        top_names = ", ".join(dict.fromkeys(it["entity"] for it in all_items[:3] if it.get("entity")))
+        sebi_lead = next((it for it in digest_items if "sebi" in str(it.get("source") or "").lower() or it.get("entity") == "SEBI"), None)
+        large_lead = next((it for it in digest_items if it.get("cap_label") == "Large Cap"), None)
+        pos_cnt = sum(1 for it in digest_items if it.get("sentiment") != "negative")
+        neg_cnt = len(digest_items) - pos_cnt
+        top_names = ", ".join(dict.fromkeys(it["entity"] for it in digest_items[:3] if it.get("entity")))
 
         if sebi_lead:
             thumb_title = "SEBI Key Updates & Market News"
             thumb_badge = "SEBI & MARKET NEWS"
-            thumb_sub = f"{top_names} | {len(all_items)} Updates ({date_display})"
+            thumb_sub = f"{top_names} | {len(digest_items)} Updates ({date_display})"
             thumb_headline = f"SEBI {sebi_lead.get('raw_title', '')} {top_names}"
             thumb_pills = ["SEBI OFFICIAL", f"{pos_cnt} Positive", f"{neg_cnt} Negative"]
         elif large_lead:
             lead_co = clean_short_name(large_lead.get("entity", "Market News"), max_len=24)
             thumb_title = f"{lead_co} & Market News"
             thumb_badge = "LARGE CAP | DAILY NEWS"
-            thumb_sub = f"{top_names} | {len(all_items)} Updates ({date_display})"
+            thumb_sub = f"{top_names} | {len(digest_items)} Updates ({date_display})"
             thumb_headline = f"{large_lead.get('entity', '')} {large_lead.get('raw_title', '')} {top_names}"
             thumb_pills = ["LARGE CAP", f"{pos_cnt} Positive", f"{neg_cnt} Negative"]
         else:
             thumb_title = f"Market News ({date_display})"
             thumb_badge = "DAILY NEWS | NSE/BSE/SEBI"
-            thumb_sub = f"{top_names} | {len(all_items)} Verified Updates"
-            thumb_headline = f"{top_names} & {len(all_items)} Stock Updates Today"
+            thumb_sub = f"{top_names} | {len(digest_items)} Verified Updates"
+            thumb_headline = f"{top_names} & {len(digest_items)} Stock Updates Today"
             thumb_pills = [f"{pos_cnt} Positive", f"{neg_cnt} Negative", "NSE / BSE"]
 
         local_thumb = create_editorial_news_thumbnail(
@@ -4594,21 +4735,16 @@ def main():
     daily_state["slug"] = daily_slug
     daily_state["hi_slug"] = daily_hi_slug
     daily_state["last_lead_id"] = lead_id_now
-    daily_state["last_published_count"] = len(all_items)
+    daily_state["last_published_count"] = len(digest_items)
     daily_state["last_published_hash"] = items_digest
     daily_state["layout_ver"] = DAILY_LAYOUT_VERSION
     daily_state["published_langs"] = list(ACTIVE_LANGS)
     daily_state["thumb_url"] = pub_res.get("thumbnail") or daily_state.get("thumb_url", "")
     save_daily_state(daily_state)
 
-    print(f"\n🎉 Published SINGLE All-in-One Market News Post ({len(all_items)} updates) in ALL {len(ACTIVE_LANGS)} LANGUAGES:")
+    print(f"\n🎉 Published SINGLE All-in-One Market News Post ({len(digest_items)} non-standalone updates) in ALL {len(ACTIVE_LANGS)} LANGUAGES:")
     for lc, u in (pub_res.get("urls") or {"en": pub_res.get("url")}).items():
         print(f"   🔗 [{lc.upper()}] {u}")
-
-    # Publish dedicated standalone breaking posts for SEBI & Major Large-Cap Stocks (>= ₹20,000 Cr)
-    sa_count = publish_standalone_breaking_posts(all_items, conn, now_ist, today_str, date_display, daily_slug, recent_posts)
-    if sa_count:
-        print(f"\n🚀 Total Standalone Breaking Posts published this run: {sa_count}")
 
 
 if __name__ == "__main__":
