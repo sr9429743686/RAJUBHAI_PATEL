@@ -2047,6 +2047,7 @@ class WebPublisher:
         thumb_ext: str = "jpg",
         custom_slug: str | None = None,
         replace_slugs: list[str] | None = None,
+        auto_redirect: bool = True,
     ) -> dict:
         if "en" not in lang_payloads or not lang_payloads["en"].get("title"):
             raise ValueError("publish_multilingual_post requires at least an 'en' payload with 'title'.")
@@ -2054,15 +2055,24 @@ class WebPublisher:
         now = datetime.datetime.now(IST_TZ)
         iso_str = now.isoformat(timespec="seconds")
         en_title = str(lang_payloads["en"]["title"]).strip()
-        slug = custom_slug or f"{self.slugify(en_title)}-{now.strftime('%H%M%S')}"
+        en_custom_slug = str(lang_payloads["en"].get("slug") or "").strip()
+        slug = (
+            self.slugify(en_custom_slug, max_len=68)
+            if en_custom_slug
+            else (custom_slug or f"{self.slugify(en_title)}-{now.strftime('%H%M%S')}")
+        )
         active_langs = [lc for lc in LANG_ORDER if lc in lang_payloads and lang_payloads[lc].get("body_html")]
 
+        lang_slugs = {}
         file_paths = {}
         public_urls = {}
         for lc in active_langs:
+            item_slug_raw = str(lang_payloads[lc].get("slug") or "").strip()
+            lc_slug = self.slugify(item_slug_raw, max_len=68) if item_slug_raw else slug
+            lang_slugs[lc] = lc_slug
             prefix = "" if lc == "en" else f"{lc}/"
-            fpath = f"{prefix}posts/{now.year}/{now.month:02d}/{slug}.html"
-            pub_rel = f"{prefix}posts/{now.year}/{now.month:02d}/{slug}" if self.use_clean_urls else fpath
+            fpath = f"{prefix}posts/{now.year}/{now.month:02d}/{lc_slug}.html"
+            pub_rel = f"{prefix}posts/{now.year}/{now.month:02d}/{lc_slug}" if self.use_clean_urls else fpath
             file_paths[lc] = fpath
             public_urls[lc] = urljoin(self.site_base_url + "/", pub_rel)
 
@@ -2141,6 +2151,7 @@ class WebPublisher:
             l_title, _ = built_pages[lc]
             langs_index_meta[lc] = {
                 "title": l_title,
+                "slug": lang_slugs[lc],
                 "url": public_urls[lc],
                 "excerpt": clean_descs[lc],
             }
@@ -2166,7 +2177,7 @@ class WebPublisher:
 
         def _do_atomic_multilingual_publish():
             primary_existing = self._read_json_list(PRIMARY_INDEX_PATH)
-            auto_old = self._find_superseded_daily_slugs(primary_existing, slug, labels, now)
+            auto_old = self._find_superseded_daily_slugs(primary_existing, slug, labels, now) if auto_redirect else []
             explicit_old = [
                 re.sub(r"\.html$", "", str(s or "").strip().strip("/").rsplit("/", 1)[-1], flags=re.I).lower()
                 for s in (replace_slugs or [])
@@ -2239,6 +2250,7 @@ class WebPublisher:
             "ok": True,
             "url": public_urls["en"],
             "urls": public_urls,
+            "slugs": lang_slugs,
             "paths": file_paths,
             "thumbnail": final_thumb_url,
             "redirected_slugs": redirected_slugs_used,
@@ -2285,6 +2297,7 @@ def publish_multilingual_to_website(
     local_thumb_path: str | None = None,
     custom_slug: str | None = None,
     replace_slugs: list[str] | None = None,
+    auto_redirect: bool = True,
 ) -> dict:
     return _get_publisher().publish_multilingual_post(
         lang_payloads=lang_payloads,
@@ -2293,6 +2306,7 @@ def publish_multilingual_to_website(
         local_thumb_path=local_thumb_path,
         custom_slug=custom_slug,
         replace_slugs=replace_slugs,
+        auto_redirect=auto_redirect,
     )
 
 
