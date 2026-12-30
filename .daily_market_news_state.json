@@ -1,11 +1,12 @@
 {
   "date": "2026-12-30",
-  "slug": "yes-bank-open-offer-sumitomo-mitsui-listings-30-dec-2026",
+  "slug": "yes-bank-open-offer-sumitomo-mitsui-bond-futures-30-dec-2026",
   "prev_slugs": [
     "today-stock-market-news-30-dec-2026",
     "krishna-buildspace-sagar-defence-supreet-chemicals-30-dec-2026",
     "paras-healthcare-varanasi-hospital-krishna-sagar-defence-30-dec-2026",
-    "sebi-employee-asset-rules-goodluck-amalgamation-honasa-30-dec-2026"
+    "sebi-employee-asset-rules-goodluck-amalgamation-honasa-30-dec-2026",
+    "yes-bank-open-offer-sumitomo-mitsui-listings-30-dec-2026"
   ],
   "items": [
     {
@@ -25,6 +26,38 @@
       "priority": 136
     },
     {
+      "id": "mkt_6dc6d39f67",
+      "entity": "NSE Exchange",
+      "category": "Index & Cap Shift",
+      "sentiment": "positive",
+      "cap_label": "Regulatory",
+      "market_cap_cr": 0.0,
+      "source": "NSE Circulars",
+      "raw_title": "Introduction of Corporate Bond Index Futures (CBIF) Contracts on Nifty Bharat Bond Index - April 2030",
+      "raw_summary": "Introduction of Corporate Bond Index Futures (CBIF) Contracts on Nifty Bharat Bond Index - April 2030 | Filing points: Circular Department: FUTURES & OPTIONS Download Ref No: NSE/FAOP/78289 Date: December 30, 2026 Circular Ref. No: 187/2026 All Members, Introduction of Corporate Bond Index Futures (CBIF) Contracts on Nifty Bharat Bond Index – April 2030 The Exchange is pleased to inform members that, pursuant to the No Objection Certificate (NOC) received from the Securities and Exchange Board of India (SEBI) and the approval received from the Reserve Bank of India (RBI) under the Master Direction – Reserve Bank of India (Credit Derivatives) Directions, 2026, the Exchange shall introduce Futures on Credit Indices in the form of Corporate Bond Index Futures (CBIF) on Nifty BHARAT Bond Index – April 2030. The contracts shall be made available for trading in the existing Equity Derivatives segment under the new instrument type 'FUTCBI'. The contract specifications are provided in Annexure 1. The date of commencement of trading and details of the mock trading session shall be communicated separately through Exchange circulars. The applicable risk management, clearing and settlement procedures shall be communicated separately by the respective Clearing Corporations. For and on behalf of Khushal Shah Associate Vice President Toll Free No Email id 1800-266-0050 (Option 1) msm@nse.co.in Annexure – 1 Contract Specifications Particulars Futures Symbol NIFTYAAA30 Instrument Type FUTCBI Tick Size (Price Steps) 0.01 index points Underlying Asset Name Nifty BHARAT Bond Index – April 2030 Contract Size (Lot Size) 125 units Market Timings 9:15 AM to 3:45 PM on all trading days. On expiry day, trading in the expiring contract shall cease at 3:30 PM. Pre-open Session Not applicable Closing Auction Session (CAS) Not applicable Trading Cycle Three serial monthly contracts followed by four quarterly contracts of the March/June/September/December cycle. Expiry Day Last Thursday of the respective expiry period. If the last Thursday is a trading holiday, the expiry day shall be the previous trading day. Settlement Mechanism Cash settled in INR Daily Settlement Price Volume-weighted average traded price of the contract during the last 30 minutes of trading. In the absence of trades during this period, the theoretical price shall be considered. Final Settlement Price Prevailing value of the underlying index at the close of trading (3:30 PM) in the expiring futures contract on the expiry day, as per the applicable settlement methodology. Price Band Initial operating range of ±5% of the base price Quantity Freeze 8,500 units Spread Contracts M1–M2, M2–M3, M1–M3",
+      "link": "https://nsearchives.nseindia.com/content/circulars/FAOP78289.pdf",
+      "time_ist": "12:00 AM IST",
+      "event_ts": 1798569000.0,
+      "added_ts": 1798635478.9782708,
+      "priority": 130
+    },
+    {
+      "id": "mkt_9673e8357e",
+      "entity": "NSE Exchange",
+      "category": "IPO & New Listing",
+      "sentiment": "positive",
+      "cap_label": "Regulatory",
+      "market_cap_cr": 0.0,
+      "source": "NSE Circulars",
+      "raw_title": "Trade for Trade - Krishna Buildspace Limited (IPO)",
+      "raw_summary": "Trade for Trade - Krishna Buildspace Limited (IPO) | Filing points: National Stock Exchange of India Circular Department: LISTING Download Ref No: NSE/CML/78250 Date: December 30, 2026 Circular Ref. No: 2416/2026 To All Members, Sub: Trade for Trade - Krishna Buildspace Limited (IPO) Further to Exchange Circular no. NSE/CML/78269 dated December 29, 2026 and pursuant to SEBI guidelines vide circular reference no. CIR/MRD/DP/02/2012 dated January 20, 2012 following securities shall be transferred from trade for trade segment (series: BE) to rolling segment (Series: EQ) with effect from January 13, 2027. Symbol Name of the Company KBUILD Krishna Buildspace Limited For and on behalf of Bansary Sheth Manager",
+      "link": "https://nsearchives.nseindia.com/content/circulars/CML78250.pdf",
+      "time_ist": "12:00 AM IST",
+      "event_ts": 1798569000.0,
+      "added_ts": 1798635479.78358,
+      "priority": 130
+    },
+    {
       "id": "mkt_0650b70d83",
       "entity": "SEBI",
       "category": "Regulator / Exchange Notice",
@@ -38,6 +71,38 @@
       "time_ist": "02:34 PM IST",
       "event_ts": 1798621481.649272,
       "added_ts": 1798621488.9105928,
+      "priority": 125
+    },
+    {
+      "id": "mkt_057b3e3abd",
+      "entity": "NSE Exchange",
+      "category": "IPO & New Listing",
+      "sentiment": "positive",
+      "cap_label": "Regulatory",
+      "market_cap_cr": 0.0,
+      "source": "NSE Circulars",
+      "raw_title": "Listing of Equity Shares of Titan Securities Limited (New Listing)",
+      "raw_summary": "Listing of Equity Shares of Titan Securities Limited (New Listing) | Key details: PK\u0003\u0004\u0014\u0000\b\u0000\b\u0000���]\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000 \u0000 \u0000CML78293.pdfux \u0000\u0001\u0004\u0000\u0000\u0000\u0000\u0004\u0000\u0000\u0000\u0000UT \u0000\u0007��4k��4k��4k�uT[ݷ6ږ\u0016���KK�R �;��Kq�\u0014�\u0013� ��ݽ��\u0010�;-P܋���k�`7�}�s~G�w�{�7���f\u0004��{�9�\\s=k����W*\u0012R,쬼xد�Q . \u0016c\u0013N^\u0016.~vS\u0013>c\u000eN.��I0EM�-��(��\\\\� [�\u000e�>\u0007�~}�$l4���)�;㴣�7b�hj�|c��px���؁Le���K�\u0017�-�\b��u��w� �^;��M�!��\u0010,\u0003��\u000e�\bȏ@ߊ��.i�/m�@�-�ۤ��_M� )�C�_?Ӄ\u0012�=s`` ����d�A��3l\u00114�{��)�\u0016彛Y5L��Զ.W*\u000e� �\\R˴{\u0001��Uc!�p�� + ��q^�\\�@:ǃ�-3�1�\u000e\u001bl\u0016R!�����\u001b��e?�'xY��ډ� =y\\+�u|\u0018 ��}�Q� qۅ���i\u001a44Ɵ�b%�M@L�\bvE�,\u000f竈)��\u0003 �C��\u0003K��w�\u0005I#��#���ip $�G�{��>ԈMX����_��w�y�����5�=\u0011'���Օ�\u0002y\u001b�U�����$j 8C3ѫ�p�u�7��\\�O_I\u00145���^Sb\u00139�dJs�[h�s����i3m��7\u0004�q�\u0015E�\u001041��r��;\u0001�W^С�g �� V�71ͩ�\u0010��0������~Ϯ�J#ʦ7�|��>� ��R%�\u0001� �xyaqn�m�b����\u0015\u000f&�؞ڳ~\"\"���C\u0002�\u0007\u0017�a\u0003�0\u001b��\u0002���3��®���[���Iq�?�n�d��1AxV��[(d�j�+\u0014�s�o��_\b�p!j�H�gm\u001b E6��\u000e��g+�b1&��Bq�\u0012 -�#MJX:�f�Y3��0�=�(�2��W?�5�r�?�h-Õ�a\u0016�\u0016�t^Ր�t\u0015(۹5�JN�/�~�%�E{+n�� ���Z9\u00187������5�:=���6��#���\u000fNH�\u0005��FN\u0014� �;�\u0003p!%�Tꉾ �X���{f� ���]��\u000f�_� ��D�F.ɗ\u0007��� � �6�˪���M�\u000f�\u000ft6�\u0003��=�0�\"Xf�dwVr �I��;�\u0006_��ff>]��\u001b��D��)p � �*~\\�O��qx���J� ����#\bA ���\u0007�bк�t=1L�B�Cm�� ';N馺B�EM3��ߴ*z����Z�p�\u0001\u0013�2�/�>�o\"�ra)�]\u0016��;?z\" pK��\u001a]3�Rɑm]m��6I����� \\�.�A*�e�����\u001ab\u001b�?�F�#U��N��=Y\u0015�Uk\u0006\u001b=`J� ����>� G\u0015 4��t4o� \u001a ��₯�\u0019\u0004 ³-���m���\bxc�R�\u000e��&> �+�Y7��Wh*/]7wĻz�j�p�R%��\u0019�\u0000\u0018� \u0004H���\u0013\b�4��Ωa\u001a㲺�=�\"^S�;��6z_6%J7���R=_�E��ڔCΣ��B`�96\u0006�z�� ����#�:��Xs��\bX5h\u0006֩��\u0001�� Kg��߀T���\u0018�-l��TU9�Gc�տ��}�j\u0010}��R�`�n,�Ʈ>���G�\u001b��\u0005A瑕�~�M\u0006��K \u001a�D\u0017�f�qĢ)\u0004ȼQZ�\u0011\u0011��#?�s��K�h�v�vNsǣm\u00143�I���\u0007N�N��\u0015q�������Ԗ\u0017>ߜ�\u000f�D\u0005C\u0015� !� ue@zH[�\u000f����_���;� \u001au�H��} �\u0016���{�oT�'���`�!��=��W@�f�#�x��ܵ𢍚��� ����'s��m�)q��*\u001b\" ��&U�_5k$ť���\u0005XJ�T8\\��,J� ��ʾR\u0004(�HL\u0016Z�.�nh ��T���0�am \u0015�P���M �؅VQ�2��� \u0017�@l�遵�3'� �梕 s{��N\u000e\u001a\u0006�� f�����ଈ� H���YS��)5�[l�\u0005�Phj���\u0001��@']M\u001a^֪\u0015�_�\b~��>h��`�� 0-���� o�\u0019 ��x�2�\"���5:��dл\u0007�pZ�Y��aq�\u0015�����kȶ}�E� C3Ż4\u0002 غ�C߉0��tc�ѝ�=�u�wH r\u0016�\u0003����7��U5(���?�I\b%�\u0012����j�Ö;�N��󻧄.\u0012��qU��)���+�d��悬`㌃�:v�$\u0011W%\u0006�Wr��g�䅍�߼iwyDx�\u0015��NȺ��o��K�2rj�>g�� mb�gѓO w�\u0006������D��\u0005��� ]G� ���\u0013䏄�����$�����;GK�$\u0014U�[B�AZ�PQ��忝� K@�L -�Q����/jd���,na�H��\u0001R0��������\u0013%�����\u0017����7�����1\u0014�0��\u0010\u0002�:����B�m �l Q'�;f���\u0006�3r�f�@��\u001b��@,�-��%�j��#Jn\u000ev����_'�\\�����$\u0017\u001b\u001bH�o�;\u001bj�\u0010[M�� \u0019�?�������\u0003PL����6�s��F1!\b������&������ 1E������ �Ę��_���w��E��� ��� \u0001��\u0000\u0001��4������6\u000e���\u0017@`�`�w$���Ȱ�����\u0005\u0014���������x�c�W �o����A����N����Q���\u0004�� t�ä\u0002q\u0014��������\u000f$ E�r{�;^Nifl�\u0004\u0001�)\u001a;YS�s�=\\�w�������?\u0012��y,}�U$�\u0001�����t ,�\u0016��\u0011z�ě7�s��}\\n\u000eF�d�9�l������4�r ���\u0016f�RXRS͠���Y\u0015\u0003���3 ��\u001b�p�6�1Z �}=%�}s�O�\u0007:�i\u0003~�n��^ڕۭ�e�*;�18 lXY\u000e/L���f{o\u0018#\u0019' p^�PC\u0014y\\�ș78p��H��J�0v��S2 ��d���'�\u0011D�GE� �F\"\u0001 L�(�&���߫��f��v���kx\u001b#r\u0003X\u0004w���۹�\u0010� V��w���|���Y����'-��b� C��A�� 'e�ͼ�E�푾�Xv���� -���BIZ\u000e����g F�Z0\u0012w��\u001bz^G���.����n8���i�������\u0013��_\u0016�,�ɱl\u0017 \\\u0017c�R�A����, ɊE\u0012�����K��6�櫫\u0007q��#�\u0010lhu\u0012�e�o埱4o��ˤ-��\u0002�zyS���n��\u0007 �*\u0011Y\u0000�Fe\u0016�1�\"U�=�P\u0005�i̬��� �s����{\u0019�d*l\u0013�W��0dK� +\u0004�@���Q�\u0018�D M��\u0011��a�0���z\u0002\u0017W�JdA)�0��-za���p�^摸 B\u0014P~I��3�\u0016Qw���% ���\u001a�v����?��K\u000ew��3����&h�\u0012����)Rp���ts�xɐ�'���S�\u0006�e@\u00112�O���f��@�M�K aZ�=�������������b\u0011\u0018�U�d��[S8�r�0>�JX\u0002�#.�u]K�y��=a�W���\u001b�C�[a�#�\u0012a\u001b��\u0007*٦��8��\u0003>�¤� ��jj�x4��\"�s��Ӊ8l;� #�ˍ����-�*�񻁢M�p��=N)`���6��j�2|�إ\u0005��\u0000\u0015_�7� �Z\u001a8� S�Uހk{>\b\u0000wfv�m� ��͙?�e�\"\u00062ؐk yo�hѰ�˯����d���Q��&� ����\u0005\u0018( DD_ T���W�W�3\u000fKӥ��:�f� Q\u0018y:H��� �\u0007� ��ؤ�� �����`�o�\"��:Vb�)�P�u\bK�\u0000��t��0��mn�� �tAȎ�\u0007?D���=3��m�S{�X/6'CdH�)���-ߖ�i�^��7V��*v̘Hg�����pl#��FK� ��S�U��\u0019�RL\u0012=΅��Y�z�͙�R���\\B���1H�L^$>v1MV�n,�D@�y}T6�K��8�� ���A ��Z���K 7��`@�\u0018|K�� (\u0004 �i �dV��2��\bP���-��JC\u00156�8U\u0015���.-P� P�����,\u0000=���t��:4+m�nz$ \u0005a�qs ����e%�Z\u0019w\u0010��!��L���\u0006U_C;/M�\u0011�Q\u0007?���}Ĳ3�^�#\u0010 rU�����$��!\u001b�9D��\u0018c���\u0014ۑ���\u0011���\u000e�:��|�S|M$��i\u0019í\u0014�p��ǴF�椞\u0014�(�g*rw�b�) ��M�L��\u0001� T�`|�\u0006@�*\u0000{�E��\u000f� f �� �k\"��z���]�9劉�\u0010� [`\u00013��A\u0012U ��7'\u0002K��\u0013\\�KL= �\u0017��=��A� Ɩ�D��+B%�+w)��ύ��L+���_\u0012\u0016J�\u001b� rϦ��Yl�iPo W��:��ԵK�c\u0005�VH�\u0011�\u0002 i� �����1�\\\u0019��(���\u000e�u�^ -���S�{ � �c[e�\u0010�$n(~Uj4���\"� 1�x.�a�bll ��U��)$\u0002\\�\u0013 N��Jf���(\u0012��\u001a\u0006P�U�� � $a�ET�� X@�ȕ����|�a\u0005ueO\u0012��j�� r�ƞ�9\u0013��w�\u0004��Z?a^\u0012 y�+;�8T�Z\u0003�\u001bi\u0005fO)�zW6��B1G\u0016Ue��t��� ��\u0018�O{i��폀F+��'@�_H��g��,��)�۔��>]�\u0015�/�c =\u0014'��\u0007I�e\b9��V�-4��Y�b�؍�V�\u001a��\u0019k���̲=�\u0005���\u0018𺬧>iaΏ��y �\\]���u\u0018�?� �\u0017���O�O\u0013��J�{�;2l�U�'�) ;>de�\u0002:9���K�=\u0017.��C5��_� �)\u0011tE⥁]� 9�d���}�\u0001DDZq \u000eL�d�x�\u0007.��G\u0007ю�-S�9Uȧ~ʢJdÉ���~�skZ� KX�)\u0012Z�/���\\��\u0003�4\u0016�h\u000fo��>z �Z��3}֌T���_����0��x��6j>���P��Uʭ�B�\u0013���kn.����\u0011`ǫ\u0007r ��e\u000e�^�p�W.\u0014�B�S �� �{���Y� \u0007��\u0017�:�Jo�}{��+IN�yR\u0003�F�{\u0015�\u0015\u0016g ֆ x�?(���s�h+���R����>I�\u0003&�母 ^\u0011i\u0003�Z���Y��ŧ��B�*��\u0011Ǜ��C��/;X� �7�tt:�\u0007�6���\b1�\\\u000e9\u0004�~�~� KƴX+*�P�Zj^z���I\u0003'�,l����e\u0010O���1�̻���V+�ʗ �3\\�h�,��Պx��'��F U ����%�����i�{o�>2�\u000e\u0019�M�o,�\u0016�v\u0005ن n��V��Y�cp~G �r���g\u000f�3r �E\u0013#�~$u�p�|�o�y��n��Qr�Пg\u0014;�K4�hـ\u000f���Q�M#y�\u0018��|�yp��e���W�&6AVNh�q�E��Om�6�tM\u0002H�☷E(�%�u��]%\u0007�P\u001bǟ�/�c*RH�V�\u001b�'�5qk�5\u0019\"^ka�\u0003��)�f�\u0015xu����\u0015�٬�yX�%�'�p~�AMUU]ɮ\u0007!7��La �|� �M�40����Uo����\u0015W��oT��b~\u0017 C�4g�\u0013y���>/���䲌�D{x z���(yA��*68o\u0003�\u00068M7>�Q �̰\u0014�\u0006 �(\u001a�\u0010f oN� ��8/�\u0001��={�m��\u00043x��&yxV$�? �\u001b?��EK�C� �����r�@ �� ���]\u001bO\\L�b/�z��\u0011aթ:{�0_\u0004UYU\u0019��B� X�[��i�� [>�\u0013��?�ʬ\u0004�2�> ��ܦ$�\u0002�(� �**\u0018u\b�f�9�_8�ߴ+ �\u0010q��h�q��\u0013�o��}�h��:&룗������鶌O�'��V ��e�����8p̃��F�bǹ �\u000fG�\u0011�\u0014��%d����%23�/�\u0004�l\u0001��D�N\u0011z����\u001aK�*D9c������9�-2Z\u0019c] ��$\u0014;B8\u0012b+׻ G�mb�{ q~���}ݕزa\u00170x ��\u000f_ں�O �{Y=r_��\u0014(% �2��\u0016C�\u0003� $NM;���ڏ�n�1\u0006z+��O�)��M(�n$m.�ZL�-k��]\u0005sTJ\u00001N$���\u0018?s�@\u0006n���\u0015�\u000e���(�M\u0002��8�Jҫ��nڧr �����V��\u0006�=/1|B\u0013�!%T4�ٰ�؇N�W��v\u0018F+���:Nı[�j��{4 �0��pU+�mm���n�Ӟ�X\u0012��RV %eL3\u0012C�\u0001���goM\u0005?���\\������r� Q#��]h� \u000f o�dl(�5 u�[g�,���{�Q�M�Mu���JqbbM���\u0013p���\u001a�C�W\u0004�MQq}�\u0010\u00115� ����\u001a�o>�)���=�\u0015$�\u0005@\u0016����Q1�v�i^\u0019A�d!�:Ο�a��q���� �v��\u0015���㏾�\u001a\u001ag�\u0016��_����� {�/}�� \u0007 � ��/\u0016KY 1F����'k�\u0017y\u0011��l�m�58Sq�\u0000+�8��� �K�����Z�@�\u00116�vA�\u0007�D�g?\u0018�~ze�\u0000+XM_�δӈd�~�i��.惂�\u0018�2�NF }�z�/�\u0017 �N�Q����_�Q�?:\u0018$ �'g�\u0018�H'T��맙\u0011U9�� ��\u001ap���',\u001a������-Q>�=�9?�g�\u0005z����]��Xظ\u0006�>�\u0013 �߻S��9D1+{Ev�\u001a\u001a\u0010�\u001b����u�5T��$\u0000� 6U�ٶ\u001b_Y\u001bK�V��\u0016 (\u0004�z�LI\u001a�O栍A Մ-ܬT)\u0017� �o��\u0000:-���\u000e :\u0014KK�tV�p�\u0004�-[��\u0003\u0005s�a�� \u001b�ʦ]�� |������ u � �[\u0011#�sG��Q8�&y\u0019b7��\bF\"�m��\u0002� Y_��\u0014�:1�Q��z�Jn;��g ��G�5kgަ�Lg�\u0004��,Y\u0001��?�P�� \u0010si\u001b���7Z�g�\u0015 ~V��>[ k!\u0016��}?�|�d\u0002\u0019ԉ�ά���5�ѴC�+W�.�\u0018�\u0001 x2�е���w�����dD}`�h=u��P��}� � ���m���ZV�f(P�$SUc��ѷv�e&��t���f9�j���~��\u0005\u0016:̓�K���3��fn� Z�@���P���D�\u0004\u0012���\u0004�/�ܰ�k/%�>�: \u0011&�F�7o j�X�l3�D\bF�z �Om�dk@\u0018�=��\u0014-qd%��\u0003��y ��( Ŝ��]�$_|HI\u0017� z\u0005�Z}~����O�(��e�XvJ��\u0015j��+*tO_���V�3|\u0007�B��H yG���n�j�!E Q\u0013��&\u0017�VRq }$��m�|l�*�L A�\u0016�Y �bp�1I ~��b�D����t��\u00045JS ���_�� %�R5�О�U�(��g1@��]j8j��q�\b� ��\u0005g�oF�7v7�/�� ߉�\u000f��\"�������O��*1�e \u0000��Έ\u0007f�R�f������\u000eO\u0018�j��\u0018o�\u001b\u0005?�e)��K��\u0014ͬ� \u0019������w �.l��D�� h���Gő��FXk\u000fa\u0001 ��^@���P�\u0001|��h��I�q+�-��\u0010+����l x��A=�\b�z��\u0004Ѳ�, �y鋗Oc �dO\u001a\u0014�¨ѯ;/\u0012h��dU/`�*aUH��Q!$|��([_X �Ɗ��=��h�W��ˢ G$Nh�I��\\_����\u0001�W�D�\u0014\u0006�l���\u000f'��|I\\\u0017�8�Z�g�\u0000@3\u0010/�A��X�� Ȉ�X;��zZFt$>�>)ot\\(F�\u0003υ!\u0004쌇���\u0005\u0011h�W����P[ֆ�Gx�\u0015�ƪ�,\u000e�� �0\u0006�+�\u00100\u0005�� �0�\u0014u$ۘ�w�\u0002�g��7C��\u000f ��(����2���L��¡� \u0014k�c\"���nX�ۅ�\u0016�~{��\u0007{H�(�\u0014w�l�|[�ÇH% �9vMn^������Pܛ8핱����et΢l��H��{_��� \u0007&�K )�\u0015V�Z3Ⴓ8�������u��\u0012�z��ѓ���%��O�њ�Z=�j�sc �eV�i�fj�]��\u0004�,",
+      "link": "https://nsearchives.nseindia.com/content/circulars/CML78293.zip",
+      "time_ist": "12:00 AM IST",
+      "event_ts": 1798569000.0,
+      "added_ts": 1798635477.65546,
+      "priority": 125
+    },
+    {
+      "id": "mkt_3c675262a5",
+      "entity": "NSE Exchange",
+      "category": "IPO & New Listing",
+      "sentiment": "positive",
+      "cap_label": "Regulatory",
+      "market_cap_cr": 0.0,
+      "source": "NSE Circulars",
+      "raw_title": "Listing of units issued by Edelweiss Asset Management Limited (Altiva Active Asset Allocator Long-Short Fund)",
+      "raw_summary": "Listing of units issued by Edelweiss Asset Management Limited (Altiva Active Asset Allocator Long-Short Fund) | Filing points: National Stock Exchange of India Circular Department: LISTING Download Ref No: NSE/CML/78281 Date: December 30, 2026 Circular Ref. No: 2418/2026 To All Members, Sub: Listing of units issued by Edelweiss Asset Management Limited (Altiva Active Asset Allocator Long-Short Fund) In pursuance of Regulation 3.1.1 of the National Stock Exchange (Capital Market) Trading Regulations Part A, it is hereby notified that the list of securities further admitted to dealings on the National Stock Exchange (Capital Market segment) with effect from December 31, 2026 and the designated security codes thereof shall be as specified in Annexure. In pursuance of Regulation 2.5.5 of the National Stock Exchange (Capital Market) Trading Regulations Part A, it is hereby notified that the respective lot sizes in respect of securities above shall be as specified in Annexure. For the purpose of trading on the system, the security shall be identified only by its designated codes and trading in such securities shall be in such lot sizes as specified in Annexure. This circular shall be effective from December 31, 2026. For and on behalf of Bansary Sheth Manager Continuation Sheet ANNEXURE 1. Edelweiss Asset Management Limited Symbol AAASIFDG AAASIFDDP AAASIFDDR AAASIFDDT Description Units of Rs. 10/- each of Edelweiss Mutual Fund - Altiva Active Asset Allocator Long- Short Fund - Direct Plan Growth Units of Rs. 10/- each of Edelweiss Mutual Fund - Altiva Active Asset Allocator Long- Short Fund - Direct Plan IDCW Payout Units of Rs. 10/- each of Edelweiss Mutual Fund - Altiva Active Asset Allocator Long- Short Fund - Direct Plan IDCW Reinvestment Units of Rs. 10/- each of Edelweiss Mutual Fund - Altiva Active Asset Allocator Long- Short Fund - Direct Plan IDCW Transfer ISIN INF754K30250 INF754K30268 INF754K30276 INF754K30284 No. of Securities 153933549 109995 500 99995 Symbol AAASIFRG AAASIFRDP AAASIFRDR Description Units of Rs. 10/- each of Edelweiss Mutual Fund - Altiva Active Asset Allocator Long- Short Fund - Regular Plan Growth Units of Rs. 10/- each of Edelweiss Mutual Fund - Altiva Active Asset Allocator Long- Short Fund - Regular Plan IDCW Payout Units of Rs. 10/- each of Edelweiss Mutual Fund - Altiva Active Asset Allocator Long- Short Fund - Regular Plan IDCW Reinvestment ISIN INF754K30292 INF754K30300 INF754K30318 No. of Securities 386941549 750962 299985 Series SF Face value per unit Rs. 10/- Paid up value per unit Rs. 10/- Date of Allotment December 24, 2026 Market lot 1 Address of the Trustee: Edelweiss Trusteeship Company Limited Edelweiss House, Off C.S.T. Road, Kalina, Mumbai – 400098, Maharashtra Contact Person: Ms. Shubhra Kadam Address of the Asset Management Company: Edelweiss Asset Management Limited Edelweiss House, Off C.S.T. Road, Kalina, Mumbai – 400098, Maharashtra Contact Person: Mr. Jehzeel Master Continuation Sheet Address of the Registrar and Share Transfer Agent: Kfin Technologies Limited Karvy Selenium, Tower B, Plot No. 31 & 32, Gachibowli Financial District, Nanakramguda, Serilingampally, Hyderabad – 500032, Telangana",
+      "link": "https://nsearchives.nseindia.com/content/circulars/CML78281.pdf",
+      "time_ist": "12:00 AM IST",
+      "event_ts": 1798569000.0,
+      "added_ts": 1798635479.4361324,
       "priority": 125
     },
     {
@@ -70,6 +135,22 @@
       "time_ist": "04:13 PM IST",
       "event_ts": 1798627397.543,
       "added_ts": 1798631430.040934,
+      "priority": 112
+    },
+    {
+      "id": "mkt_dc55b7d58b",
+      "entity": "Marg Techno Projects Ltd",
+      "category": "IPO & New Listing",
+      "sentiment": "negative",
+      "cap_label": "Listed",
+      "market_cap_cr": 0.0,
+      "source": "BSE Announcements",
+      "raw_title": "Marg Techno Projects Ltd - Marg Techno Projects Ltd - 540254 - Intimation For Delisting Of Company''''s Equity Shares From Metropolitan Stock Exchange Of India Limited",
+      "raw_summary": "General | Marg Techno Projects Ltd - 540254 - Intimation For Delisting Of Company''''s Equity Shares From Metropolitan Stock Exchange Of India Limited | Filing points: MARG TECHNO PROJECTS LIMITED Ref No: Date : Reg. Office: 1206, Royal Trade Centre, Opp. Star Bazar, Adajan, Surat -395009. Date: 30.12.2026 To, The Manager BSE LIMITED 1st Floor, P. J. Towers, Mumbai- 400001. Equity Script Code: 540254 To, The Manager, Department of Corporate Regulations, Metropolitan Stock Exchange of India Limited, 205(A), 2nd Floor, Piramal Agastya Corporate Park, Kamani Junction, LBS Road, Kurla (West), Mumbai – 400070 Symbol: MTPL Sub: Intimation under Regulation 30 of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 regarding delisting of the Company’s Equity Shares from Metropolitan Stock Exchange of India Limited (“MSEI”) Pursuant to Regulation 30, read with Schedule III of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 this is to inform you that pursuant to the letter dated 28TH December, 2026 ref: MSE/LIST/2026 /1545 as received by the Company from the Metropolitan Stock Exchange of India Limited, the Equity Shares of the Company shall be suspended from trading w.e.f. Monday, 4th January, 2027 and further will be delisted from the Capital Market Segment w.e.f. Monday, 11th January, 2027 from the Metropolitan Stock Exchange of India Limited only. However, the Equity Shares of the Company will continue to remain listed and traded on BSE Limited. Kindly take the above information on record. Thanking you. Yours faithfully, For MARG TECHNO- PROJECTS LIMITED AKHIL NAIR Managing Director DIN : 07706503 Encl: As mentioned above Confidential Department: Listing Segment: Capital Market Circular No: MSE/LIST/20357/2026 Date: December 28, 2026 Subject: Discontinuation of Trading and Delisting of Equity Shares of Marg Techno Projects Limited (Symbol – MTPL) (ISIN - INE245H01018) To All Members, In terms of the provisions of the Rules, Byelaws and Regulations of the Exchange, Members of the Exchange are hereby informed that Equity Shares of Marg Techno Projects Limited shall be suspended from trading w.e.f. Tuesday, January 04, 2027. Further, the company will be delisted from the Capital Market Segment of the Exchange w.e.f. Tuesday, January 11, 2027. The details of the Company are as given below: - Symbol MTPL Security Name Marg Techno Projects Limited ISIN code INE245H01018 Paid up value per share Rs.10/- each No. of securities 78100000 Distinctive Number 1 – 7,81,00,000 Market lot 1 Series EQ The Company shall continue to stay listed on other recognized stock exchanges having a nationwide trading terminal i.e. BSE Limited. For any clarifications, you may contact Listing Department on 022 – 6112 9051/9053 or send an email at listing@msei.in. For and on behalf of Metropolitan Stock Exchange of India Limited Mahendra Choudhari AVP – Listing",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/392720fb-fcd6-4f1e-8fc2-2bd9eac41d52.pdf",
+      "time_ist": "05:23 PM IST",
+      "event_ts": 1798631581.12,
+      "added_ts": 1798635473.0655081,
       "priority": 112
     },
     {
@@ -119,6 +200,22 @@
       "event_ts": 1798630969.55,
       "added_ts": 1798631418.675047,
       "priority": 106
+    },
+    {
+      "id": "mkt_5a4a95c510",
+      "entity": "Adani Total Gas Ltd",
+      "category": "Result Date / Board Meeting",
+      "sentiment": "positive",
+      "cap_label": "Large Cap",
+      "market_cap_cr": 48639.0,
+      "source": "BSE Announcements",
+      "raw_title": "Adani Total Gas Ltd - Adani Total Gas Ltd - 542066 - Board Meeting Intimation for Consideration And Approval Of Unaudited Financial Results For The Quarter And Nine Months Ended December 31, 2026",
+      "raw_summary": "Board Meeting | Adani Total Gas Ltdhas informed BSE that the meeting of the Board of Directors of the Company is scheduled on 19/01/2027 ,inter alia, to consider and approve Unaudited Financial results for the quarter and nine months ended December 31, 2026 | Filing points: Adani Total Gas Limited (Formerly known as Adani Gas Ltd) Crest 4-5, Inspire Business Park investor.agl@adani.com Shantigram, Nr. Vaishnodevi Circle, www.adanigas.com S.G.Highway, Ahmedabad – 382 421 Gujarat, India December 30, 2026 BSE Limited P J Towers, Mumbai – 400001 Bandra (E), Mumbai – 400051 Scrip Code: 542066 Scrip Code: ATGL Sub: Intimation of Board Meeting Pursuant to Regulation 29 and other applicable provisions of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015, we would like to inform you that the meeting of the Board of Directors of the Company will be held on Tuesday, January 19, 2027, inter alia, to consider and approve the Unaudited Financial Results (Standalone and Consolidated) of the Company for the quarter and nine months ended December 31, 2026. Trading window closure In continuation to our earlier intimation dated December 29, 2026 and pursuant to the applicable provisions of the SEBI (Prohibition of Insider Trading) Regulations, 2015, as amended, and as per the Company's Code of Conduct, the trading window for dealing in securities of the Company shall remain closed from January 1, 2027 and will re-open on January 22, 2027, i.e. 48 hours after the results are made public. The Designated Persons have been advised not to trade in securities of the Company either by themselves or by their immediate relatives during the period of closure of the trading window. Investors call The Company will hold investor / analyst call on Wednesday, January 20, 2027 to discuss the Unaudited Financial Results (Standalone and Consolidated) of the Company for the quarter and nine months ended December 31, 2026 and business outlook. Details of the call is attached. The intimation is also being uploaded on the Company’s website at www.adanigas.com Kindly take the same on your records. Thanking you. Yours faithfully, For Adani Total Gas Limited Anil Agrawal Company Secretary Encl.: a/a Adani Total Gas Limited invites you to Q3FY27 Post-Results Conference Call On Wednesday, 20th January 2027 at 12:30 PM (IST) Management represented by: Mr. Sanjay Pandita (ED & CEO) Mr. Preyash Jhaveri (CFO) Mr. Adish Vakharia (Investor Relations) Dial-in details Universal Access: +91 22 6280 1488 / +91 22 7115 8004 International Toll-Free Numbers Argentina : 0080014243444 Italy : 0080014243444 Australia : 0080014243444 Japan : 00531161110 Belgium : 0080014243444 Netherlands : 08000229808 Canada : 01180014243444 Poland : 008001124248 China : 4008428405 Singapore : 8001012045 France : 0800914745 South Korea : 00180014243444 Germany : 0080014243444 Sweden : 0080014243444 Hong Kong : 800964448 Thailand : 00180014243444 UK : 08081011573 USA : 18667462133 Click below to register through Diamond Pass: Click here to register For any enquiries regarding the conference call, contact: Mr. Adish Vakharia Tel. No: +91 7201006513 adaniGas",
+      "link": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/397df69d-49a7-4e4c-8229-90179be39b27.pdf",
+      "time_ist": "06:17 PM IST",
+      "event_ts": 1798634847.797,
+      "added_ts": 1798635469.2789595,
+      "priority": 100
     },
     {
       "id": "mkt_a7b3023148",
@@ -205,9 +302,9 @@
     "en",
     "hi"
   ],
-  "last_published_count": 12,
-  "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/yes-bank-open-offer-sumitomo-mitsui-listings-30-dec-2026.jpg",
+  "last_published_count": 18,
+  "thumb_url": "https://marketmunafa.com/assets/thumbs/2026/12/yes-bank-open-offer-sumitomo-mitsui-bond-futures-30-dec-2026.jpg",
   "last_lead_id": "mkt_26d71aabc1",
-  "last_published_hash": "8027dcc456ed5d3d53fc267c4efd1294",
+  "last_published_hash": "97acbe3cbdb43902a6af1bdee35f4ab5",
   "layout_ver": 14
 }
