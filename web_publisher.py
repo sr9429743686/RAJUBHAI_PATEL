@@ -1268,7 +1268,7 @@ class WebPublisher:
   </main>
 
   <footer class="news-footer">
-    <div class="ftr-title">Market <span>Munafa</span></div>
+    <div class="ftr-title notranslate" translate="no">Market <span>Munafa</span></div>
     <p>&copy; {pub_year} Market Munafa &bull; Independent Indian Equity News &amp; Financial Data</p>
     <div class="ftr-links">
       <a href="{url_ipo_hub}">IPO Hub</a>
@@ -1334,48 +1334,7 @@ class WebPublisher:
         window.__MM_GT_ENGINE_INIT__ = true;
         var SRC_LANG = "{lc_src}";
         var INC_LANGS = "gu,mr,bn,ta,te,kn,ml,ur,pa,or,as,ne,gom,mai,doi,sa,sd,bho,mni-Mtei,lus,ar,es,fr,de,ja,zh-CN,ko,ru,pt,id,tr,th,vi,sw";
-        var protectedDone = false, gtLoaded = false, pendingTarget = "";
-        function protectNumbersAndCompanies() {{
-          if (protectedDone) return;
-          protectedDone = true;
-          var roots = [];
-          var art = document.querySelector(".content article, .content");
-          if (art) roots.push(art);
-          var h1 = document.querySelector("h1.article-h1, main h1");
-          if (h1) roots.push(h1);
-          var re = new RegExp("(\\b[A-Z][A-Za-z0-9&.\\-]*(?:\\s+[A-Z][A-Za-z0-9&.\\-]*){{0,4}}\\s+(?:Limited|Ltd\\.?|Private\\s+Limited|Pvt\\.?\\s*Ltd\\.?|Industries|Infra|Projects|Bank|Motors|Pharma|Power|Energy|Steel|Technologies|Solutions|Engineering|Holdings|Capital|Finance|Enterprises|Corp\\.?|Systems|Logistics|Chemicals|Realty|Securities|Buildcon|Defence)\\b|(?:₹|Rs\\.?|INR|USD|\\$|EUR|€)\\s*[+-]?\\d[\\d,]*(?:\\.\\d+)?(?:\\s*(?:Cr\\.?|Crores?|Lakhs?|Bn|Mn|K))?|\\b\\d{{1,2}}\\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\s+20\\d{{2}}\\b|[+-]?\\d[\\d,]*(?:\\.\\d+)?(?:\\s*(?:%|x\\b|bps\\b|Cr\\.?\\b))?|\\b(?:Market\\s+Munafa|Nifty\\s*50|Bank\\s+Nifty|NSE|BSE|SEBI|RBI|NPCI|UPI|IPO|SME|DRHP|RHP|GMP|QIB|NII|sNII|bNII|RII|HNI|FII|DII|MCap|CMP|P\\/E|PE|ROE|ROCE|EPS|NAV|EBITDA|PAT|NPA|MCLR|Repo|GDP|CPI|FOMC|Fed|PIB|GST|Sensex|Nasdaq|EPC|JV|LoA|PSU|FY\\d{{2,4}}|Q[1-4]|YoY|QoQ)\\b)", "g");
-          var skip = {{ SCRIPT:1, STYLE:1, SVG:1, SELECT:1, OPTION:1, NAV:1, CODE:1, PRE:1 }};
-          roots.forEach(function (root) {{
-            var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {{
-              acceptNode: function (n) {{
-                if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-                var p = n.parentElement;
-                while (p) {{
-                  if (skip[p.tagName] || (p.classList && p.classList.contains("notranslate")) || (p.getAttribute && p.getAttribute("translate") === "no")) return NodeFilter.FILTER_REJECT;
-                  p = p.parentElement;
-                }}
-                return NodeFilter.FILTER_ACCEPT;
-              }}
-            }});
-            var nodes = [], cur;
-            while ((cur = w.nextNode())) nodes.push(cur);
-            nodes.forEach(function (tn) {{
-              var txt = tn.nodeValue; re.lastIndex = 0;
-              if (!re.test(txt)) return;
-              re.lastIndex = 0;
-              var frag = document.createDocumentFragment(), last = 0, m;
-              while ((m = re.exec(txt)) !== null) {{
-                if (!m[0].length) {{ re.lastIndex++; continue; }}
-                if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
-                var sp = document.createElement("span");
-                sp.className = "notranslate"; sp.setAttribute("translate", "no"); sp.textContent = m[0];
-                frag.appendChild(sp); last = re.lastIndex;
-              }}
-              if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
-              if (tn.parentNode) tn.parentNode.replaceChild(frag, tn);
-            }});
-          }});
-        }}
+        var gtLoaded = false, pendingTarget = "";
         function setCookieAll(v) {{
           var exp = v ? "" : "; expires=Thu, 01 Jan 1970 00:00:00 GMT";
           document.cookie = "googtrans=" + v + exp + "; path=/";
@@ -1414,7 +1373,6 @@ class WebPublisher:
         }};
         window.mmTranslateTo = function (t) {{
           if (!t || t === SRC_LANG) {{ window.mmResetOriginalLang(); return; }}
-          protectNumbersAndCompanies();
           setCookieAll("/" + SRC_LANG + "/" + t);
           var sel = document.getElementById("mm-top-gt-select");
           if (sel) sel.value = t;
