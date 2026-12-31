@@ -41,6 +41,7 @@
     "banking_queue:positive:v0",
     "banking_queue:positive:v2",
     "banking_queue:positive:v1",
+    "share_news:positive:v1",
     "share_news:positive:v1"
   ],
   "used_scenes": [
@@ -67,7 +68,8 @@
     "banking_queue:positive:v0",
     "banking_queue:positive:v2",
     "banking_queue:positive:v1",
+    "share_news:positive:v1",
     "share_news:positive:v1"
   ],
-  "updated_at": "2026-12-30T22:27:37+05:30"
+  "updated_at": "2026-12-31T09:47:34+05:30"
 }
