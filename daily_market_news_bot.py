@@ -2842,7 +2842,7 @@ Return ONLY valid JSON:
 # 9. GOOGLE DISCOVER + NEWS + SEARCH OPTIMIZED HTML BUILDER
 # ==============================================================================
 
-# ================= PROTECTED GOOGLE TRANSLATE SWITCHER (EN + HI NATIVE, NUMBERS & COMPANIES LOCKED) =================
+# ================= FULL-POST GOOGLE TRANSLATE SWITCHER (EN + HI NATIVE + ALL INDIAN/GLOBAL LANGUAGES) =================
 MM_GT_QUICK_LANGS = [
     ("gu", "ગુજરાતી"),
     ("mr", "मराठी"),
@@ -2888,107 +2888,17 @@ MM_GT_ALL_CODES = ",".join([c for c, _ in MM_GT_QUICK_LANGS + MM_GT_MORE_LANGS])
 MM_GT_SCRIPT_TEMPLATE = r"""<script>
 (function(){
   var SRC_LANG = __MM_SRC_LANG__;
-  var ART_ID = __MM_ART_ID__;
-  var LOCKED_ENTITIES = __MM_LOCKED_ENTS__;
   var INC_LANGS = __MM_INC_LANGS__;
-  window.__MM_LOCKED_ENTITIES__ = (window.__MM_LOCKED_ENTITIES__ || []).concat(LOCKED_ENTITIES || []);
   if(window.__MM_GT_ENGINE_INIT__) return;
   window.__MM_GT_ENGINE_INIT__ = true;
 
-  var protectedDone = false;
   var gtScriptLoaded = false;
   var pendingTarget = "";
 
-  function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
-
-  function mmProtectFinancialData(){
-    if(protectedDone) return;
-    protectedDone = true;
-    var roots = [];
-    var art = document.getElementById(ART_ID) || document.querySelector("article.mm-digest-art, article.mm-pulse-art, article.mm-news-art, article.mm-sa-art, article.mm-results-art, article");
-    if(art) roots.push(art);
-    var h1 = document.querySelector("main h1, .article-h1, .post-title, h1");
-    if(h1 && (!art || !art.contains(h1))) roots.push(h1);
-    document.querySelectorAll(".ticker, .ticker-bar, .market-ticker, [class*='ticker'], header, .edition-bar, .section-strip, nav, svg, time, code").forEach(function(el){
+  function mmProtectSiteChromeOnly(){
+    document.querySelectorAll(".ticker, .ticker-bar, .market-ticker, [class*='ticker'], header.masthead, .edition-bar, .section-strip, nav.mm-langbar, .ftr-title, svg, code").forEach(function(el){
       el.classList.add("notranslate");
       el.setAttribute("translate", "no");
-    });
-    if(art){
-      art.querySelectorAll(".mm-tbl-link, .mm-num, .mm-co-name, svg, time").forEach(function(el){
-        el.classList.add("notranslate");
-        el.setAttribute("translate", "no");
-      });
-      art.querySelectorAll("td, th, .mm-meta-val").forEach(function(el){
-        var t = (el.textContent || "").trim();
-        if(!t) return;
-        if(/^[₹Rs\.INRUSD$€£\d,\.+\-%x\s\/()|CrLakhsBnMnFYQHM:–—-]+$/i.test(t)){
-          el.classList.add("notranslate");
-          el.setAttribute("translate", "no");
-        }
-      });
-    }
-
-    var entsAll = [];
-    var seenEnt = {};
-    (window.__MM_LOCKED_ENTITIES__ || LOCKED_ENTITIES || []).forEach(function(e){
-      var s = String(e || "").trim();
-      var k = s.toLowerCase();
-      if(s.length >= 3 && !seenEnt[k]){ seenEnt[k] = 1; entsAll.push(s); }
-    });
-    entsAll.sort(function(a, b){ return b.length - a.length; });
-
-    var parts = [];
-    if(entsAll.length){
-      var entAlts = entsAll.map(escRe).filter(Boolean);
-      if(entAlts.length) parts.push("(?:" + entAlts.join("|") + ")");
-    }
-    parts.push("\\b[A-Z][A-Za-z0-9&.\\-]*(?:\\s+[A-Z][A-Za-z0-9&.\\-]*){0,4}\\s+(?:Limited|Ltd\\.?|Private\\s+Limited|Pvt\\.?\\s*Ltd\\.?|Industries|Infra|Infrastructure|Projects|Bank|Motors|Pharma|Pharmaceuticals|Power|Energy|Steel|Technologies|Solutions|Engineering|Holdings|Capital|Finance|Enterprises|Corp\\.?|Corporation|Systems|Logistics|Chemicals|Realty|Securities|Metals|Foods|Healthcare|Buildcon|Defence)\\b");
-    parts.push("(?:₹|Rs\\.?|INR|USD|\\$|EUR|€|GBP|£)\\s*[+-]?\\d[\\d,]*(?:\\.\\d+)?(?:\\s*(?:Cr\\.?|Crores?|Lakhs?|Lacs?|Bn|Mn|Billion|Million|K))?");
-    parts.push("\\b\\d{1,2}\\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\s+20\\d{2}\\b");
-    parts.push("[+-]?\\d[\\d,]*(?:\\.\\d+)?(?:\\s*(?:%|x\\b|bps\\b|kW\\b|MW\\b|GW\\b|MT\\b|km\\b|Cr\\.?\\b))?");
-    parts.push("\\b(?:Market\\s+Munafa|NSE\\s+Emerge|BSE\\s+SME|S&P\\s*500|Dow\\s+Jones|Russell\\s+2000|Nifty\\s*50|Bank\\s+Nifty|GIFT\\s+Nifty|NSE|BSE|SEBI|RBI|NPCI|UPI|IMPS|NEFT|RTGS|IPO|SME|DRHP|UDRHP|RHP|GMP|QIB|NII|sNII|bNII|RII|HNI|FII|FPI|DII|MCap|CMP|LTP|P\\/E|P\\/B|PE|ROE|ROCE|RoNW|EPS|NAV|EBITDA|PAT|PBT|NPA|GNPA|NNPA|PCR|CASA|MCLR|EBLR|RLLR|Repo|CRR|SLR|GDP|CPI|WPI|FOMC|Fed|USTR|WTO|PIB|MoD|DRDO|DAC|FTA|CEPA|GST|Nasdaq|Sensex|VIX|DXY|MCX|COMEX|Brent|WTI|EPC|JV|O&M|LoA|LoI|NoA|PSU|FY\\d{2,4}|Q[1-4]|H[12]|9M|6M|3M|YoY|QoQ|T\\+[1-3]|ASBA|PAN|ISIN|CIN|INR|USD|EUR|IST)\\b");
-
-    var masterRe = new RegExp("(" + parts.join("|") + ")", "g");
-    var skipTags = { SCRIPT:1, STYLE:1, SVG:1, SELECT:1, OPTION:1, NAV:1, CODE:1, PRE:1, TEXTAREA:1 };
-
-    roots.forEach(function(root){
-      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-        acceptNode: function(node){
-          if(!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-          var p = node.parentElement;
-          while(p){
-            if(skipTags[p.tagName]) return NodeFilter.FILTER_REJECT;
-            if(p.classList && p.classList.contains("notranslate")) return NodeFilter.FILTER_REJECT;
-            if(p.getAttribute && p.getAttribute("translate") === "no") return NodeFilter.FILTER_REJECT;
-            p = p.parentElement;
-          }
-          return NodeFilter.FILTER_ACCEPT;
-        }
-      });
-      var nodes = [];
-      var cur;
-      while((cur = walker.nextNode())) nodes.push(cur);
-      nodes.forEach(function(tn){
-        var txt = tn.nodeValue;
-        masterRe.lastIndex = 0;
-        if(!masterRe.test(txt)) return;
-        masterRe.lastIndex = 0;
-        var frag = document.createDocumentFragment();
-        var lastIdx = 0;
-        var m;
-        while((m = masterRe.exec(txt)) !== null){
-          if(m[0].length === 0){ masterRe.lastIndex++; continue; }
-          if(m.index > lastIdx) frag.appendChild(document.createTextNode(txt.slice(lastIdx, m.index)));
-          var sp = document.createElement("span");
-          sp.className = "notranslate";
-          sp.setAttribute("translate", "no");
-          sp.textContent = m[0];
-          frag.appendChild(sp);
-          lastIdx = masterRe.lastIndex;
-        }
-        if(lastIdx < txt.length) frag.appendChild(document.createTextNode(txt.slice(lastIdx)));
-        if(tn.parentNode) tn.parentNode.replaceChild(frag, tn);
-      });
     });
   }
 
@@ -3022,7 +2932,7 @@ MM_GT_SCRIPT_TEMPLATE = r"""<script>
     var stTxt = document.getElementById("mm-gt-status-txt");
     if(st && stTxt){
       if(lang && lang !== SRC_LANG){
-        stTxt.textContent = "Google Translate (" + lang.toUpperCase() + ") • Numbers & Company Names Locked in English";
+        stTxt.textContent = "Google Translate (" + lang.toUpperCase() + ")";
         st.style.display = "block";
       } else {
         st.style.display = "none";
@@ -3098,7 +3008,7 @@ MM_GT_SCRIPT_TEMPLATE = r"""<script>
       window.mmResetOriginalLang();
       return;
     }
-    mmProtectFinancialData();
+    mmProtectSiteChromeOnly();
     setCookieAll("/" + SRC_LANG + "/" + targetLang);
     updateActiveUi(targetLang);
     var combo = document.querySelector("#mm_gt_host select.goog-te-combo, select.goog-te-combo");
@@ -3138,8 +3048,7 @@ def build_mm_translator_css_and_bar(
          - Real Native SEO links for English & हिन्दी
          - 1-Click instant Google Translate pills for ગુજરાતી, मराठी, বাংলা, தமிழ், తెలుగు, ಕನ್ನಡ, മലയാളം, اردو
          - Dropdown for ALL other Indian & global spoken languages
-      3. Smart JS Engine (`mmProtectFinancialData` + lazy-loaded Google Translate) that locks ALL numbers,
-         ₹ figures, percentages, dates, stock tickers/acronyms, and company names in English BEFORE translating!
+      3. Clean JS Engine (lazy-loaded Google Translate) that translates the ENTIRE article naturally while keeping only site chrome & language buttons intact.
     """
     live_set = set(live_langs or active_langs)
     native_btns = []
@@ -3434,8 +3343,8 @@ def build_daily_news_html(
         pill_txt = f"&#9660; {html.escape(ui['neg_badge'])}" if is_neg else f"&#9650; {html.escape(ui['pos_badge'])}"
         table_rows.append(
             f"<tr>"
-            f"<td class='notranslate' translate='no'><strong>{t_idx}</strong></td>"
-            f"<td><a class='mm-tbl-link notranslate' translate='no' href='#{html.escape(it['id'])}' style='color:#0f172a; font-weight:700; text-decoration:none;'>{html.escape(it['entity'])}</a></td>"
+            f"<td><strong>{t_idx}</strong></td>"
+            f"<td><a class='mm-tbl-link' href='#{html.escape(it['id'])}' style='color:#0f172a; font-weight:700; text-decoration:none;'>{html.escape(it['entity'])}</a></td>"
             f"<td><span style='display:inline-block; padding:2px 8px; border-radius:5px; background:{pill_bg}; color:{pill_fg}; font-weight:800; font-size:12px; white-space:nowrap;'>{pill_txt}</span></td>"
             f"<td>{html.escape(short_hl)}</td>"
             f"<td>{html.escape(it['source'])}</td>"
