@@ -141,20 +141,18 @@ class WebPublisher:
         branch: str | None = None,
         site_base_url: str | None = None,
     ):
-        env_web_tok = (os.getenv("WEB_GH_TOKEN") or "").strip()
-        env_gh_tok = (os.getenv("GITHUB_TOKEN") or "").strip()
         if gh_token:
             self.gh_token = gh_token.strip()
             self.token_source = "custom_arg"
-        elif env_web_tok:
-            self.gh_token = env_web_tok
-            self.token_source = "WEB_GH_TOKEN"
-        elif env_gh_tok:
-            self.gh_token = env_gh_tok
-            self.token_source = "GITHUB_TOKEN"
         else:
             self.gh_token = ""
             self.token_source = "NONE"
+            for env_name in ("WEB_GH_TOKEN", "WEB_REPO_TOKEN", "WEB_PUBLISH_TOKEN", "GH_PAT", "GITHUB_TOKEN"):
+                cand = (os.getenv(env_name) or "").strip()
+                if cand:
+                    self.gh_token = cand
+                    self.token_source = env_name
+                    break
 
         self.repo = (
             repo
@@ -894,18 +892,8 @@ class WebPublisher:
         else:
             og_image_tags = '\n  <meta name="twitter:card" content="summary" />'
 
+        safe_ga_id = html.escape(GA_MEASUREMENT_ID, quote=True) if GA_MEASUREMENT_ID else ""
         ga_block = ""
-        if GA_MEASUREMENT_ID:
-            safe_ga = html.escape(GA_MEASUREMENT_ID, quote=True)
-            ga_block = f"""  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id={safe_ga}"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){{dataLayer.push(arguments);}}
-    gtag('js', new Date());
-    gtag('config', '{safe_ga}');
-  </script>
-"""
 
         if "<table" in body_html.lower():
             _tbl_protected = []
@@ -931,7 +919,7 @@ class WebPublisher:
         if safe_thumb and "<img" not in body_html.lower():
             thumb_block = (
                 f'\n      <figure class="lead-fig">'
-                f'<img src="{safe_thumb}" alt="{safe_title}" width="1280" height="720" loading="eager" fetchpriority="high" />'
+                f'<img src="{safe_thumb}" alt="{safe_title}" width="1280" height="720" loading="eager" decoding="async" fetchpriority="high" />'
                 f'</figure>'
             )
 
@@ -970,21 +958,10 @@ class WebPublisher:
   <meta property="article:modified_time" content="{pub_date}" />{og_image_tags}
   <meta name="twitter:title" content="{safe_title}" />
   <meta name="twitter:description" content="{safe_desc}" />
-  <script async type="application/javascript" src="https://news.google.com/swg/js/v1/swg-basic.js"></script>
-  <script>
-    (self.SWG_BASIC = self.SWG_BASIC || []).push( basicSubscriptions => {{
-      basicSubscriptions.init({{
-        type: "NewsArticle",
-        isPartOfType: ["Product"],
-        isPartOfProductId: "CAowvrvIDA:openaccess",
-        clientOptions: {{ theme: "light", lang: "{lm['swg_lang']}" }},
-      }});
-    }});
-  </script>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2926661046211880" crossorigin="anonymous"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-  <link href="{lm['font_href']}" rel="stylesheet" />
+  <link rel="stylesheet" href="{lm['font_href']}" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="{lm['font_href']}" /></noscript>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2926661046211880" crossorigin="anonymous"></script>
   <style>
     :root {{
       --paper: #ffffff;
@@ -1060,8 +1037,8 @@ class WebPublisher:
     .sec-nav-in a.sec-tool-link {{ color: var(--accent-green); }}
 
     /* 4. Live Indices Ticker Strip */
-    .ticker-bar {{ background: var(--paper-alt); border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }}
-    .ticker-in {{ max-width: 1240px; margin: 0 auto; padding: 7px 16px; display: flex; align-items: center; gap: 16px; overflow-x: auto; scrollbar-width: none; font-size: 12.5px; }}
+    .ticker-bar {{ background: var(--paper-alt); border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; min-height: 34px; }}
+    .ticker-in {{ max-width: 1240px; margin: 0 auto; padding: 7px 16px; display: flex; align-items: center; gap: 16px; overflow-x: auto; scrollbar-width: none; font-size: 12.5px; min-height: 33px; }}
     .ticker-in::-webkit-scrollbar {{ display: none; }}
     .idx-item {{ display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding-right: 16px; border-right: 1px solid var(--rule); }}
     .idx-item:last-child {{ border-right: none; }}
@@ -1210,8 +1187,8 @@ class WebPublisher:
   <header class="masthead notranslate" translate="no">
     <div class="mast-in">
       <button class="icon-btn" id="menu-open-btn" type="button" aria-label="Open Menu">&#9776;</button>
-      <a class="mast-brand" href="{self.site_base_url}/">
-        <img src="{safe_logo}" alt="Market Munafa" />
+      <a class="mast-brand" href="{self.site_base_url}/" aria-label="Market Munafa Home">
+        <img src="{safe_logo}" width="30" height="30" decoding="async" alt="" />
         <span class="mast-name">Market <span>Munafa</span></span>
       </a>
       <div class="mast-right">
@@ -1243,9 +1220,13 @@ class WebPublisher:
     </div>
   </nav>
 
-  <!-- 4. Sleek Live NSE/BSE Indices Bar -->
-  <div class="ticker-bar notranslate" translate="no" id="mm-live-strip" style="display:none;">
-    <div class="ticker-in" id="mm-live-indices"></div>
+  <!-- 4. Sleek Live NSE/BSE Indices Bar (Reserved Height = 0 CLS) -->
+  <div class="ticker-bar notranslate" translate="no" id="mm-live-strip">
+    <div class="ticker-in" id="mm-live-indices">
+      <span class="idx-item"><span class="idx-name">NIFTY 50</span><span class="idx-val">--</span></span>
+      <span class="idx-item"><span class="idx-name">SENSEX</span><span class="idx-val">--</span></span>
+      <span class="idx-item"><span class="idx-name">BANK NIFTY</span><span class="idx-val">--</span></span>
+    </div>
   </div>
 
   <!-- 5. Clean Newspaper Article Canvas -->
@@ -1317,19 +1298,53 @@ class WebPublisher:
       document.getElementById("mkt-status").textContent = isOpen ? "Markets Live" : "Markets Desk";
 
       function esc(s) {{ return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }}
-      fetch("{safe_ticker_url}")
-        .then(function (r) {{ return r.ok ? r.json() : null; }})
-        .then(function (data) {{
-          if (!data || !Array.isArray(data.indices) || !data.indices.length) return;
-          var box = document.getElementById("mm-live-indices");
-          box.innerHTML = data.indices.map(function (idx) {{
-            var cls = idx.isUp ? "idx-up" : "idx-dn";
-            var arrow = idx.isUp ? "&#9650;" : "&#9660;";
-            return '<span class="idx-item"><span class="idx-name">' + esc(idx.name) + '</span><span class="idx-val">' + esc(idx.priceStr) + '</span><span class="' + cls + '">' + arrow + ' ' + esc(idx.pctStr) + '</span></span>';
-          }}).join("");
-          document.getElementById("mm-live-strip").style.display = "block";
-        }})
-        .catch(function () {{}});
+      var mmPostDeferred = false;
+      function loadPostDeferred() {{
+        if (mmPostDeferred) return;
+        mmPostDeferred = true;
+        fetch("{safe_ticker_url}")
+          .then(function (r) {{ return r.ok ? r.json() : null; }})
+          .then(function (data) {{
+            if (!data || !Array.isArray(data.indices) || !data.indices.length) return;
+            var box = document.getElementById("mm-live-indices");
+            if (box) box.innerHTML = data.indices.map(function (idx) {{
+              var cls = idx.isUp ? "idx-up" : "idx-dn";
+              var arrow = idx.isUp ? "&#9650;" : "&#9660;";
+              return '<span class="idx-item"><span class="idx-name">' + esc(idx.name) + '</span><span class="idx-val">' + esc(idx.priceStr) + '</span><span class="' + cls + '">' + arrow + ' ' + esc(idx.pctStr) + '</span></span>';
+            }}).join("");
+          }})
+          .catch(function () {{}});
+        (self.SWG_BASIC = self.SWG_BASIC || []).push(function (basicSubscriptions) {{
+          basicSubscriptions.init({{
+            type: "NewsArticle",
+            isPartOfType: ["Product"],
+            isPartOfProductId: "CAowvrvIDA:openaccess",
+            clientOptions: {{ theme: "light", lang: "{lm['swg_lang']}" }},
+          }});
+        }});
+        var swgEl = document.createElement("script");
+        swgEl.async = true;
+        swgEl.src = "https://news.google.com/swg/js/v1/swg-basic.js";
+        document.head.appendChild(swgEl);
+        var gaId = "{safe_ga_id}";
+        if (gaId) {{
+          var gEl = document.createElement("script");
+          gEl.async = true;
+          gEl.src = "https://www.googletagmanager.com/gtag/js?id=" + gaId;
+          document.head.appendChild(gEl);
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () {{ window.dataLayer.push(arguments); }};
+          window.gtag("js", new Date());
+          window.gtag("config", gaId);
+        }}
+      }}
+      window.addEventListener("load", function () {{
+        if ("requestIdleCallback" in window) requestIdleCallback(loadPostDeferred, {{ timeout: 1800 }});
+        else setTimeout(loadPostDeferred, 1000);
+      }});
+      ["pointerdown", "keydown", "scroll"].forEach(function (ev) {{
+        window.addEventListener(ev, loadPostDeferred, {{ once: true, passive: true }});
+      }});
       if (!window.__MM_GT_ENGINE_INIT__) {{
         window.__MM_GT_ENGINE_INIT__ = true;
         var SRC_LANG = "{lc_src}";
@@ -1563,6 +1578,128 @@ class WebPublisher:
             print(f"   ⚠️ IndexNow ping warning (publish unaffected): {exc}")
             return False
 
+
+    def _build_updated_home_index_bytes(self, page1_posts: list[dict]) -> bytes | None:
+        """
+        AUTO-SSR HOMEPAGE LCP BOOSTER:
+        Injects the latest Lead Hero Story (with <link rel="preload" as="image"> + full <img> + <h1>)
+        and top 5 Breaking News rows directly into `index.html` markers so browsers discover & paint
+        the LCP hero image on frame 1 (0 JS/JSON waterfall delay -> Mobile PageSpeed 90+!).
+        100% failure-safe: returns None silently if `index.html` has no SSR markers yet.
+        """
+        try:
+            if not page1_posts or not isinstance(page1_posts, list):
+                return None
+            raw_home = self._read_text_file("index.html", default="")
+            if not raw_home or "<!-- MM_HERO_SSR_START -->" not in raw_home or "<!-- MM_HERO_SSR_END -->" not in raw_home:
+                return None
+
+            lead = page1_posts[0] if isinstance(page1_posts[0], dict) else None
+            if not lead:
+                return None
+
+            lead_url = self._canonicalize_public_url(str(lead.get("url") or "").strip()) or f"{self.site_base_url}/"
+            lead_title = str(lead.get("title") or "Market Munafa").strip()
+            lead_excerpt = str(lead.get("excerpt") or lead.get("description") or "").strip()
+            lead_thumb = str(lead.get("thumb") or lead.get("thumbnail") or "").strip()
+            if lead_thumb.startswith("/"):
+                lead_thumb = f"{self.site_base_url}{lead_thumb}"
+            lead_date = str(lead.get("date") or (str(lead.get("iso_date") or "")[:10])).strip()
+            raw_labels = lead.get("labels") if isinstance(lead.get("labels"), list) and lead.get("labels") else [lead.get("category") or "MARKET NEWS"]
+            lead_cat = str(raw_labels[0] or "MARKET NEWS").strip()
+            cat_js_safe = html.escape(lead_cat.replace("'", ""), quote=True)
+
+            esc_u = html.escape(lead_url, quote=True)
+            esc_t = html.escape(lead_title, quote=True)
+            esc_ex = html.escape(lead_excerpt, quote=True)
+            esc_th = html.escape(lead_thumb, quote=True)
+            esc_dt = html.escape(lead_date, quote=True)
+            esc_cat = html.escape(lead_cat, quote=True)
+
+            preload_snip = (
+                f'<link rel="preload" as="image" href="{esc_th}" fetchpriority="high" />'
+                if lead_thumb.startswith("http") else ""
+            )
+            img_snip = (
+                f'<a class="lead-photo" href="{esc_u}" aria-label="{esc_t}">'
+                f'<img width="1280" height="720" fetchpriority="high" loading="eager" decoding="async" src="{esc_th}" alt="{esc_t}" />'
+                f'</a>'
+                if lead_thumb.startswith("http") else '<div class="lead-photo" aria-hidden="true"></div>'
+            )
+            hero_snip = (
+                f'\n          <div data-ssr-url="{esc_u}">'
+                f'{img_snip}'
+                f'<button type="button" class="kicker" onclick="selectCategory(\'{cat_js_safe}\')">{esc_cat}</button>'
+                f'<h1 class="lead-h1"><a href="{esc_u}">{esc_t}</a></h1>'
+                f'<p class="lead-deck">{esc_ex}</p>'
+                f'<div class="byline">{esc_dt} &bull; Market Munafa Desk</div>'
+                f'</div>\n          '
+            )
+
+            cat_disp_map = {
+                "MARKET NEWS": "Market News",
+                "BANK CREDIT CARDS": "Bank / Credit Cards",
+                "BANK / CREDIT CARDS": "Bank / Credit Cards",
+                "ORDER WINS": "Order Wins",
+                "STOCKS RESULT": "Quarterly Results",
+                "INTRADAY": "Nifty & Intraday",
+                "DEBT FREE 10 STOCKS": "Debt-Free 10 Stocks",
+                "TOP 10 STOCKS": "Top 10 Stocks",
+                "IPO": "IPO Desk",
+                "GOLD": "Gold",
+                "SILVER": "Silver",
+            }
+            bn_rows = []
+            for idx, item in enumerate(page1_posts[:5], 1):
+                if not isinstance(item, dict) or not item.get("title"):
+                    continue
+                bu = html.escape(self._canonicalize_public_url(str(item.get("url") or "#")), quote=True)
+                bt = html.escape(str(item.get("title") or "").strip(), quote=True)
+                b_lbls = item.get("labels") if isinstance(item.get("labels"), list) and item.get("labels") else [item.get("category") or "MARKET NEWS"]
+                bc_raw = str(b_lbls[0] or "MARKET NEWS").strip()
+                bc = html.escape(cat_disp_map.get(bc_raw.upper(), bc_raw), quote=True)
+                bd = html.escape(str(item.get("date") or (str(item.get("iso_date") or "")[:10])).strip(), quote=True)
+                ntag = '<span class="bn-new-tag">NEW</span>' if idx <= 3 else ""
+                mob_meta = f"{bc} &bull; {bd}" if bd else bc
+                bn_rows.append(
+                    f'<tr><td class="bn-col-no">{idx}.</td>'
+                    f'<td class="bn-col-title"><a class="bn-link" href="{bu}">{bt}</a>{ntag}'
+                    f'<div class="bn-mob-meta">{mob_meta}</div></td>'
+                    f'<td class="bn-col-meta"><span class="bn-cat-pill">{bc}</span>{bd}</td></tr>'
+                )
+            bn_snip = "\n            " + "\n            ".join(bn_rows) + "\n            " if bn_rows else ""
+
+            updated = raw_home
+            if "<!-- MM_HERO_PRELOAD_START -->" in updated and "<!-- MM_HERO_PRELOAD_END -->" in updated:
+                updated = re.sub(
+                    r"<!-- MM_HERO_PRELOAD_START -->.*?<!-- MM_HERO_PRELOAD_END -->",
+                    lambda _m: f"<!-- MM_HERO_PRELOAD_START -->{preload_snip}<!-- MM_HERO_PRELOAD_END -->",
+                    updated,
+                    count=1,
+                    flags=re.DOTALL,
+                )
+            updated = re.sub(
+                r"<!-- MM_HERO_SSR_START -->.*?<!-- MM_HERO_SSR_END -->",
+                lambda _m: f"<!-- MM_HERO_SSR_START -->{hero_snip}<!-- MM_HERO_SSR_END -->",
+                updated,
+                count=1,
+                flags=re.DOTALL,
+            )
+            if bn_snip and "<!-- MM_BN_SSR_START -->" in updated and "<!-- MM_BN_SSR_END -->" in updated:
+                updated = re.sub(
+                    r"<!-- MM_BN_SSR_START -->.*?<!-- MM_BN_SSR_END -->",
+                    lambda _m: f"<!-- MM_BN_SSR_START -->{bn_snip}<!-- MM_BN_SSR_END -->",
+                    updated,
+                    count=1,
+                    flags=re.DOTALL,
+                )
+            if updated == raw_home:
+                return None
+            return updated.encode("utf-8")
+        except Exception as exc:
+            print(f"   ⚠️ Homepage SSR update skipped safely (publish unaffected): {exc}")
+            return None
+
     def _build_paginated_index_files(
         self,
         post_entry: dict,
@@ -1614,6 +1751,9 @@ class WebPublisher:
         rss_bytes = self._build_rss_xml_bytes(page1_slice, limit=RSS_MAX_ITEMS)
         if rss_bytes:
             files_out[RSS_FEED_PATH] = rss_bytes
+        home_ssr_bytes = self._build_updated_home_index_bytes(page1_slice)
+        if home_ssr_bytes:
+            files_out["index.html"] = home_ssr_bytes
         return files_out
 
     def _build_merged_index_bytes(self, post_entry: dict, max_items: int = INDEX_PAGE_SIZE) -> bytes:
@@ -2288,11 +2428,34 @@ def cleanup_existing_sitemaps() -> dict:
     return {"ok": True, "cleaned_at": now.isoformat(timespec="seconds")}
 
 
+def sync_homepage_ssr() -> dict:
+    """One-shot sync of index.html Hero LCP & Breaking News SSR blocks from the latest posts/index.json."""
+    pub = _get_publisher()
+    now = datetime.datetime.now(IST_TZ)
+
+    def _do_sync():
+        posts = pub._read_json_list(PRIMARY_INDEX_PATH) or pub._read_json_list(BACKUP_INDEX_PATH)
+        if not posts:
+            raise RuntimeError("posts/index.json is empty; cannot sync homepage SSR.")
+        home_bytes = pub._build_updated_home_index_bytes(posts)
+        if not home_bytes:
+            return False
+        pub._commit_files_atomic({"index.html": home_bytes}, "perf(home): sync SSR hero LCP & breaking news")
+        return True
+
+    updated = pub._run_with_conflict_retry(_do_sync)
+    return {"ok": True, "updated": bool(updated), "synced_at": now.isoformat(timespec="seconds")}
+
+
 if __name__ == "__main__":
     import argparse
-    parser = argparse.ArgumentParser(description="Market Munafa WebPublisher SEO Utility")
+    parser = argparse.ArgumentParser(description="Market Munafa WebPublisher SEO & Speed Utility")
     parser.add_argument("--clean-sitemap", action="store_true", help="Clean & canonicalize sitemap.xml and news-sitemap.xml immediately")
+    parser.add_argument("--sync-home", action="store_true", help="Sync index.html SSR Hero LCP image & Breaking News from latest posts/index.json")
     args = parser.parse_args()
     if args.clean_sitemap:
         res = cleanup_existing_sitemaps()
         print("✅ Sitemap cleanup complete:", res)
+    if args.sync_home:
+        res2 = sync_homepage_ssr()
+        print("✅ Homepage SSR sync complete:", res2)
