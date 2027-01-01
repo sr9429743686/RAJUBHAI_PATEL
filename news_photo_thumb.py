@@ -60,6 +60,8 @@ USED_PHOTOS_STATE_FILE = os.getenv("USED_THUMB_PHOTOS_FILE", ".used_thumb_photos
 SCREENER_CACHE_FILE = os.getenv("SCREENER_THUMB_CACHE_FILE", ".screener_thumb_cache.json").strip() or ".screener_thumb_cache.json"
 MAX_REMEMBERED_PHOTOS = 250
 THUMB_W, THUMB_H = 1280, 720
+THUMB_OUTPUT_FORMAT = (os.getenv("THUMB_OUTPUT_FORMAT", "jpeg") or "jpeg").strip().lower()
+THUMB_MAX_KB = max(35, min(220, int(os.getenv("THUMB_MAX_KB", "85"))))
 SITE_BRAND = os.getenv("THUMB_BRAND_TEXT", "marketmunafa.com").strip() or "marketmunafa.com"
 
 # Cloudflare Workers AI Configuration
@@ -1274,16 +1276,18 @@ def _generate_cf_workers_ai_photo(prompt, timeout=55):
         except Exception as exc:
             print(f"   ⚠️ [Thumb] CF Worker proxy warning: {exc}")
 
-    if not (CF_ACCOUNT_ID and CF_API_TOKEN):
+    cf_acc = (os.getenv("CF_ACCOUNT_ID") or os.getenv("CLOUDFLARE_ACCOUNT_ID") or CF_ACCOUNT_ID or "").strip("\"' ")
+    cf_tok = (os.getenv("CF_API_TOKEN") or os.getenv("CLOUDFLARE_API_TOKEN") or os.getenv("CF_AI_TOKEN") or CF_API_TOKEN or "").strip("\"' ")
+    if not (cf_acc and cf_tok):
         return None, ""
 
     headers = {
-        "Authorization": f"Bearer {CF_API_TOKEN}",
+        "Authorization": f"Bearer {cf_tok}",
         "Content-Type": "application/json",
     }
     models = list(dict.fromkeys([m for m in (CF_AI_IMAGE_MODEL, CF_AI_FALLBACK_MODEL) if m]))
     for model_id in models:
-        url = f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/{model_id}"
+        url = f"https://api.cloudflare.com/client/v4/accounts/{cf_acc}/ai/run/{model_id}"
         payload_variants = (
             [{"prompt": prompt, "steps": CF_AI_STEPS, "width": 1024, "height": 576}, {"prompt": prompt, "steps": CF_AI_STEPS}]
             if "flux" in model_id.lower()
@@ -1933,7 +1937,9 @@ def create_editorial_news_thumbnail(
     used_ai_story = False
 
     # 1. PRIMARY: Cloudflare Workers AI Dual-Movement Story Scene
-    if ENABLE_CF_AI_THUMBS and ((CF_ACCOUNT_ID and CF_API_TOKEN) or CF_AI_THUMB_WORKER_URL):
+    _cf_acc_now = (os.getenv("CF_ACCOUNT_ID") or os.getenv("CLOUDFLARE_ACCOUNT_ID") or CF_ACCOUNT_ID or "").strip("\"' ")
+    _cf_tok_now = (os.getenv("CF_API_TOKEN") or os.getenv("CLOUDFLARE_API_TOKEN") or os.getenv("CF_AI_TOKEN") or CF_API_TOKEN or "").strip("\"' ")
+    if ENABLE_CF_AI_THUMBS and ((_cf_acc_now and _cf_tok_now) or CF_AI_THUMB_WORKER_URL):
         ai_prompt, scene_key = build_story_ai_prompt(
             topic=eff_topic,
             sentiment=eff_sentiment,
@@ -2008,6 +2014,35 @@ def create_editorial_news_thumbnail(
     )
 
     safe_slug = re.sub(r"[^a-zA-Z0-9_\-]+", "_", str(slug_id or "thumb")).strip("_")[:60] or "thumb"
+    out_fmt = (os.getenv("THUMB_OUTPUT_FORMAT") or THUMB_OUTPUT_FORMAT or "jpeg").strip().lower()
+    max_bytes = THUMB_MAX_KB * 1024
+
+    if out_fmt == "webp":
+        out_path = os.path.join(out_dir, f"thumb_{safe_slug}.webp")
+        best_bytes = b""
+        for q in (78, 72, 66, 60):
+            buf = io.BytesIO()
+            final_img.save(buf, format="WEBP", quality=q, method=6)
+            best_bytes = buf.getvalue()
+            if len(best_bytes) <= max_bytes:
+                break
+        with open(out_path, "wb") as f_out:
+            f_out.write(best_bytes)
+        print(f"   📦 [Thumb] Saved WebP {THUMB_W}x{THUMB_H} -> {len(best_bytes)/1024:.1f} KB ({out_path})")
+        return out_path
+
+    # Default: PageSpeed-Optimized Progressive JPEG (100% compatible with web_publisher.py, WhatsApp & Google Discover 1280x720)
     out_path = os.path.join(out_dir, f"thumb_{safe_slug}.jpg")
-    final_img.save(out_path, format="JPEG", quality=92, optimize=True, progressive=True)
+    best_bytes = b""
+    used_q = 76
+    for q in (76, 72, 68, 64, 60):
+        buf = io.BytesIO()
+        final_img.save(buf, format="JPEG", quality=q, subsampling="4:2:0", optimize=True, progressive=True)
+        best_bytes = buf.getvalue()
+        used_q = q
+        if len(best_bytes) <= max_bytes:
+            break
+    with open(out_path, "wb") as f_out:
+        f_out.write(best_bytes)
+    print(f"   📦 [Thumb] Saved Optimized JPEG (q={used_q}, 4:2:0) {THUMB_W}x{THUMB_H} -> {len(best_bytes)/1024:.1f} KB ({out_path})")
     return out_path
