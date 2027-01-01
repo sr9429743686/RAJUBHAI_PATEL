@@ -78,5 +78,25 @@
     "cmp": "453",
     "pe": "18.2",
     "ts": 1798649853.314057
+  },
+  "ambuja cements": {
+    "name": "Ambuja Cements Ltd",
+    "about": "Ambuja Cements Ltd. is among the leading cement companies in India. It is a member of the Adani Group. Currently, Ambuja Cement has a cement capacity of 31 million tonnes with six integrated cement manufacturing plants and eight cement grinding units across the country. [1]",
+    "sector_key": "infra_epc",
+    "industry_phrase": "Cement & Cement Products Cement & Cement Products",
+    "mcap_cr": "79,390",
+    "cmp": "320",
+    "pe": "26.3",
+    "ts": 1798775850.245577
+  },
+  "affle 3i": {
+    "name": "Affle 3i Ltd",
+    "about": "Incorporated in 1994, Affle is a global technology company with a proprietary consumer intelligence platform that transforms ads into recommendations helping marketers to effectively identify, engage, acquire and drive transactions with their potential and existing users [1]",
+    "sector_key": "fmcg_retail",
+    "industry_phrase": "IT - Services IT Enabled Services",
+    "mcap_cr": "22,204",
+    "cmp": "1,543",
+    "pe": "44.7",
+    "ts": 1798775880.849103
   }
 }
