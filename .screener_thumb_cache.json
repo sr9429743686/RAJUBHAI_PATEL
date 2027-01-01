@@ -98,5 +98,25 @@
     "cmp": "1,543",
     "pe": "44.7",
     "ts": 1798775880.849103
+  },
+  "jsw energy": {
+    "name": "JSW Energy Ltd",
+    "about": "JSW Energy Ltd and its subsidiaries are primarily engaged in the business of generation of power from its power assets located at Karnataka, Maharashtra, Nandyal and Salboni. It is the holding company for the JSW group's power business. The company also has a JV company engaged i",
+    "sector_key": "solar_power",
+    "industry_phrase": "Power Power Generation",
+    "mcap_cr": "89,657",
+    "cmp": "489",
+    "pe": "38.0",
+    "ts": 1798801363.139329
+  },
+  "aether industries & market news": {
+    "name": "Aether Industries & Market News",
+    "about": "",
+    "sector_key": "",
+    "industry_phrase": "",
+    "mcap_cr": "",
+    "cmp": "",
+    "pe": "",
+    "ts": 1798801432.790962
   }
 }
